@@ -12,6 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * 不启动 Spring、不继承 BaseTest、不删除项目。
  */
+//-Dlineage.upDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4ee"
+//-Dlineage.downDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4er"
+//-Dlineage.method="com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData"
 public class LineageEngineTest {
     @Test
     public void demo() throws Exception {
