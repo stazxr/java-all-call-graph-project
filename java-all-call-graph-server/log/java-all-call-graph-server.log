@@ -130,3 +130,75 @@
 2026-12-02 00:45:21.237 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteConfigMapper.xml
 2026-12-02 00:45:21.238 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteLinkConfigMapper.xml
 2026-12-02 00:45:21.244 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-portal-5.0.0.jar!/mapper/PortalMapper.xml
+2026-12-02 00:55:31.453 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleAutoPublishTimingMapper.xml
+2026-12-02 00:55:31.896 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleContentDraftRecordMapper.xml
+2026-12-02 00:55:31.913 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileMapper.xml
+2026-12-02 00:55:31.915 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileStorageMapper.xml
+2026-12-02 00:55:31.917 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleImageMapper.xml
+2026-12-02 00:55:31.928 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleMapper.xml
+2026-12-02 00:55:31.961 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleOperationLogMapper.xml
+2026-12-02 00:55:31.964 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleTagMapper.xml
+2026-12-02 00:55:31.966 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionImageMapper.xml
+2026-12-02 00:55:31.969 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionMapper.xml
+2026-12-02 00:55:31.972 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionTagMapper.xml
+2026-12-02 00:55:31.975 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleWechatSyncConfigMapper.xml
+2026-12-02 00:55:31.979 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/CategoryMapper.xml
+2026-12-02 00:55:31.985 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/TagMapper.xml
+2026-12-02 00:55:31.995 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/DictMapper.xml
+2026-12-02 00:55:32.000 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileMapper.xml
+2026-12-02 00:55:32.004 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileRelationMapper.xml
+2026-12-02 00:55:32.009 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileStorageMapper.xml
+2026-12-02 00:55:32.012 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/InterfaceMapper.xml
+2026-12-02 00:55:32.041 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/MenuMapper.xml
+2026-12-02 00:55:32.044 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/PermissionMapper.xml
+2026-12-02 00:55:32.050 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ResourceMapper.xml
+2026-12-02 00:55:32.053 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RoleMapper.xml
+2026-12-02 00:55:32.070 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RolePermMapper.xml
+2026-12-02 00:55:32.074 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserLoginLogMapper.xml
+2026-12-02 00:55:32.078 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserMapper.xml
+2026-12-02 00:55:32.092 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserPassLogMapper.xml
+2026-12-02 00:55:32.094 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml
+2026-12-02 00:55:32.097 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserWechatAccountMapper.xml
+2026-12-02 00:55:32.099 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/VersionMapper.xml
+2026-12-02 00:55:32.104 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ZblogMapper.xml
+2026-12-02 00:55:32.193 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-log-5.0.0.jar!/mapper/LogMapper.xml
+2026-12-02 00:55:32.204 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-audit-5.0.0.jar!/mapper/AuditRecordMapper.xml
+2026-12-02 00:55:32.216 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageLikeMapper.xml
+2026-12-02 00:55:32.218 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageMapper.xml
+2026-12-02 00:55:32.222 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentEmojiMapper.xml
+2026-12-02 00:55:32.225 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentLikeMapper.xml
+2026-12-02 00:55:32.230 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentMapper.xml
+2026-12-02 00:55:32.234 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkCheckLogMapper.xml
+2026-12-02 00:55:32.236 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkClickLogMapper.xml
+2026-12-02 00:55:32.239 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkHealthMapper.xml
+2026-12-02 00:55:32.241 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkMapper.xml
+2026-12-02 00:55:32.246 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkStatMapper.xml
+2026-12-02 00:55:32.248 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/PageMapper.xml
+2026-12-02 00:55:32.250 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/SensitiveWordExtMapper.xml
+2026-12-02 00:55:32.253 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemeMapper.xml
+2026-12-02 00:55:32.256 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemePageMapper.xml
+2026-12-02 00:55:32.261 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorLogMapper.xml
+2026-12-02 00:55:32.264 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorMapper.xml
+2026-12-02 00:55:32.267 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorProfileMapper.xml
+2026-12-02 00:55:32.268 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteConfigMapper.xml
+2026-12-02 00:55:32.270 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteLinkConfigMapper.xml
+2026-12-02 00:55:32.274 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-portal-5.0.0.jar!/mapper/PortalMapper.xml
+2026-12-02 00:55:32.442 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-02 00:55:33.987 {main} WARN  jacg_slow_query.printSlowQuery - 出现慢查询 sql [select simple_class_name from jacg_class_name where duplicate_class = ?] 参数 [1] 耗时 [234] ms 查询结果数量 [267] 格式化后的sql [select simple_class_name from jacg_class_name where duplicate_class = 1]
+2026-12-02 00:55:34.066 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-02 00:55:34.735 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-02 00:55:34.740 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-02 00:55:35.375 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-02 00:55:35.752 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-02 00:55:35.772 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-02 00:55:36.734 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-02 00:55:37.074 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-02 00:55:37.089 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-02 00:55:37.497 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-02 00:55:37.839 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-02 00:55:37.848 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-02 00:55:38.381 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-02 00:55:38.631 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-02 00:55:38.635 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-02 00:55:39.017 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-02 00:55:39.321 {main} INFO  DruidDataSource.close - {dataSource-6} closed
