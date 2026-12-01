@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="demo.GaussMapper">
+  <select id="cte" resultType="map">WITH x AS (SELECT id FROM app.roles) SELECT id::text FROM x</select>
+  <update id="mergeUser">MERGE INTO app.users u USING app.roles r ON (u.id=r.id) WHEN MATCHED THEN UPDATE SET name=r.name WHEN NOT MATCHED THEN INSERT (id,name) VALUES (r.id,r.name)</update>
+  <update id="updateFrom">UPDATE app.users u SET name=r.name FROM app.roles r WHERE u.id=r.id</update>
+  <delete id="deleteUsing">DELETE FROM app.users u USING app.roles r WHERE u.id=r.id</delete>
+  <select id="dynamicTable" resultType="map">SELECT * FROM ${tableName} WHERE id=#{id}</select>
+</mapper>

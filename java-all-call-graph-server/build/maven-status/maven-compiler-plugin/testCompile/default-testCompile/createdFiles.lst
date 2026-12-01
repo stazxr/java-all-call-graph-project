@@ -1,0 +1,13 @@
+com\github\adrninistrator\jacgserver\BaseTest.class
+com\github\adrninistrator\jacgserver\controller\ConfigControllerTest.class
+com\github\adrninistrator\jacgserver\controller\TemplateConfigParamTest.class
+com\github\adrninistrator\jacgserver\service\FindTemplateDirTest.class
+com\github\adrninistrator\jacgserver\controller\ProjectControllerTest.class
+com\github\adrninistrator\jacgserver\controller\ExecuteControllerTest.class
+com\github\adrninistrator\jacgserver\controller\SystemControllerTest.class
+com\github\adrninistrator\jacgserver\lineage\sql\SqlDialectRegression.class
+com\github\adrninistrator\jacgserver\controller\ProjectConfigParamTest.class
+com\github\adrninistrator\jacgserver\controller\TemplateControllerTest.class
+com\github\adrninistrator\jacgserver\controller\ExecutionRecordControllerTest.class
+com\github\adrninistrator\jacgserver\controller\TemplateExecutionRecordControllerTest.class
+com\github\adrninistrator\jacgserver\lineage\sql\SqlDialectRegressionTest.class

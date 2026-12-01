@@ -1,0 +1,26 @@
+2026-12-01 21:10:56.530 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-01 21:10:59.462 {main} WARN  jacg_slow_query.printSlowQuery - 出现慢查询 sql [select simple_class_name from jacg_class_name where duplicate_class = ?] 参数 [1] 耗时 [535] ms 查询结果数量 [267] 格式化后的sql [select simple_class_name from jacg_class_name where duplicate_class = 1]
+2026-12-01 21:10:59.570 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-01 21:11:00.569 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-01 21:11:00.802 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-01 21:11:01.452 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-01 21:11:01.911 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-01 21:11:01.919 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-01 21:11:02.403 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-01 21:11:02.828 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-01 21:11:02.846 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-01 21:11:03.672 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-01 21:11:03.949 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-01 21:11:03.961 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-01 21:11:04.347 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-01 21:11:04.729 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-01 21:11:04.737 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-01 21:11:05.297 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-01 21:11:05.592 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-01 21:11:05.596 {main} INFO  DruidDataSource.init - {dataSource-7} inited
+2026-12-01 21:11:05.972 {main} INFO  DruidDataSource.close - {dataSource-7} closing ...
+2026-12-01 21:11:06.250 {main} INFO  DruidDataSource.close - {dataSource-7} closed
+2026-12-01 23:55:37.096 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: mysql-mapper.xml
+2026-12-01 23:55:37.123 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: gauss-mapper.xml
+2026-12-01 23:56:02.809 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: mysql-mapper.xml
+2026-12-01 23:56:02.841 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: gauss-mapper.xml
