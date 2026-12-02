@@ -18,7 +18,7 @@ public class SqlV04Smoke {
             }
             for (String kind : Arrays.asList("SelectProvider", "Select")) {
                 r = MybatisAnnotationSqlExtractor.extract(prefix + kind, "<script>SELECT * FROM users</script>", d).get(0);
-                if (r.status != SqlParseStatus.PARTIAL) throw new AssertionError(kind);
+                if (r.status != (kind.endsWith("Provider") ? SqlParseStatus.PARTIAL : SqlParseStatus.SUCCESS)) throw new AssertionError(kind);
             }
             System.out.println(d + " annotation / CALL / unresolved PASS");
         }

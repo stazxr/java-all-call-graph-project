@@ -143,11 +143,11 @@
     "archives" : 1,
     "xmlFiles" : 5,
     "mapperFiles" : 4,
-    "sqlCount" : 30,
+    "sqlCount" : 37,
     "statusCounts" : {
-      "FAILED" : 4,
+      "FAILED" : 3,
       "PARTIAL" : 1,
-      "SUCCESS" : 25
+      "SUCCESS" : 33
     },
     "nonSuccessSqlDetails" : [ {
       "mapperClass" : "demo.lineage.GaussMapper",
@@ -159,14 +159,6 @@
       "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ]
     }, {
       "mapperClass" : "demo.lineage.MysqlMapper",
-      "sqlId" : "t21",
-      "sequence" : 1,
-      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
-      "sql" : "SELECT count(*) FROM x_user ${fragment}",
-      "parseStatus" : "FAILED",
-      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: not supported.pos 39, line 1, column 29, token VARIANT" ]
-    }, {
-      "mapperClass" : "demo.lineage.MysqlMapper",
       "sqlId" : "t20",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
@@ -175,22 +167,22 @@
       "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: PGSelectStatement" ]
     }, {
       "mapperClass" : "demo.lineage.MysqlMapper",
+      "sqlId" : "t21",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "sql" : "SELECT count(*) FROM x_user ${fragment}",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: not supported.pos 39, line 1, column 29, token VARIANT" ]
+    }, {
+      "mapperClass" : "demo.lineage.MysqlMapper",
       "sqlId" : "t26",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
-      "sql" : "SELECT count(*) FROM x_user where name=#{name} id=#{id}",
+      "sql" : "SELECT count(*) FROM x_user  WHERE name=#{name} id=#{id}",
       "parseStatus" : "FAILED",
-      "warnings" : [ "ParserException: not supported.pos 49, line 1, column 48, token IDENTIFIER id" ]
-    }, {
-      "mapperClass" : "demo.lineage.MysqlMapper",
-      "sqlId" : "t19",
-      "sequence" : 1,
-      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
-      "sql" : "SELECT count(*) FROM",
-      "parseStatus" : "FAILED",
-      "warnings" : [ "EOFParserException: EOF" ]
+      "warnings" : [ "ParserException: not supported.pos 50, line 1, column 49, token IDENTIFIER id" ]
     } ],
-    "warnings" : [ "NO_SQL: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml", "NO_SQL: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml" ]
+    "warnings" : [ "RESULT_MAP_ONLY: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml", "SQL_FRAGMENT_ONLY: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml" ]
   },
   "impactSummary" : {
     "apis" : [ "/accept/t35" ],

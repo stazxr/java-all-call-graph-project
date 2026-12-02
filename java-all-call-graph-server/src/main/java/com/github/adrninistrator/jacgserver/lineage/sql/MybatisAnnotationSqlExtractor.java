@@ -9,6 +9,7 @@ public final class MybatisAnnotationSqlExtractor {
   String sql=null;
   if(value instanceof String)sql=(String)value;
   else if(value instanceof List){List<String> parts=new ArrayList<>();for(Object item:(List<?>)value){if(!(item instanceof String)){parts.clear();break;}parts.add((String)item);}if(!parts.isEmpty())sql=String.join(" ",parts);}
+  if(!kind.endsWith("Provider") && sql!=null && sql.trim().startsWith("<script"))return DynamicSqlExtractor.script(sql,dialect);
   if(kind.endsWith("Provider")||sql==null||sql.trim().isEmpty()||sql.trim().startsWith("<script")){
    SqlLineageResult r=new SqlLineageResult(sql,dialect);r.status=SqlParseStatus.PARTIAL;
    r.warnings.add(kind.endsWith("Provider")?"PROVIDER_SQL_UNRESOLVED":sql==null||sql.trim().isEmpty()?"ANNOTATION_VALUE_UNRESOLVED":"ANNOTATION_SCRIPT_UNRESOLVED");return Collections.singletonList(r);

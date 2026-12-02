@@ -117,13 +117,13 @@
     "note" : "动态 script 当前应有 PARTIAL 标记",
     "procedure" : ""
   },
-  "actualTables" : [ ],
+  "actualTables" : [ "a_user:SELECT" ],
   "actualProcedures" : [ ],
   "apiFound" : true,
   "evidenceFound" : true,
   "sources" : [ "MAPPER_ANNOTATION" ],
-  "unresolved" : true,
-  "verdict" : "KNOWN_GAP"
+  "unresolved" : false,
+  "verdict" : "PASS"
 }, {
   "id" : "t07",
   "expected" : {
@@ -264,13 +264,13 @@
     "note" : "互斥分支应覆盖两张候选表，不能拼成非法 SQL",
     "procedure" : ""
   },
-  "actualTables" : [ "x_a:SELECT", "x_user:SELECT" ],
+  "actualTables" : [ "x_a:SELECT", "x_b:SELECT", "x_user:SELECT" ],
   "actualProcedures" : [ ],
   "apiFound" : true,
   "evidenceFound" : true,
   "sources" : [ "MAPPER_XML" ],
   "unresolved" : false,
-  "verdict" : "FAIL"
+  "verdict" : "PASS"
 }, {
   "id" : "t14",
   "expected" : {
@@ -390,13 +390,13 @@
     "note" : "跨 XML include",
     "procedure" : ""
   },
-  "actualTables" : [ ],
+  "actualTables" : [ "x_shared:SELECT" ],
   "actualProcedures" : [ ],
   "apiFound" : true,
   "evidenceFound" : true,
   "sources" : [ "MAPPER_XML" ],
-  "unresolved" : true,
-  "verdict" : "KNOWN_GAP"
+  "unresolved" : false,
+  "verdict" : "PASS"
 }, {
   "id" : "t20",
   "expected" : {
@@ -474,13 +474,13 @@
     "note" : "MySQL 多表更新读写区分",
     "procedure" : ""
   },
-  "actualTables" : [ "x_role:UPDATE", "x_user:UPDATE" ],
+  "actualTables" : [ "x_role:SELECT", "x_user:UPDATE" ],
   "actualProcedures" : [ ],
   "apiFound" : true,
   "evidenceFound" : true,
   "sources" : [ "MAPPER_XML" ],
   "unresolved" : false,
-  "verdict" : "FAIL"
+  "verdict" : "PASS"
 }, {
   "id" : "t24",
   "expected" : {
@@ -537,7 +537,7 @@
     "note" : "原始 XML 缺 AND，部分运行分支有效",
     "procedure" : ""
   },
-  "actualTables" : [ ],
+  "actualTables" : [ "x_user:SELECT" ],
   "actualProcedures" : [ ],
   "apiFound" : true,
   "evidenceFound" : true,
@@ -747,13 +747,13 @@
     "note" : "引号及大小写保留检查",
     "procedure" : ""
   },
-  "actualTables" : [ "App.User:SELECT" ],
+  "actualTables" : [ "\"App\".\"User\":SELECT" ],
   "actualProcedures" : [ ],
   "apiFound" : true,
   "evidenceFound" : true,
   "sources" : [ "MAPPER_XML" ],
   "unresolved" : false,
-  "verdict" : "FAIL"
+  "verdict" : "PASS"
 }, {
   "id" : "t37",
   "expected" : {

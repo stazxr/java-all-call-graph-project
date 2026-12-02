@@ -40,7 +40,7 @@ public class LineageAcceptanceTest {
                 SqlDialect dialect = SqlDialect.valueOf(s(c, "dialect"));
                 ServiceLineageContext ctx = contexts.get(dialect);
                 if (ctx == null) {
-                    ctx = ServiceLineageContext.scan("lineage-test-demo", jar, dialect, up, down, n -> true, new MybatisXmlParserAdapter()::parse);
+                    ctx = ServiceLineageContext.scan("lineage-test-demo", jar, dialect, up, down, n -> true);
                     contexts.put(dialect, ctx);
                 }
                 Map<String, Object> result = new LineageService(null, null, null).query(ctx, s(c, "method"), 15);
@@ -79,7 +79,7 @@ public class LineageAcceptanceTest {
                 String verdict = api && found && source && exact && success && !unresolved ? "PASS" : "FAIL";
                 if ("FAILED".equals(status))
                     verdict = api && found && source && failed && unresolved && exact ? "PASS" : "FAIL";
-                if ("GAP".equals(status) && !"PASS".equals(verdict) && api && unresolved) verdict = "KNOWN_GAP";
+                if ("GAP".equals(status) && !"PASS".equals(verdict) && api && found && source && unresolved && expected.containsAll(actual) && ep.containsAll(procs)) verdict = "KNOWN_GAP";
                 row.put("actualTables", actual);
                 row.put("actualProcedures", procs);
                 row.put("apiFound", api);

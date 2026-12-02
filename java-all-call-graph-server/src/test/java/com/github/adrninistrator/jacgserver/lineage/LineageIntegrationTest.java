@@ -9,12 +9,18 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+//-Dlineage.jar="D:\jacg\zblog.jar"
+//-Dlineage.upDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4ee"
+//-Dlineage.downDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4er"
+//-Dlineage.method="com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData(java.lang.Long,java.util.List,boolean)"
+//-Dlineage.sql.dialect=MYSQL
+//-Dlineage.nested.prefix=zblog-
 public class LineageIntegrationTest {
     @Test
     public void integration() throws Exception {
         String jar = Objects.requireNonNull(System.getProperty("lineage.jar"), "lineage.jar"), up = Objects.requireNonNull(System.getProperty("lineage.upDir"), "lineage.upDir"), down = Objects.requireNonNull(System.getProperty("lineage.downDir"), "lineage.downDir"), method = Objects.requireNonNull(System.getProperty("lineage.method"), "lineage.method");
         String prefix = System.getProperty("lineage.nested.prefix", "zblog-");
-        ServiceLineageContext ctx = ServiceLineageContext.scan("zblog", Paths.get(jar), SqlDialect.valueOf(System.getProperty("lineage.sql.dialect", "MYSQL")), up, down, n -> n.substring(n.lastIndexOf('/') + 1).startsWith(prefix), new MybatisXmlParserAdapter()::parse);
+        ServiceLineageContext ctx = ServiceLineageContext.scan("zblog", Paths.get(jar), SqlDialect.valueOf(System.getProperty("lineage.sql.dialect", "MYSQL")), up, down, n -> n.substring(n.lastIndexOf('/') + 1).startsWith(prefix));
         Map<String, Object> result = new LineageService(null, null, null).query(ctx, method, 15);
         Path output = Paths.get("target", "lineage-integration.json");
         Files.createDirectories(output.getParent());

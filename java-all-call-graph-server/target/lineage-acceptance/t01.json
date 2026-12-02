@@ -183,21 +183,13 @@
     "archives" : 1,
     "xmlFiles" : 5,
     "mapperFiles" : 4,
-    "sqlCount" : 30,
+    "sqlCount" : 38,
     "statusCounts" : {
-      "FAILED" : 7,
+      "FAILED" : 6,
       "PARTIAL" : 3,
-      "SUCCESS" : 20
+      "SUCCESS" : 29
     },
     "nonSuccessSqlDetails" : [ {
-      "mapperClass" : "demo.lineage.GaussMapper",
-      "sqlId" : "t32",
-      "sequence" : 1,
-      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
-      "sql" : "DELETE FROM app.g_user u USING app.g_role r WHERE u.id=r.id",
-      "parseStatus" : "PARTIAL",
-      "warnings" : [ "UNCLASSIFIED_TABLE: app.g_role" ]
-    }, {
       "mapperClass" : "demo.lineage.GaussMapper",
       "sqlId" : "t31",
       "sequence" : 1,
@@ -207,12 +199,12 @@
       "warnings" : [ "ParserException: not supported.pos 40, line 1, column 37, token FROM" ]
     }, {
       "mapperClass" : "demo.lineage.GaussMapper",
-      "sqlId" : "t34",
+      "sqlId" : "t32",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
-      "sql" : "INSERT INTO app.g_user(id,name) VALUES(#{id},#{name}) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
-      "parseStatus" : "FAILED",
-      "warnings" : [ "ParserException: syntax error, expect DUPLICATE, actual IDENTIFIER, pos 65, line 1, column 58, token IDENTIFIER CONFLICT" ]
+      "sql" : "DELETE FROM app.g_user u USING app.g_role r WHERE u.id=r.id",
+      "parseStatus" : "PARTIAL",
+      "warnings" : [ "UNCLASSIFIED_TABLE: app.g_role" ]
     }, {
       "mapperClass" : "demo.lineage.GaussMapper",
       "sqlId" : "t33",
@@ -223,12 +215,12 @@
       "warnings" : [ "UNCLASSIFIED_TABLE: app.g_user" ]
     }, {
       "mapperClass" : "demo.lineage.GaussMapper",
-      "sqlId" : "t36",
+      "sqlId" : "t34",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
-      "sql" : "SELECT count(*) FROM \"App\".\"User\" WHERE id::text=#{name}",
+      "sql" : "INSERT INTO app.g_user(id,name) VALUES(#{id},#{name}) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
       "parseStatus" : "FAILED",
-      "warnings" : [ "ParserException: not supported.pos 44, line 1, column 43, token ::" ]
+      "warnings" : [ "ParserException: syntax error, expect DUPLICATE, actual IDENTIFIER, pos 65, line 1, column 58, token IDENTIFIER CONFLICT" ]
     }, {
       "mapperClass" : "demo.lineage.GaussMapper",
       "sqlId" : "t35",
@@ -238,13 +230,13 @@
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: syntax error. pos 47, line 1, column 39, token IDENTIFIER RETURNING" ]
     }, {
-      "mapperClass" : "demo.lineage.MysqlMapper",
-      "sqlId" : "t21",
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t36",
       "sequence" : 1,
-      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
-      "sql" : "SELECT count(*) FROM x_user ${fragment}",
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "SELECT count(*) FROM \"App\".\"User\" WHERE id::text=#{name}",
       "parseStatus" : "FAILED",
-      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 39, line 1, column 29, token VARIANT" ]
+      "warnings" : [ "ParserException: not supported.pos 44, line 1, column 43, token ::" ]
     }, {
       "mapperClass" : "demo.lineage.MysqlMapper",
       "sqlId" : "t20",
@@ -255,22 +247,22 @@
       "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
     }, {
       "mapperClass" : "demo.lineage.MysqlMapper",
+      "sqlId" : "t21",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "sql" : "SELECT count(*) FROM x_user ${fragment}",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 39, line 1, column 29, token VARIANT" ]
+    }, {
+      "mapperClass" : "demo.lineage.MysqlMapper",
       "sqlId" : "t26",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
-      "sql" : "SELECT count(*) FROM x_user where name=#{name} id=#{id}",
+      "sql" : "SELECT count(*) FROM x_user  WHERE name=#{name} id=#{id}",
       "parseStatus" : "FAILED",
-      "warnings" : [ "ParserException: not supported.pos 49, line 1, column 48, token IDENTIFIER id" ]
-    }, {
-      "mapperClass" : "demo.lineage.MysqlMapper",
-      "sqlId" : "t19",
-      "sequence" : 1,
-      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
-      "sql" : "SELECT count(*) FROM",
-      "parseStatus" : "FAILED",
-      "warnings" : [ "EOFParserException: EOF" ]
+      "warnings" : [ "ParserException: not supported.pos 50, line 1, column 49, token IDENTIFIER id" ]
     } ],
-    "warnings" : [ "NO_SQL: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml", "NO_SQL: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml" ]
+    "warnings" : [ "RESULT_MAP_ONLY: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml", "SQL_FRAGMENT_ONLY: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml" ]
   },
   "impactSummary" : {
     "apis" : [ "/accept/mixed", "/accept/t01" ],

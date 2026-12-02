@@ -27,8 +27,9 @@ public final class DruidSqlDialectParser implements SqlDialectParser {
      if(a.getUpdateCount()>0)one.add(t,SqlOperation.UPDATE);
      if(a.getDeleteCount()>0)one.add(t,SqlOperation.DELETE);
     }
-    if(dialect==SqlDialect.GAUSS)GaussAstEnhancer.enhance(s,one);
+    if(dialect==SqlDialect.GAUSS)GaussAstEnhancer.enhance(s,one); else MysqlAstEnhancer.enhance(s,one);
     for(TableStat.Name t:v.getTables().keySet())if(!one.tables.containsKey(t.toString()))one.partial("UNCLASSIFIED_TABLE: "+t);
+    if(dialect==SqlDialect.GAUSS) s.accept(new com.alibaba.druid.sql.visitor.SQLASTVisitorAdapter(){ public boolean visit(com.alibaba.druid.sql.ast.statement.SQLExprTableSource t){String raw=t.getExpr().toString();if(raw.contains("\"")){String plain=raw.replace("\"", "");Set<SqlOperation> ops=one.tables.remove(plain);if(ops!=null)one.tables.computeIfAbsent(raw,k->EnumSet.noneOf(SqlOperation.class)).addAll(ops);}return true;}});
     one.tables.forEach((t,ops)->ops.forEach(o->r.add(t,o)));for(String w:one.warnings)r.partial(w);
     if(one.tables.isEmpty())r.partial("NO_TABLE_IDENTIFIED: "+s.getClass().getSimpleName());
    }
