@@ -35,6 +35,9 @@
         <!-- Jackson -->
         <jackson.version>2.17.2</jackson.version>
 
+        <!-- JavaParser -->
+        <javaparser.version>3.26.4</javaparser.version>
+
         <!-- JUnit -->
         <junit.version>5.10.5</junit.version>
         <junit-platform.version>1.10.5</junit-platform.version>
@@ -171,6 +174,13 @@
                 <groupId>org.apache.logging.log4j</groupId>
                 <artifactId>log4j-slf4j-impl</artifactId>
                 <version>${log4j2.version}</version>
+            </dependency>
+
+            <!-- JavaParser -->
+            <dependency>
+                <groupId>com.github.javaparser</groupId>
+                <artifactId>javaparser-core</artifactId>
+                <version>${javaparser.version}</version>
             </dependency>
 
             <!-- JUnit -->
