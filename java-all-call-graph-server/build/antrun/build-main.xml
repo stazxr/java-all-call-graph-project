@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project name="maven-antrun-" default="main">
-  <target name="main">
-    <chmod perm="755" includes="*.sh" dir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\java-all-call-graph-server\build/libs" />
-  </target>
-</project>

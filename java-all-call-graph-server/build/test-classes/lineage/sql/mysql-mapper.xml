@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="demo.MysqlMapper">
-  <sql id="columns">u.id, u.name</sql>
-  <select id="simple" resultType="map">SELECT <include refid="columns"/> FROM users u WHERE u.id = #{id}</select>
-  <select id="dynamic" resultType="map">SELECT u.id FROM users u <if test="withRole">JOIN roles r ON r.id=u.id</if><where><if test="ids != null">u.id IN <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach></if></where></select>
-  <update id="multi">UPDATE users SET name='x'; UPDATE roles SET name='y'</update>
-</mapper>
