@@ -9,8 +9,8 @@
 .classpath
 /project_conf/
 /log/
-_jacg_o_ee/
-_jacg_o_er/
+/_jacg_o_ee/
+/_jacg_o_er/
 /h2db/
 /__pycache__/
 /local/server.pid
@@ -30,5 +30,4 @@ _jacg_o_er/
 /src/test/java/test/jardiff/
 runlocal/
 prompt/
-target/
-log/
+target
