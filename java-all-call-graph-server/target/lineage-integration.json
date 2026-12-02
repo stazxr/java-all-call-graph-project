@@ -1,25 +1,35 @@
 {
-  "target" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData(java.lang.Long,java.util.List,boolean)",
+  "target" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:checkUsernameExist(com.github.stazxr.zblog.base.domain.entity.User)",
   "maxDepth" : 15,
   "warnings" : [ "静态分析候选路径；受模板过滤、深度及数量限制影响，不保证完整。Feign 不跨服务。" ],
   "upstream" : {
     "nodes" : [ {
-      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData(java.lang.Long,java.util.List,boolean)",
-      "returnType" : "void",
+      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:checkUsernameExist(com.github.stazxr.zblog.base.domain.entity.User)",
+      "returnType" : "boolean",
       "types" : [ ],
       "details" : [ ],
       "id" : "u0",
       "level" : 0,
-      "methodHash" : "ZxiC1vnKd6r0B6Am-4Gvog==#078",
-      "rawMethodHash" : "ZxiC1vnKd6r0B6Am-4Gvog==#078",
+      "methodHash" : "PjzodllF5F2P8bYGjAmH-w==#085",
+      "rawMethodHash" : "PjzodllF5F2P8bYGjAmH-w==#085",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:checkUser(com.github.stazxr.zblog.base.domain.entity.User)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "u1",
+      "level" : 1,
+      "methodHash" : "NHUASjprYNWCHgtxuyGUpA==#079",
+      "rawMethodHash" : "NHUASjprYNWCHgtxuyGUpA==#079",
       "cycleLevel" : null
     }, {
       "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:editUser(com.github.stazxr.zblog.base.domain.dto.UserDto)",
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
-      "id" : "u1",
-      "level" : 1,
+      "id" : "u2",
+      "level" : 2,
       "methodHash" : "9v2OuCX2LnMqj1xDpWvtmg==#078",
       "rawMethodHash" : "9v2OuCX2LnMqj1xDpWvtmg==#078",
       "cycleLevel" : null
@@ -28,8 +38,8 @@
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
-      "id" : "u2",
-      "level" : 2,
+      "id" : "u3",
+      "level" : 3,
       "methodHash" : "4e-7jpS-NbHy62ibD-oWdQ==#06f",
       "rawMethodHash" : "4e-7jpS-NbHy62ibD-oWdQ==#06f",
       "cycleLevel" : null
@@ -42,8 +52,8 @@
         "method" : "com.github.stazxr.zblog.base.controller.UserController:editUser(com.github.stazxr.zblog.base.domain.dto.UserDto)",
         "uris" : [ "/api/users/editUser" ]
       } ],
-      "id" : "u3",
-      "level" : 3,
+      "id" : "u4",
+      "level" : 4,
       "methodHash" : "AcS6Fu6FVkDSnpEwWlOFnQ==#075",
       "rawMethodHash" : "AcS6Fu6FVkDSnpEwWlOFnQ==#075",
       "cycleLevel" : null
@@ -52,8 +62,8 @@
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
-      "id" : "u4",
-      "level" : 1,
+      "id" : "u5",
+      "level" : 2,
       "methodHash" : "XuMSwY5VLXLPV0UizAHGiw==#077",
       "rawMethodHash" : "XuMSwY5VLXLPV0UizAHGiw==#077",
       "cycleLevel" : null
@@ -62,8 +72,8 @@
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
-      "id" : "u5",
-      "level" : 2,
+      "id" : "u6",
+      "level" : 3,
       "methodHash" : "tnlSo9wyZzzheiMobO67YA==#06e",
       "rawMethodHash" : "tnlSo9wyZzzheiMobO67YA==#06e",
       "cycleLevel" : null
@@ -76,376 +86,4381 @@
         "method" : "com.github.stazxr.zblog.base.controller.UserController:addUser(com.github.stazxr.zblog.base.domain.dto.UserDto)",
         "uris" : [ "/api/users/addUser" ]
       } ],
-      "id" : "u6",
-      "level" : 3,
+      "id" : "u7",
+      "level" : 4,
       "methodHash" : "cQuzLOS84CtquUKxfENPJA==#074",
       "rawMethodHash" : "cQuzLOS84CtquUKxfENPJA==#074",
-      "cycleLevel" : null
-    }, {
-      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:deleteUser(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ ],
-      "details" : [ ],
-      "id" : "u7",
-      "level" : 1,
-      "methodHash" : "lWGIrkpI5F73FbAFJaRxtg==#059",
-      "rawMethodHash" : "lWGIrkpI5F73FbAFJaRxtg==#059",
-      "cycleLevel" : null
-    }, {
-      "method" : "com.github.stazxr.zblog.base.service.UserService:deleteUser(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ ],
-      "details" : [ ],
-      "id" : "u8",
-      "level" : 2,
-      "methodHash" : "C9W7cNRL3na34BLfGDqCoQ==#050",
-      "rawMethodHash" : "C9W7cNRL3na34BLfGDqCoQ==#050",
-      "cycleLevel" : null
-    }, {
-      "method" : "com.github.stazxr.zblog.base.controller.UserController:deleteUser(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ "API" ],
-      "details" : [ {
-        "type" : "API",
-        "method" : "com.github.stazxr.zblog.base.controller.UserController:deleteUser(java.lang.Long)",
-        "uris" : [ "/api/users/deleteUser" ]
-      } ],
-      "id" : "u9",
-      "level" : 3,
-      "methodHash" : "gUutMfGqWbIPPeoyEUUCNA==#056",
-      "rawMethodHash" : "gUutMfGqWbIPPeoyEUUCNA==#056",
       "cycleLevel" : null
     } ],
     "edges" : [ {
       "source" : "u1",
       "target" : "u0",
-      "callId" : 4367,
-      "lineNumber" : 270,
+      "callId" : 4390,
+      "lineNumber" : 304,
       "callType" : "SPE"
     }, {
       "source" : "u2",
       "target" : "u1",
+      "callId" : 4361,
+      "lineNumber" : 266,
+      "callType" : "SPE"
+    }, {
+      "source" : "u3",
+      "target" : "u2",
       "callId" : 75315,
       "lineNumber" : 0,
       "callType" : "_ITF"
     }, {
-      "source" : "u3",
-      "target" : "u2",
+      "source" : "u4",
+      "target" : "u3",
       "callId" : 1995,
       "lineNumber" : 106,
       "callType" : "INT"
     }, {
-      "source" : "u4",
-      "target" : "u0",
-      "callId" : 4347,
-      "lineNumber" : 242,
+      "source" : "u5",
+      "target" : "u1",
+      "callId" : 4342,
+      "lineNumber" : 238,
       "callType" : "SPE"
     }, {
-      "source" : "u5",
-      "target" : "u4",
+      "source" : "u6",
+      "target" : "u5",
       "callId" : 75313,
       "lineNumber" : 0,
       "callType" : "_ITF"
     }, {
-      "source" : "u6",
-      "target" : "u5",
+      "source" : "u7",
+      "target" : "u6",
       "callId" : 1994,
       "lineNumber" : 92,
       "callType" : "INT"
-    }, {
-      "source" : "u7",
-      "target" : "u0",
-      "callId" : 4382,
-      "lineNumber" : 294,
-      "callType" : "SPE"
-    }, {
-      "source" : "u8",
-      "target" : "u7",
-      "callId" : 75314,
-      "lineNumber" : 0,
-      "callType" : "_ITF"
-    }, {
-      "source" : "u9",
-      "target" : "u8",
-      "callId" : 1996,
-      "lineNumber" : 123,
-      "callType" : "INT"
     } ],
     "paths" : [ {
-      "nodeIds" : [ "u3", "u2", "u1", "u0" ],
-      "endpointId" : "u3",
+      "nodeIds" : [ "u4", "u3", "u2", "u1", "u0" ],
+      "endpointId" : "u4",
       "types" : [ "API" ]
     }, {
-      "nodeIds" : [ "u6", "u5", "u4", "u0" ],
-      "endpointId" : "u6",
-      "types" : [ "API" ]
-    }, {
-      "nodeIds" : [ "u9", "u8", "u7", "u0" ],
-      "endpointId" : "u9",
+      "nodeIds" : [ "u7", "u6", "u5", "u1", "u0" ],
+      "endpointId" : "u7",
       "types" : [ "API" ]
     } ]
   },
   "downstream" : {
     "nodes" : [ {
-      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData(java.lang.Long,java.util.List,boolean)",
-      "returnType" : "void",
+      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:checkUsernameExist(com.github.stazxr.zblog.base.domain.entity.User)",
+      "returnType" : "boolean",
       "types" : [ ],
       "details" : [ ],
       "id" : "d0",
       "level" : 0,
-      "methodHash" : "ZxiC1vnKd6r0B6Am-4Gvog==#078",
-      "rawMethodHash" : "ZxiC1vnKd6r0B6Am-4Gvog==#078",
+      "methodHash" : "PjzodllF5F2P8bYGjAmH-w==#085",
+      "rawMethodHash" : "PjzodllF5F2P8bYGjAmH-w==#085",
       "cycleLevel" : null
     }, {
-      "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:deleteByUserIdSoft(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ "MYBATIS" ],
-      "details" : [ {
-        "type" : "MYBATIS",
-        "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:deleteByUserIdSoft(java.lang.Long)",
-        "source" : "MAPPER_XML",
-        "sql" : "UPDATE user_role_relation SET DELETED = 1 WHERE USER_ID = #{userId} AND DELETED = 0",
-        "xml" : "zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml",
-        "sqlId" : "deleteByUserIdSoft",
-        "sequence" : 1,
-        "dialect" : "MYSQL",
-        "parseStatus" : "SUCCESS",
-        "tables" : {
-          "user_role_relation" : [ "UPDATE" ]
-        },
-        "warnings" : [ ]
-      } ],
+      "method" : "com.github.stazxr.zblog.base.domain.entity.User:getUsername()",
+      "returnType" : "java.lang.String",
+      "types" : [ ],
+      "details" : [ ],
       "id" : "d1",
       "level" : 1,
-      "methodHash" : "86Bf-V7bG4tf_RZ6H3MexA==#05a",
-      "rawMethodHash" : "86Bf-V7bG4tf_RZ6H3MexA==#05a",
+      "methodHash" : "9CVPSkvTw4zBeiFiyEmWZw==#04e",
+      "rawMethodHash" : "9CVPSkvTw4zBeiFiyEmWZw==#04e",
       "cycleLevel" : null
     }, {
-      "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:deleteByUserIdHard(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ "MYBATIS" ],
-      "details" : [ {
-        "type" : "MYBATIS",
-        "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:deleteByUserIdHard(java.lang.Long)",
-        "source" : "MAPPER_XML",
-        "sql" : "DELETE FROM user_role_relation WHERE USER_ID = #{userId} AND DELETED = 0",
-        "xml" : "zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml",
-        "sqlId" : "deleteByUserIdHard",
-        "sequence" : 1,
-        "dialect" : "MYSQL",
-        "parseStatus" : "SUCCESS",
-        "tables" : {
-          "user_role_relation" : [ "DELETE" ]
-        },
-        "warnings" : [ ]
-      } ],
+      "method" : "com.github.stazxr.zblog.bas.security.core.SecurityUser:getUsername()",
+      "returnType" : "java.lang.String",
+      "types" : [ ],
+      "details" : [ ],
       "id" : "d2",
-      "level" : 1,
-      "methodHash" : "GOnSTTX6AtjxKcPfUoAGBw==#05a",
-      "rawMethodHash" : "GOnSTTX6AtjxKcPfUoAGBw==#05a",
+      "level" : 2,
+      "methodHash" : "HlPrcj9d0WCPYFHODscLqA==#055",
+      "rawMethodHash" : "HlPrcj9d0WCPYFHODscLqA==#055",
       "cycleLevel" : null
     }, {
-      "method" : "java.util.List:size()",
-      "returnType" : "int",
+      "method" : "com.github.stazxr.zblog.base.service.impl.UserServiceImpl:queryBuild()",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper",
       "types" : [ ],
       "details" : [ ],
       "id" : "d3",
       "level" : 1,
-      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
-      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "methodHash" : "rwMaLy064Y9xQ0lDi8gzKw==#088",
+      "rawMethodHash" : "rwMaLy064Y9xQ0lDi8gzKw==#088",
       "cycleLevel" : null
     }, {
-      "method" : "java.util.List:iterator()",
-      "returnType" : "java.util.Iterator",
+      "method" : "com.baomidou.mybatisplus.core.toolkit.Wrappers:lambdaQuery()",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper",
       "types" : [ ],
       "details" : [ ],
       "id" : "d4",
-      "level" : 1,
-      "methodHash" : "Oe034vLTMRuuLCbH80cYRw==#02c",
-      "rawMethodHash" : "Oe034vLTMRuuLCbH80cYRw==#02c",
+      "level" : 2,
+      "methodHash" : "FlGsTG8juvLQMn_Aq9-Aqg==#07e",
+      "rawMethodHash" : "FlGsTG8juvLQMn_Aq9-Aqg==#07e",
       "cycleLevel" : null
     }, {
-      "method" : "java.util.Iterator:hasNext()",
-      "returnType" : "boolean",
+      "method" : "com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper:<init>()",
+      "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
       "id" : "d5",
-      "level" : 1,
-      "methodHash" : "ITUGN1HMUy069touVkJMIw==#024",
-      "rawMethodHash" : "ITUGN1HMUy069touVkJMIw==#024",
+      "level" : 3,
+      "methodHash" : "m1OVyzd4DoZZXgBws9nTEA==#04f",
+      "rawMethodHash" : "m1OVyzd4DoZZXgBws9nTEA==#04f",
       "cycleLevel" : null
     }, {
-      "method" : "java.util.Iterator:next()",
-      "returnType" : "java.lang.Object",
+      "method" : "com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper:<init>(java.lang.Object)",
+      "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
       "id" : "d6",
-      "level" : 1,
-      "methodHash" : "fsk1YSSJTDWqtCnRRVgcHQ==#02a",
-      "rawMethodHash" : "fsk1YSSJTDWqtCnRRVgcHQ==#02a",
+      "level" : 4,
+      "methodHash" : "YRW0O21cgljraVXFmGWqcQ==#05f",
+      "rawMethodHash" : "YRW0O21cgljraVXFmGWqcQ==#05f",
       "cycleLevel" : null
     }, {
-      "method" : "com.github.stazxr.zblog.base.domain.entity.UserRoleRelation:<init>()",
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper:<init>()",
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
       "id" : "d7",
-      "level" : 1,
-      "methodHash" : "7fhvXgGJEmqYLomVMLpeXA==#049",
-      "rawMethodHash" : "7fhvXgGJEmqYLomVMLpeXA==#049",
+      "level" : 5,
+      "methodHash" : "yeSv4Di0AhxxWeYSqtTJ4w==#04c",
+      "rawMethodHash" : "yeSv4Di0AhxxWeYSqtTJ4w==#04c",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d8",
+      "level" : 6,
+      "methodHash" : "6xueEZl1Nn5IPSluNFXv1A==#046",
+      "rawMethodHash" : "6xueEZl1Nn5IPSluNFXv1A==#046",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.Wrapper:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d9",
+      "level" : 7,
+      "methodHash" : "3NzV33So_6BrH6MTOPJDVQ==#03e",
+      "rawMethodHash" : "3NzV33So_6BrH6MTOPJDVQ==#03e",
       "cycleLevel" : null
     }, {
       "method" : "java.lang.Object:<init>()",
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
-      "id" : "d8",
-      "level" : 2,
+      "id" : "d10",
+      "level" : 8,
       "methodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
       "rawMethodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
       "cycleLevel" : null
     }, {
-      "method" : "com.github.stazxr.zblog.base.domain.entity.UserRoleRelation:setUserId(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ ],
-      "details" : [ ],
-      "id" : "d9",
-      "level" : 1,
-      "methodHash" : "ocKAUz4mZM_TKFnbRWu0Sw==#05a",
-      "rawMethodHash" : "ocKAUz4mZM_TKFnbRWu0Sw==#05a",
-      "cycleLevel" : null
-    }, {
-      "method" : "com.github.stazxr.zblog.base.domain.entity.UserRoleRelation:setRoleId(java.lang.Long)",
-      "returnType" : "void",
-      "types" : [ ],
-      "details" : [ ],
-      "id" : "d10",
-      "level" : 1,
-      "methodHash" : "6mzRGzDhHqo4tUVRh7_9JQ==#05a",
-      "rawMethodHash" : "6mzRGzDhHqo4tUVRh7_9JQ==#05a",
-      "cycleLevel" : null
-    }, {
-      "method" : "com.github.stazxr.zblog.base.domain.entity.UserRoleRelation:setDeleted(java.lang.Boolean)",
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:<init>()",
       "returnType" : "void",
       "types" : [ ],
       "details" : [ ],
       "id" : "d11",
-      "level" : 1,
-      "methodHash" : "FH1whUHPmDe-8Ktoaq08Ew==#05e",
-      "rawMethodHash" : "FH1whUHPmDe-8Ktoaq08Ew==#05e",
+      "level" : 5,
+      "methodHash" : "Hb4lz8nFQYsRKgpfwU_5vg==#043",
+      "rawMethodHash" : "Hb4lz8nFQYsRKgpfwU_5vg==#043",
       "cycleLevel" : null
     }, {
-      "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:insert(java.lang.Object)",
-      "returnType" : "int",
-      "types" : [ "MAPPER_UNRESOLVED" ],
+      "method" : "java.lang.Object:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
       "details" : [ ],
       "id" : "d12",
-      "level" : 1,
-      "methodHash" : "AhxdQDEs1Hs9DCgI-2SGXw==#04f",
-      "rawMethodHash" : "AhxdQDEs1Hs9DCgI-2SGXw==#04f",
+      "level" : 6,
+      "methodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "rawMethodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
       "cycleLevel" : null
     }, {
-      "method" : "com.baomidou.mybatisplus.core.mapper.BaseMapper:insert(java.lang.Object)",
-      "returnType" : "int",
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper:setEntity(java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
       "types" : [ ],
       "details" : [ ],
       "id" : "d13",
+      "level" : 5,
+      "methodHash" : "mOVLclNnQpCxRxdNMHdblA==#093",
+      "rawMethodHash" : "mOVLclNnQpCxRxdNMHdblA==#093",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:setEntity(java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d14",
+      "level" : 6,
+      "methodHash" : "n8jPqwG-DfrXkTe4m4tuRw==#08d",
+      "rawMethodHash" : "n8jPqwG-DfrXkTe4m4tuRw==#08d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper:initNeed()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d15",
+      "level" : 5,
+      "methodHash" : "4yIVxxmdeBKTeP8mM2bqGA==#04e",
+      "rawMethodHash" : "4yIVxxmdeBKTeP8mM2bqGA==#04e",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:initNeed()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d16",
+      "level" : 6,
+      "methodHash" : "H-UQFj6RT2fQPGGUFSRx2g==#048",
+      "rawMethodHash" : "H-UQFj6RT2fQPGGUFSRx2g==#048",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.concurrent.atomic.AtomicInteger:<init>(int)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d17",
+      "level" : 7,
+      "methodHash" : "tr4B5hl5iJo_YuwW3eEBOw==#03a",
+      "rawMethodHash" : "tr4B5hl5iJo_YuwW3eEBOw==#03a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.HashMap:<init>(int)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d18",
+      "level" : 7,
+      "methodHash" : "qrO2Yyf6nKxBLV3dcpm6MQ==#022",
+      "rawMethodHash" : "qrO2Yyf6nKxBLV3dcpm6MQ==#022",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MergeSegments:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d19",
+      "level" : 7,
+      "methodHash" : "XdrHwEpPLNoOYo6Fgohq7A==#04d",
+      "rawMethodHash" : "XdrHwEpPLNoOYo6Fgohq7A==#04d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.Object:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d20",
+      "level" : 8,
+      "methodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "rawMethodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d21",
+      "level" : 8,
+      "methodHash" : "rk-agjfZnD9_9ACFKC2gsQ==#051",
+      "rawMethodHash" : "rk-agjfZnD9_9ACFKC2gsQ==#051",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d22",
+      "level" : 9,
+      "methodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "rawMethodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d23",
+      "level" : 10,
+      "methodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "rawMethodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.GroupBySegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d24",
+      "level" : 8,
+      "methodHash" : "9VwHM7XCyTQMpA3MYinBig==#052",
+      "rawMethodHash" : "9VwHM7XCyTQMpA3MYinBig==#052",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d25",
+      "level" : 9,
+      "methodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "rawMethodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d26",
+      "level" : 10,
+      "methodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "rawMethodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d27",
+      "level" : 8,
+      "methodHash" : "1Lxzz7LQTAxoRn9pe8yM2Q==#051",
+      "rawMethodHash" : "1Lxzz7LQTAxoRn9pe8yM2Q==#051",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d28",
+      "level" : 9,
+      "methodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "rawMethodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d29",
+      "level" : 10,
+      "methodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "rawMethodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.OrderBySegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d30",
+      "level" : 8,
+      "methodHash" : "bbHpvHaEQM-Zem9sanHOQg==#052",
+      "rawMethodHash" : "bbHpvHaEQM-Zem9sanHOQg==#052",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d31",
+      "level" : 9,
+      "methodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "rawMethodHash" : "Vw8lqMR_8NzAk03ZTA9hDA==#054",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d32",
+      "level" : 10,
+      "methodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "rawMethodHash" : "MZx5RrJXhlujNiq14Yi9Pw==#021",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:emptyString()",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.SharedString",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d33",
+      "level" : 7,
+      "methodHash" : "mauk49_4uEz241BNV5J3lg==#079",
+      "rawMethodHash" : "mauk49_4uEz241BNV5J3lg==#079",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:<init>(java.lang.String)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d34",
+      "level" : 8,
+      "methodHash" : "5Uc4XZL5o-rLeIFwyExF9A==#053",
+      "rawMethodHash" : "5Uc4XZL5o-rLeIFwyExF9A==#053",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.Object:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d35",
+      "level" : 9,
+      "methodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "rawMethodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:emptyString()",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.SharedString",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d36",
+      "level" : 7,
+      "methodHash" : "mauk49_4uEz241BNV5J3lg==#079",
+      "rawMethodHash" : "mauk49_4uEz241BNV5J3lg==#079",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:<init>(java.lang.String)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d37",
+      "level" : 8,
+      "methodHash" : "5Uc4XZL5o-rLeIFwyExF9A==#053",
+      "rawMethodHash" : "5Uc4XZL5o-rLeIFwyExF9A==#053",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.Object:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d38",
+      "level" : 9,
+      "methodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "rawMethodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:emptyString()",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.SharedString",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d39",
+      "level" : 7,
+      "methodHash" : "mauk49_4uEz241BNV5J3lg==#079",
+      "rawMethodHash" : "mauk49_4uEz241BNV5J3lg==#079",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.SharedString:<init>(java.lang.String)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d40",
+      "level" : 8,
+      "methodHash" : "5Uc4XZL5o-rLeIFwyExF9A==#053",
+      "rawMethodHash" : "5Uc4XZL5o-rLeIFwyExF9A==#053",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.Object:<init>()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d41",
+      "level" : 9,
+      "methodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "rawMethodHash" : "JrE4E_s-J2OZpfsO7gKjXg==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d42",
+      "level" : 1,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.github.stazxr.zblog.base.domain.entity.User:getUsername()",
+      "returnType" : "java.lang.String",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d43",
+      "level" : 1,
+      "methodHash" : "9CVPSkvTw4zBeiFiyEmWZw==#04e",
+      "rawMethodHash" : "9CVPSkvTw4zBeiFiyEmWZw==#04e",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.github.stazxr.zblog.bas.security.core.SecurityUser:getUsername()",
+      "returnType" : "java.lang.String",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d44",
       "level" : 2,
-      "methodHash" : "3tLtKjtdT9oLd48oEeKHlw==#04c",
-      "rawMethodHash" : "3tLtKjtdT9oLd48oEeKHlw==#04c",
+      "methodHash" : "HlPrcj9d0WCPYFHODscLqA==#055",
+      "rawMethodHash" : "HlPrcj9d0WCPYFHODscLqA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper:eq(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d45",
+      "level" : 1,
+      "methodHash" : "fa94-wosPnuFHtxKHXuTmA==#078",
+      "rawMethodHash" : "fa94-wosPnuFHtxKHXuTmA==#078",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper:eq(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d46",
+      "level" : 2,
+      "methodHash" : "RaWrmo9AvS59FY4z6Ab54Q==#075",
+      "rawMethodHash" : "RaWrmo9AvS59FY4z6Ab54Q==#075",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:eq(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d47",
+      "level" : 3,
+      "methodHash" : "VDvnVDpGdT57L4wc452bhA==#06f",
+      "rawMethodHash" : "VDvnVDpGdT57L4wc452bhA==#06f",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.interfaces.Compare:eq(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d48",
+      "level" : 4,
+      "methodHash" : "Zly34qHGkESdCMDr41z7nA==#072",
+      "rawMethodHash" : "Zly34qHGkESdCMDr41z7nA==#072",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:eq(boolean,java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d49",
+      "level" : 5,
+      "methodHash" : "N7hZDAkbS8FTJWxCxOG9tQ==#077",
+      "rawMethodHash" : "JnKNYdFWf7mc2e5gTsBkTg==#07a",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:eq(boolean,java.lang.Object,java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d50",
+      "level" : 6,
+      "methodHash" : "9f482IJtP5zuPRUht9yoAA==#09f",
+      "rawMethodHash" : "9f482IJtP5zuPRUht9yoAA==#09f",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:addCondition(boolean,java.lang.Object,com.baomidou.mybatisplus.core.enums.SqlKeyword,java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d51",
+      "level" : 7,
+      "methodHash" : "cfZM9NUMUtg4_wxhdojuWw==#0d8",
+      "rawMethodHash" : "cfZM9NUMUtg4_wxhdojuWw==#0d8",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper$DoSomething:doIt()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d52",
+      "level" : 8,
+      "methodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "rawMethodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d53",
+      "level" : 8,
+      "methodHash" : "Fcb_IJn8OHniNETkBZTE6g==#0f2",
+      "rawMethodHash" : "Fcb_IJn8OHniNETkBZTE6g==#0f2",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:lambda$addCondition$32(java.lang.Object,com.baomidou.mybatisplus.core.enums.SqlKeyword,java.lang.Object)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d54",
+      "level" : 8,
+      "methodHash" : "h997prTFRleVgCsIVShQhw==#0a6",
+      "rawMethodHash" : "h997prTFRleVgCsIVShQhw==#0a6",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:columnToSqlSegment(java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.segments.ColumnSegment",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d55",
+      "level" : 9,
+      "methodHash" : "I7HrQFO-09MG2ky3ai9uQw==#09d",
+      "rawMethodHash" : "I7HrQFO-09MG2ky3ai9uQw==#09d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d56",
+      "level" : 10,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d57",
+      "level" : 9,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:appendSqlSegments(com.baomidou.mybatisplus.core.conditions.ISqlSegment[])",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d58",
+      "level" : 9,
+      "methodHash" : "MvXTtaEXr-b-0zACzTJ7GQ==#087",
+      "rawMethodHash" : "MvXTtaEXr-b-0zACzTJ7GQ==#087",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MergeSegments:add(com.baomidou.mybatisplus.core.conditions.ISqlSegment[])",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d59",
+      "level" : 10,
+      "methodHash" : "FxO9pLPvCS3gvmYUCLK-8A==#080",
+      "rawMethodHash" : "FxO9pLPvCS3gvmYUCLK-8A==#080",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.Arrays:asList(java.lang.Object[])",
+      "returnType" : "java.util.List",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d60",
+      "level" : 11,
+      "methodHash" : "bTdX1SBDY5j5j9L8O0s0IA==#03a",
+      "rawMethodHash" : "bTdX1SBDY5j5j9L8O0s0IA==#03a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d61",
+      "level" : 11,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d62",
+      "level" : 11,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d63",
+      "level" : 12,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d64",
+      "level" : 12,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.OrderBySegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d65",
+      "level" : 11,
+      "methodHash" : "iwES_i1SOCJJXikG53FgjA==#069",
+      "rawMethodHash" : "iwES_i1SOCJJXikG53FgjA==#069",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d66",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d67",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d68",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d69",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d70",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.OrderBySegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d71",
+      "level" : 13,
+      "methodHash" : "JW-ISkhWg_XfF1FKoPa9oQ==#0d4",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d72",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d73",
+      "level" : 14,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:clear()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d74",
+      "level" : 14,
+      "methodHash" : "6S850dBUba5CGJu3_AhU2Q==#01b",
+      "rawMethodHash" : "6S850dBUba5CGJu3_AhU2Q==#01b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d75",
+      "level" : 14,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:add(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d76",
+      "level" : 14,
+      "methodHash" : "R6qb89hGAmh3OOnB8oYQRA==#02c",
+      "rawMethodHash" : "R6qb89hGAmh3OOnB8oYQRA==#02c",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d77",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d78",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d79",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d80",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d81",
+      "level" : 11,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d82",
+      "level" : 12,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d83",
+      "level" : 12,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.GroupBySegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d84",
+      "level" : 11,
+      "methodHash" : "niQbzqEAN-Tc7NHzfy6onw==#069",
+      "rawMethodHash" : "niQbzqEAN-Tc7NHzfy6onw==#069",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d85",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d86",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d87",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d88",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d89",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.GroupBySegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d90",
+      "level" : 13,
+      "methodHash" : "L7Cg0Dho6jcUFV3338itkA==#0d4",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d91",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d92",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d93",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d94",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d95",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d96",
+      "level" : 11,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d97",
+      "level" : 12,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d98",
+      "level" : 12,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d99",
+      "level" : 11,
+      "methodHash" : "ZdCcwhKyu0EyGKD2eYYE6g==#068",
+      "rawMethodHash" : "ZdCcwhKyu0EyGKD2eYYE6g==#068",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d100",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d101",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d102",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d103",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d104",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d105",
+      "level" : 13,
+      "methodHash" : "1eYhjmrboJmj1IlKlXF7gQ==#0d3",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:isEmpty()",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d106",
+      "level" : 14,
+      "methodHash" : "Co9sXm0Le4j9BZF77WDPbA==#055",
+      "rawMethodHash" : "Co9sXm0Le4j9BZF77WDPbA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:add(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d107",
+      "level" : 14,
+      "methodHash" : "4QQ--bE-NjtF3TN-v1nEGQ==#061",
+      "rawMethodHash" : "4QQ--bE-NjtF3TN-v1nEGQ==#061",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d108",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d109",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d110",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d111",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d112",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d113",
+      "level" : 11,
+      "methodHash" : "IT3mh6uPJ6NyaBUVDum0Fw==#068",
+      "rawMethodHash" : "IT3mh6uPJ6NyaBUVDum0Fw==#068",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d114",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d115",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d116",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d117",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d118",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d119",
+      "level" : 13,
+      "methodHash" : "pCmGJu6tMdPgdoSxOAlK6Q==#0d3",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d120",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d121",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d122",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d123",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:isEmpty()",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d124",
+      "level" : 14,
+      "methodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "rawMethodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d125",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d126",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d127",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d128",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d129",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d130",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d131",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d132",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d133",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d134",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d135",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d136",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:removeAndFlushLast()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d137",
+      "level" : 14,
+      "methodHash" : "ME4h2Nu09d36vyVjXCpHaQ==#05d",
+      "rawMethodHash" : "ME4h2Nu09d36vyVjXCpHaQ==#05d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:removeAndFlushLast()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d138",
+      "level" : 15,
+      "methodHash" : "9QqdW5Fqs_wP2GPLbPTAxg==#060",
+      "rawMethodHash" : "9QqdW5Fqs_wP2GPLbPTAxg==#060",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d139",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d140",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d141",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d142",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d143",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d144",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d145",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:isEmpty()",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d146",
+      "level" : 14,
+      "methodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "rawMethodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:add(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d147",
+      "level" : 14,
+      "methodHash" : "YLjPk_qIvgftF5y9WVPhoQ==#061",
+      "rawMethodHash" : "YLjPk_qIvgftF5y9WVPhoQ==#061",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:add(int,java.lang.Object)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d148",
+      "level" : 14,
+      "methodHash" : "M5zqkGwIFCpj1RSvkWUK9g==#02d",
+      "rawMethodHash" : "M5zqkGwIFCpj1RSvkWUK9g==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d149",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d150",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d151",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d152",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:maybeDo(boolean,com.baomidou.mybatisplus.core.conditions.AbstractWrapper$DoSomething)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d153",
+      "level" : 8,
+      "methodHash" : "_cXqhpp_IdO7Cd9ExS0RKA==#0c7",
+      "rawMethodHash" : "_cXqhpp_IdO7Cd9ExS0RKA==#0c7",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper$DoSomething:doIt()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d154",
+      "level" : 9,
+      "methodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "rawMethodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.github.stazxr.zblog.base.domain.entity.User:getId()",
+      "returnType" : "java.lang.Long",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d155",
+      "level" : 1,
+      "methodHash" : "e_EcRL7P8Pw5VoxvXy3weQ==#046",
+      "rawMethodHash" : "e_EcRL7P8Pw5VoxvXy3weQ==#046",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d156",
+      "level" : 1,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.github.stazxr.zblog.base.domain.entity.User:getId()",
+      "returnType" : "java.lang.Long",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d157",
+      "level" : 1,
+      "methodHash" : "e_EcRL7P8Pw5VoxvXy3weQ==#046",
+      "rawMethodHash" : "e_EcRL7P8Pw5VoxvXy3weQ==#046",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper:ne(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d158",
+      "level" : 1,
+      "methodHash" : "QFg4W_F0vWkLVFRy3-S3xg==#078",
+      "rawMethodHash" : "QFg4W_F0vWkLVFRy3-S3xg==#078",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractLambdaWrapper:ne(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d159",
+      "level" : 2,
+      "methodHash" : "mmHGP_Wuq8rh5OHUyy33eA==#075",
+      "rawMethodHash" : "mmHGP_Wuq8rh5OHUyy33eA==#075",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:ne(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d160",
+      "level" : 3,
+      "methodHash" : "udqqeeQZW1Tn4RLEa6hvFg==#06f",
+      "rawMethodHash" : "udqqeeQZW1Tn4RLEa6hvFg==#06f",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.interfaces.Compare:ne(java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d161",
+      "level" : 4,
+      "methodHash" : "wjBXFcCxPPsl1n0YgFB7_w==#072",
+      "rawMethodHash" : "wjBXFcCxPPsl1n0YgFB7_w==#072",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:ne(boolean,java.lang.Object,java.lang.Object)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d162",
+      "level" : 5,
+      "methodHash" : "xZlzBVAjC3ymZKn1E5weQw==#077",
+      "rawMethodHash" : "j1O9jZldDebsf3U_RBE1Cw==#07a",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:ne(boolean,java.lang.Object,java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d163",
+      "level" : 6,
+      "methodHash" : "ktswQcFZbaLVPvEDqnePyw==#09f",
+      "rawMethodHash" : "ktswQcFZbaLVPvEDqnePyw==#09f",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:addCondition(boolean,java.lang.Object,com.baomidou.mybatisplus.core.enums.SqlKeyword,java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d164",
+      "level" : 7,
+      "methodHash" : "cfZM9NUMUtg4_wxhdojuWw==#0d8",
+      "rawMethodHash" : "cfZM9NUMUtg4_wxhdojuWw==#0d8",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper$DoSomething:doIt()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d165",
+      "level" : 8,
+      "methodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "rawMethodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d166",
+      "level" : 8,
+      "methodHash" : "Fcb_IJn8OHniNETkBZTE6g==#0f2",
+      "rawMethodHash" : "Fcb_IJn8OHniNETkBZTE6g==#0f2",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:lambda$addCondition$32(java.lang.Object,com.baomidou.mybatisplus.core.enums.SqlKeyword,java.lang.Object)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d167",
+      "level" : 8,
+      "methodHash" : "h997prTFRleVgCsIVShQhw==#0a6",
+      "rawMethodHash" : "h997prTFRleVgCsIVShQhw==#0a6",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:columnToSqlSegment(java.lang.Object)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.segments.ColumnSegment",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d168",
+      "level" : 9,
+      "methodHash" : "I7HrQFO-09MG2ky3ai9uQw==#09d",
+      "rawMethodHash" : "I7HrQFO-09MG2ky3ai9uQw==#09d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d169",
+      "level" : 10,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d170",
+      "level" : 9,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:appendSqlSegments(com.baomidou.mybatisplus.core.conditions.ISqlSegment[])",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d171",
+      "level" : 9,
+      "methodHash" : "MvXTtaEXr-b-0zACzTJ7GQ==#087",
+      "rawMethodHash" : "MvXTtaEXr-b-0zACzTJ7GQ==#087",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MergeSegments:add(com.baomidou.mybatisplus.core.conditions.ISqlSegment[])",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d172",
+      "level" : 10,
+      "methodHash" : "FxO9pLPvCS3gvmYUCLK-8A==#080",
+      "rawMethodHash" : "FxO9pLPvCS3gvmYUCLK-8A==#080",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.Arrays:asList(java.lang.Object[])",
+      "returnType" : "java.util.List",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d173",
+      "level" : 11,
+      "methodHash" : "bTdX1SBDY5j5j9L8O0s0IA==#03a",
+      "rawMethodHash" : "bTdX1SBDY5j5j9L8O0s0IA==#03a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d174",
+      "level" : 11,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d175",
+      "level" : 11,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d176",
+      "level" : 12,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d177",
+      "level" : 12,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.OrderBySegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d178",
+      "level" : 11,
+      "methodHash" : "iwES_i1SOCJJXikG53FgjA==#069",
+      "rawMethodHash" : "iwES_i1SOCJJXikG53FgjA==#069",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d179",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d180",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d181",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d182",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d183",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.OrderBySegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d184",
+      "level" : 13,
+      "methodHash" : "JW-ISkhWg_XfF1FKoPa9oQ==#0d4",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d185",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d186",
+      "level" : 14,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:clear()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d187",
+      "level" : 14,
+      "methodHash" : "6S850dBUba5CGJu3_AhU2Q==#01b",
+      "rawMethodHash" : "6S850dBUba5CGJu3_AhU2Q==#01b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.invoke.LambdaMetafactory:altMetafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.Object[])",
+      "returnType" : "java.lang.invoke.CallSite",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d188",
+      "level" : 14,
+      "methodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "rawMethodHash" : "WnnfLTYxjqaLkg-UloYvgw==#0b2",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:add(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d189",
+      "level" : 14,
+      "methodHash" : "R6qb89hGAmh3OOnB8oYQRA==#02c",
+      "rawMethodHash" : "R6qb89hGAmh3OOnB8oYQRA==#02c",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d190",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d191",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d192",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d193",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d194",
+      "level" : 11,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d195",
+      "level" : 12,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d196",
+      "level" : 12,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.GroupBySegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d197",
+      "level" : 11,
+      "methodHash" : "niQbzqEAN-Tc7NHzfy6onw==#069",
+      "rawMethodHash" : "niQbzqEAN-Tc7NHzfy6onw==#069",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d198",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d199",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d200",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d201",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d202",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.GroupBySegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d203",
+      "level" : 13,
+      "methodHash" : "L7Cg0Dho6jcUFV3338itkA==#0d4",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d204",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d205",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d206",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d207",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d208",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d209",
+      "level" : 11,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d210",
+      "level" : 12,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d211",
+      "level" : 12,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d212",
+      "level" : 11,
+      "methodHash" : "ZdCcwhKyu0EyGKD2eYYE6g==#068",
+      "rawMethodHash" : "ZdCcwhKyu0EyGKD2eYYE6g==#068",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d213",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d214",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d215",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d216",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d217",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d218",
+      "level" : 13,
+      "methodHash" : "1eYhjmrboJmj1IlKlXF7gQ==#0d3",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:isEmpty()",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d219",
+      "level" : 14,
+      "methodHash" : "Co9sXm0Le4j9BZF77WDPbA==#055",
+      "rawMethodHash" : "Co9sXm0Le4j9BZF77WDPbA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.HavingSegmentList:add(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d220",
+      "level" : 14,
+      "methodHash" : "4QQ--bE-NjtF3TN-v1nEGQ==#061",
+      "rawMethodHash" : "4QQ--bE-NjtF3TN-v1nEGQ==#061",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d221",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d222",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d223",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d224",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d225",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d226",
+      "level" : 11,
+      "methodHash" : "IT3mh6uPJ6NyaBUVDum0Fw==#068",
+      "rawMethodHash" : "IT3mh6uPJ6NyaBUVDum0Fw==#068",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d227",
+      "level" : 12,
+      "methodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "rawMethodHash" : "uJTLSyNQgmXdw0RNJNs76A==#06b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:<init>(java.util.Collection)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d228",
+      "level" : 13,
+      "methodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "rawMethodHash" : "XLaGiQu1XgryH7xNlHTmag==#035",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d229",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d230",
+      "level" : 13,
+      "methodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "rawMethodHash" : "K601y4dTfutRMLSuu8edow==#01e",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d231",
+      "level" : 13,
+      "methodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "rawMethodHash" : "IBom6tz0CJEkd7xdm0cqmQ==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:transformList(java.util.List,com.baomidou.mybatisplus.core.conditions.ISqlSegment,com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d232",
+      "level" : 13,
+      "methodHash" : "pCmGJu6tMdPgdoSxOAlK6Q==#0d3",
+      "rawMethodHash" : "4y2lP36kR4tPffh_7f-Kmw==#0d6",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d233",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d234",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d235",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d236",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:isEmpty()",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d237",
+      "level" : 14,
+      "methodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "rawMethodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d238",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d239",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d240",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d241",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d242",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d243",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d244",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d245",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d246",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d247",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d248",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d249",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:removeAndFlushLast()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d250",
+      "level" : 14,
+      "methodHash" : "ME4h2Nu09d36vyVjXCpHaQ==#05d",
+      "rawMethodHash" : "ME4h2Nu09d36vyVjXCpHaQ==#05d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:removeAndFlushLast()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d251",
+      "level" : 15,
+      "methodHash" : "9QqdW5Fqs_wP2GPLbPTAxg==#060",
+      "rawMethodHash" : "9QqdW5Fqs_wP2GPLbPTAxg==#060",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d252",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d253",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d254",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:remove(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d255",
+      "level" : 14,
+      "methodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "rawMethodHash" : "HcOIBr7FfWMwj4SVenfr4w==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:match(com.baomidou.mybatisplus.core.conditions.ISqlSegment)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d256",
+      "level" : 14,
+      "methodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "rawMethodHash" : "We9y3MMwlkXUIMrHL2ApXA==#082",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.MatchSegment:getPredicate()",
+      "returnType" : "java.util.function.Predicate",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d257",
+      "level" : 15,
+      "methodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "rawMethodHash" : "rmJdEwBsUWa3vVEsbv58yA==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.function.Predicate:test(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d258",
+      "level" : 15,
+      "methodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "rawMethodHash" : "gU-JOeKk8sSbeiK0GK_KUw==#03b",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:isEmpty()",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d259",
+      "level" : 14,
+      "methodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "rawMethodHash" : "ew3y5dlrx_fPt8IumPEPtA==#055",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.NormalSegmentList:add(java.lang.Object)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d260",
+      "level" : 14,
+      "methodHash" : "YLjPk_qIvgftF5y9WVPhoQ==#061",
+      "rawMethodHash" : "YLjPk_qIvgftF5y9WVPhoQ==#061",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:add(int,java.lang.Object)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d261",
+      "level" : 14,
+      "methodHash" : "M5zqkGwIFCpj1RSvkWUK9g==#02d",
+      "rawMethodHash" : "M5zqkGwIFCpj1RSvkWUK9g==#02d",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.segments.AbstractISegmentList:flushLastValue(java.util.List)",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d262",
+      "level" : 13,
+      "methodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "rawMethodHash" : "ko5j7WHLXK7E5oYve2vbvQ==#06a",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:size()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d263",
+      "level" : 14,
+      "methodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "rawMethodHash" : "Msy2EeF7yId6P4OpZI9WQw==#019",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.List:get(int)",
+      "returnType" : "java.lang.Object",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d264",
+      "level" : 14,
+      "methodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "rawMethodHash" : "SL5wwolQxByK4U3T_AFlLg==#028",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.ArrayList:addAll(java.util.Collection)",
+      "returnType" : "boolean",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d265",
+      "level" : 13,
+      "methodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "rawMethodHash" : "h1iilxdBqXra-M7fVNmO8A==#038",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper:maybeDo(boolean,com.baomidou.mybatisplus.core.conditions.AbstractWrapper$DoSomething)",
+      "returnType" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d266",
+      "level" : 8,
+      "methodHash" : "_cXqhpp_IdO7Cd9ExS0RKA==#0c7",
+      "rawMethodHash" : "_cXqhpp_IdO7Cd9ExS0RKA==#0c7",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.baomidou.mybatisplus.core.conditions.AbstractWrapper$DoSomething:doIt()",
+      "returnType" : "void",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d267",
+      "level" : 9,
+      "methodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "rawMethodHash" : "6MAIjAwV2-RPkOsHbJ_l-w==#050",
+      "cycleLevel" : null
+    }, {
+      "method" : "com.github.stazxr.zblog.base.mapper.UserMapper:existsIgnoreDeleted(com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper)",
+      "returnType" : "boolean",
+      "types" : [ "MYBATIS" ],
+      "details" : [ {
+        "type" : "MYBATIS",
+        "method" : "com.github.stazxr.zblog.base.mapper.UserMapper:existsIgnoreDeleted(com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper)",
+        "source" : "MAPPER_ANNOTATION",
+        "annotation" : "org.apache.ibatis.annotations.Select",
+        "sql" : "SELECT IF(EXISTS (SELECT 1 FROM user ${ew.customSqlSegment}), 1, 0)",
+        "dialect" : "MYSQL",
+        "parseStatus" : "FAILED",
+        "tables" : { },
+        "procedures" : [ ],
+        "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 59, line 1, column 38, token VARIANT" ]
+      } ],
+      "id" : "d268",
+      "level" : 1,
+      "methodHash" : "yrVdya3-OD1cZPRvQErYrA==#08d",
+      "rawMethodHash" : "yrVdya3-OD1cZPRvQErYrA==#08d",
       "cycleLevel" : null
     } ],
     "edges" : [ {
       "source" : "d0",
       "target" : "d1",
-      "callId" : 4470,
-      "lineNumber" : 393,
-      "callType" : "INT"
+      "callId" : 4450,
+      "lineNumber" : 369,
+      "callType" : "VIR"
     }, {
-      "source" : "d0",
+      "source" : "d1",
       "target" : "d2",
-      "callId" : 4471,
-      "lineNumber" : 395,
-      "callType" : "INT"
+      "callId" : 69488,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
     }, {
       "source" : "d0",
       "target" : "d3",
-      "callId" : 4472,
-      "lineNumber" : 397,
-      "callType" : "INT"
+      "callId" : 4451,
+      "lineNumber" : 370,
+      "callType" : "SPE"
     }, {
-      "source" : "d0",
+      "source" : "d3",
       "target" : "d4",
-      "callId" : 4473,
-      "lineNumber" : 398,
-      "callType" : "INT"
+      "callId" : 4489,
+      "lineNumber" : 424,
+      "callType" : "STA"
     }, {
-      "source" : "d0",
+      "source" : "d4",
       "target" : "d5",
-      "callId" : 4474,
-      "lineNumber" : 398,
-      "callType" : "INT"
+      "callId" : 17736,
+      "lineNumber" : 82,
+      "callType" : "SPE"
     }, {
-      "source" : "d0",
+      "source" : "d5",
       "target" : "d6",
-      "callId" : 4475,
-      "lineNumber" : 398,
-      "callType" : "INT"
+      "callId" : 12216,
+      "lineNumber" : 47,
+      "callType" : "SPE"
     }, {
-      "source" : "d0",
+      "source" : "d6",
       "target" : "d7",
-      "callId" : 4476,
-      "lineNumber" : 399,
+      "callId" : 12217,
+      "lineNumber" : 50,
       "callType" : "SPE"
     }, {
       "source" : "d7",
       "target" : "d8",
-      "callId" : 2363,
-      "lineNumber" : 19,
+      "callId" : 11303,
+      "lineNumber" : 39,
+      "callType" : "SPE"
+    }, {
+      "source" : "d8",
+      "target" : "d9",
+      "callId" : 11356,
+      "lineNumber" : 51,
+      "callType" : "SPE"
+    }, {
+      "source" : "d9",
+      "target" : "d10",
+      "callId" : 12613,
+      "lineNumber" : 34,
+      "callType" : "SPE"
+    }, {
+      "source" : "d6",
+      "target" : "d11",
+      "callId" : 12218,
+      "lineNumber" : 44,
+      "callType" : "SPE"
+    }, {
+      "source" : "d11",
+      "target" : "d12",
+      "callId" : 12523,
+      "lineNumber" : 34,
+      "callType" : "SPE"
+    }, {
+      "source" : "d6",
+      "target" : "d13",
+      "callId" : 12219,
+      "lineNumber" : 51,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d13",
+      "target" : "d14",
+      "callId" : 65130,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d6",
+      "target" : "d15",
+      "callId" : 12220,
+      "lineNumber" : 52,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d15",
+      "target" : "d16",
+      "callId" : 65030,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d16",
+      "target" : "d17",
+      "callId" : 11567,
+      "lineNumber" : 575,
+      "callType" : "SPE"
+    }, {
+      "source" : "d16",
+      "target" : "d18",
+      "callId" : 11568,
+      "lineNumber" : 576,
+      "callType" : "SPE"
+    }, {
+      "source" : "d16",
+      "target" : "d19",
+      "callId" : 11569,
+      "lineNumber" : 577,
+      "callType" : "SPE"
+    }, {
+      "source" : "d19",
+      "target" : "d20",
+      "callId" : 12403,
+      "lineNumber" : 33,
+      "callType" : "SPE"
+    }, {
+      "source" : "d19",
+      "target" : "d21",
+      "callId" : 12404,
+      "lineNumber" : 35,
+      "callType" : "SPE"
+    }, {
+      "source" : "d21",
+      "target" : "d22",
+      "callId" : 12442,
+      "lineNumber" : 37,
+      "callType" : "SPE"
+    }, {
+      "source" : "d22",
+      "target" : "d23",
+      "callId" : 12312,
+      "lineNumber" : 31,
+      "callType" : "SPE"
+    }, {
+      "source" : "d19",
+      "target" : "d24",
+      "callId" : 12405,
+      "lineNumber" : 36,
+      "callType" : "SPE"
+    }, {
+      "source" : "d24",
+      "target" : "d25",
+      "callId" : 12327,
+      "lineNumber" : 31,
+      "callType" : "SPE"
+    }, {
+      "source" : "d25",
+      "target" : "d26",
+      "callId" : 12312,
+      "lineNumber" : 31,
+      "callType" : "SPE"
+    }, {
+      "source" : "d19",
+      "target" : "d27",
+      "callId" : 12406,
+      "lineNumber" : 37,
+      "callType" : "SPE"
+    }, {
+      "source" : "d27",
+      "target" : "d28",
+      "callId" : 12343,
+      "lineNumber" : 32,
+      "callType" : "SPE"
+    }, {
+      "source" : "d28",
+      "target" : "d29",
+      "callId" : 12312,
+      "lineNumber" : 31,
+      "callType" : "SPE"
+    }, {
+      "source" : "d19",
+      "target" : "d30",
+      "callId" : 12407,
+      "lineNumber" : 38,
+      "callType" : "SPE"
+    }, {
+      "source" : "d30",
+      "target" : "d31",
+      "callId" : 12472,
+      "lineNumber" : 32,
+      "callType" : "SPE"
+    }, {
+      "source" : "d31",
+      "target" : "d32",
+      "callId" : 12312,
+      "lineNumber" : 31,
+      "callType" : "SPE"
+    }, {
+      "source" : "d16",
+      "target" : "d33",
+      "callId" : 11570,
+      "lineNumber" : 578,
+      "callType" : "STA"
+    }, {
+      "source" : "d33",
+      "target" : "d34",
+      "callId" : 12516,
+      "lineNumber" : 48,
+      "callType" : "SPE"
+    }, {
+      "source" : "d34",
+      "target" : "d35",
+      "callId" : 12524,
+      "lineNumber" : 35,
+      "callType" : "SPE"
+    }, {
+      "source" : "d16",
+      "target" : "d36",
+      "callId" : 11571,
+      "lineNumber" : 579,
+      "callType" : "STA"
+    }, {
+      "source" : "d36",
+      "target" : "d37",
+      "callId" : 12516,
+      "lineNumber" : 48,
+      "callType" : "SPE"
+    }, {
+      "source" : "d37",
+      "target" : "d38",
+      "callId" : 12524,
+      "lineNumber" : 35,
+      "callType" : "SPE"
+    }, {
+      "source" : "d16",
+      "target" : "d39",
+      "callId" : 11572,
+      "lineNumber" : 580,
+      "callType" : "STA"
+    }, {
+      "source" : "d39",
+      "target" : "d40",
+      "callId" : 12516,
+      "lineNumber" : 48,
+      "callType" : "SPE"
+    }, {
+      "source" : "d40",
+      "target" : "d41",
+      "callId" : 12524,
+      "lineNumber" : 35,
       "callType" : "SPE"
     }, {
       "source" : "d0",
-      "target" : "d9",
-      "callId" : 4477,
-      "lineNumber" : 400,
-      "callType" : "VIR"
+      "target" : "d42",
+      "callId" : 4452,
+      "lineNumber" : 370,
+      "callType" : "_BSM"
     }, {
       "source" : "d0",
-      "target" : "d10",
-      "callId" : 4478,
-      "lineNumber" : 401,
+      "target" : "d43",
+      "callId" : 4453,
+      "lineNumber" : 370,
       "callType" : "VIR"
     }, {
-      "source" : "d0",
-      "target" : "d11",
-      "callId" : 4479,
-      "lineNumber" : 402,
-      "callType" : "VIR"
+      "source" : "d43",
+      "target" : "d44",
+      "callId" : 69488,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
     }, {
       "source" : "d0",
-      "target" : "d12",
-      "callId" : 4480,
-      "lineNumber" : 403,
+      "target" : "d45",
+      "callId" : 4454,
+      "lineNumber" : 370,
+      "callType" : "VIR"
+    }, {
+      "source" : "d45",
+      "target" : "d46",
+      "callId" : 65172,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d46",
+      "target" : "d47",
+      "callId" : 64974,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d47",
+      "target" : "d48",
+      "callId" : 63732,
+      "lineNumber" : 0,
+      "callType" : "_CCID"
+    }, {
+      "source" : "d48",
+      "target" : "d49",
+      "callId" : 12159,
+      "lineNumber" : 104,
       "callType" : "INT"
     }, {
-      "source" : "d12",
-      "target" : "d13",
-      "callId" : 61748,
+      "source" : "d49",
+      "target" : "d50",
+      "callId" : 11639,
+      "lineNumber" : 50,
+      "callType" : "VIR"
+    }, {
+      "source" : "d50",
+      "target" : "d51",
+      "callId" : 11368,
+      "lineNumber" : 147,
+      "callType" : "VIR"
+    }, {
+      "source" : "d51",
+      "target" : "d52",
+      "callId" : 11514,
+      "lineNumber" : 462,
+      "callType" : "DYN"
+    }, {
+      "source" : "d51",
+      "target" : "d53",
+      "callId" : 11515,
+      "lineNumber" : 462,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d51",
+      "target" : "d54",
+      "callId" : 11516,
+      "lineNumber" : 462,
+      "callType" : "_LM"
+    }, {
+      "source" : "d54",
+      "target" : "d55",
+      "callId" : 12036,
+      "lineNumber" : 462,
+      "callType" : "VIR"
+    }, {
+      "source" : "d55",
+      "target" : "d56",
+      "callId" : 11609,
+      "lineNumber" : 666,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d54",
+      "target" : "d57",
+      "callId" : 12037,
+      "lineNumber" : 462,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d54",
+      "target" : "d58",
+      "callId" : 12038,
+      "lineNumber" : 462,
+      "callType" : "VIR"
+    }, {
+      "source" : "d58",
+      "target" : "d59",
+      "callId" : 11579,
+      "lineNumber" : 600,
+      "callType" : "VIR"
+    }, {
+      "source" : "d59",
+      "target" : "d60",
+      "callId" : 12408,
+      "lineNumber" : 46,
+      "callType" : "STA"
+    }, {
+      "source" : "d59",
+      "target" : "d61",
+      "callId" : 12409,
+      "lineNumber" : 47,
+      "callType" : "INT"
+    }, {
+      "source" : "d59",
+      "target" : "d62",
+      "callId" : 12410,
+      "lineNumber" : 48,
+      "callType" : "VIR"
+    }, {
+      "source" : "d62",
+      "target" : "d63",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d62",
+      "target" : "d64",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d59",
+      "target" : "d65",
+      "callId" : 12411,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d65",
+      "target" : "d66",
+      "callId" : 67957,
       "lineNumber" : 0,
-      "callType" : "_CCS_I"
+      "callType" : "_CCS"
+    }, {
+      "source" : "d66",
+      "target" : "d67",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d66",
+      "target" : "d68",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d66",
+      "target" : "d69",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d66",
+      "target" : "d70",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d66",
+      "target" : "d71",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d71",
+      "target" : "d72",
+      "callId" : 12473,
+      "lineNumber" : 36,
+      "callType" : "INT"
+    }, {
+      "source" : "d71",
+      "target" : "d73",
+      "callId" : 12474,
+      "lineNumber" : 37,
+      "callType" : "SPE"
+    }, {
+      "source" : "d71",
+      "target" : "d74",
+      "callId" : 12475,
+      "lineNumber" : 38,
+      "callType" : "INT"
+    }, {
+      "source" : "d71",
+      "target" : "d75",
+      "callId" : 12476,
+      "lineNumber" : 39,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d71",
+      "target" : "d76",
+      "callId" : 12477,
+      "lineNumber" : 39,
+      "callType" : "INT"
+    }, {
+      "source" : "d66",
+      "target" : "d77",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d77",
+      "target" : "d78",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d77",
+      "target" : "d79",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d66",
+      "target" : "d80",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d59",
+      "target" : "d81",
+      "callId" : 12412,
+      "lineNumber" : 50,
+      "callType" : "VIR"
+    }, {
+      "source" : "d81",
+      "target" : "d82",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d81",
+      "target" : "d83",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d59",
+      "target" : "d84",
+      "callId" : 12413,
+      "lineNumber" : 51,
+      "callType" : "VIR"
+    }, {
+      "source" : "d84",
+      "target" : "d85",
+      "callId" : 67937,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d85",
+      "target" : "d86",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d85",
+      "target" : "d87",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d85",
+      "target" : "d88",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d85",
+      "target" : "d89",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d85",
+      "target" : "d90",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d90",
+      "target" : "d91",
+      "callId" : 12328,
+      "lineNumber" : 35,
+      "callType" : "INT"
+    }, {
+      "source" : "d85",
+      "target" : "d92",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d92",
+      "target" : "d93",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d92",
+      "target" : "d94",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d85",
+      "target" : "d95",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d59",
+      "target" : "d96",
+      "callId" : 12414,
+      "lineNumber" : 52,
+      "callType" : "VIR"
+    }, {
+      "source" : "d96",
+      "target" : "d97",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d96",
+      "target" : "d98",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d59",
+      "target" : "d99",
+      "callId" : 12415,
+      "lineNumber" : 53,
+      "callType" : "VIR"
+    }, {
+      "source" : "d99",
+      "target" : "d100",
+      "callId" : 67944,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d100",
+      "target" : "d101",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d100",
+      "target" : "d102",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d100",
+      "target" : "d103",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d100",
+      "target" : "d104",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d100",
+      "target" : "d105",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d105",
+      "target" : "d106",
+      "callId" : 12344,
+      "lineNumber" : 36,
+      "callType" : "VIR"
+    }, {
+      "source" : "d105",
+      "target" : "d107",
+      "callId" : 12345,
+      "lineNumber" : 37,
+      "callType" : "VIR"
+    }, {
+      "source" : "d105",
+      "target" : "d108",
+      "callId" : 12346,
+      "lineNumber" : 39,
+      "callType" : "INT"
+    }, {
+      "source" : "d100",
+      "target" : "d109",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d109",
+      "target" : "d110",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d109",
+      "target" : "d111",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d100",
+      "target" : "d112",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d59",
+      "target" : "d113",
+      "callId" : 12416,
+      "lineNumber" : 55,
+      "callType" : "VIR"
+    }, {
+      "source" : "d113",
+      "target" : "d114",
+      "callId" : 67951,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d114",
+      "target" : "d115",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d114",
+      "target" : "d116",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d114",
+      "target" : "d117",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d114",
+      "target" : "d118",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d114",
+      "target" : "d119",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d119",
+      "target" : "d120",
+      "callId" : 12443,
+      "lineNumber" : 43,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d121",
+      "callId" : 12444,
+      "lineNumber" : 45,
+      "callType" : "VIR"
+    }, {
+      "source" : "d121",
+      "target" : "d122",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d121",
+      "target" : "d123",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d124",
+      "callId" : 12445,
+      "lineNumber" : 47,
+      "callType" : "VIR"
+    }, {
+      "source" : "d119",
+      "target" : "d125",
+      "callId" : 12446,
+      "lineNumber" : 51,
+      "callType" : "VIR"
+    }, {
+      "source" : "d125",
+      "target" : "d126",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d125",
+      "target" : "d127",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d128",
+      "callId" : 12447,
+      "lineNumber" : 52,
+      "callType" : "VIR"
+    }, {
+      "source" : "d128",
+      "target" : "d129",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d128",
+      "target" : "d130",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d131",
+      "callId" : 12448,
+      "lineNumber" : 55,
+      "callType" : "VIR"
+    }, {
+      "source" : "d131",
+      "target" : "d132",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d131",
+      "target" : "d133",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d134",
+      "callId" : 12449,
+      "lineNumber" : 57,
+      "callType" : "VIR"
+    }, {
+      "source" : "d134",
+      "target" : "d135",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d134",
+      "target" : "d136",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d137",
+      "callId" : 12450,
+      "lineNumber" : 61,
+      "callType" : "VIR"
+    }, {
+      "source" : "d137",
+      "target" : "d138",
+      "callId" : 67954,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d119",
+      "target" : "d139",
+      "callId" : 12451,
+      "lineNumber" : 69,
+      "callType" : "VIR"
+    }, {
+      "source" : "d139",
+      "target" : "d140",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d139",
+      "target" : "d141",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d142",
+      "callId" : 12452,
+      "lineNumber" : 70,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d143",
+      "callId" : 12453,
+      "lineNumber" : 72,
+      "callType" : "VIR"
+    }, {
+      "source" : "d143",
+      "target" : "d144",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d143",
+      "target" : "d145",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d119",
+      "target" : "d146",
+      "callId" : 12454,
+      "lineNumber" : 72,
+      "callType" : "VIR"
+    }, {
+      "source" : "d119",
+      "target" : "d147",
+      "callId" : 12455,
+      "lineNumber" : 73,
+      "callType" : "VIR"
+    }, {
+      "source" : "d119",
+      "target" : "d148",
+      "callId" : 12456,
+      "lineNumber" : 76,
+      "callType" : "INT"
+    }, {
+      "source" : "d114",
+      "target" : "d149",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d149",
+      "target" : "d150",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d149",
+      "target" : "d151",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d114",
+      "target" : "d152",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d51",
+      "target" : "d153",
+      "callId" : 11517,
+      "lineNumber" : 462,
+      "callType" : "VIR"
+    }, {
+      "source" : "d153",
+      "target" : "d154",
+      "callId" : 11560,
+      "lineNumber" : 540,
+      "callType" : "INT"
+    }, {
+      "source" : "d0",
+      "target" : "d155",
+      "callId" : 4455,
+      "lineNumber" : 371,
+      "callType" : "VIR"
+    }, {
+      "source" : "d0",
+      "target" : "d156",
+      "callId" : 4456,
+      "lineNumber" : 372,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d0",
+      "target" : "d157",
+      "callId" : 4457,
+      "lineNumber" : 372,
+      "callType" : "VIR"
+    }, {
+      "source" : "d0",
+      "target" : "d158",
+      "callId" : 4458,
+      "lineNumber" : 372,
+      "callType" : "VIR"
+    }, {
+      "source" : "d158",
+      "target" : "d159",
+      "callId" : 65279,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d159",
+      "target" : "d160",
+      "callId" : 65073,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d160",
+      "target" : "d161",
+      "callId" : 63740,
+      "lineNumber" : 0,
+      "callType" : "_CCID"
+    }, {
+      "source" : "d161",
+      "target" : "d162",
+      "callId" : 12160,
+      "lineNumber" : 125,
+      "callType" : "INT"
+    }, {
+      "source" : "d162",
+      "target" : "d163",
+      "callId" : 11638,
+      "lineNumber" : 50,
+      "callType" : "VIR"
+    }, {
+      "source" : "d163",
+      "target" : "d164",
+      "callId" : 11369,
+      "lineNumber" : 152,
+      "callType" : "VIR"
+    }, {
+      "source" : "d164",
+      "target" : "d165",
+      "callId" : 11514,
+      "lineNumber" : 462,
+      "callType" : "DYN"
+    }, {
+      "source" : "d164",
+      "target" : "d166",
+      "callId" : 11515,
+      "lineNumber" : 462,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d164",
+      "target" : "d167",
+      "callId" : 11516,
+      "lineNumber" : 462,
+      "callType" : "_LM"
+    }, {
+      "source" : "d167",
+      "target" : "d168",
+      "callId" : 12036,
+      "lineNumber" : 462,
+      "callType" : "VIR"
+    }, {
+      "source" : "d168",
+      "target" : "d169",
+      "callId" : 11609,
+      "lineNumber" : 666,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d167",
+      "target" : "d170",
+      "callId" : 12037,
+      "lineNumber" : 462,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d167",
+      "target" : "d171",
+      "callId" : 12038,
+      "lineNumber" : 462,
+      "callType" : "VIR"
+    }, {
+      "source" : "d171",
+      "target" : "d172",
+      "callId" : 11579,
+      "lineNumber" : 600,
+      "callType" : "VIR"
+    }, {
+      "source" : "d172",
+      "target" : "d173",
+      "callId" : 12408,
+      "lineNumber" : 46,
+      "callType" : "STA"
+    }, {
+      "source" : "d172",
+      "target" : "d174",
+      "callId" : 12409,
+      "lineNumber" : 47,
+      "callType" : "INT"
+    }, {
+      "source" : "d172",
+      "target" : "d175",
+      "callId" : 12410,
+      "lineNumber" : 48,
+      "callType" : "VIR"
+    }, {
+      "source" : "d175",
+      "target" : "d176",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d175",
+      "target" : "d177",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d172",
+      "target" : "d178",
+      "callId" : 12411,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d178",
+      "target" : "d179",
+      "callId" : 67957,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d179",
+      "target" : "d180",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d179",
+      "target" : "d181",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d179",
+      "target" : "d182",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d179",
+      "target" : "d183",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d179",
+      "target" : "d184",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d184",
+      "target" : "d185",
+      "callId" : 12473,
+      "lineNumber" : 36,
+      "callType" : "INT"
+    }, {
+      "source" : "d184",
+      "target" : "d186",
+      "callId" : 12474,
+      "lineNumber" : 37,
+      "callType" : "SPE"
+    }, {
+      "source" : "d184",
+      "target" : "d187",
+      "callId" : 12475,
+      "lineNumber" : 38,
+      "callType" : "INT"
+    }, {
+      "source" : "d184",
+      "target" : "d188",
+      "callId" : 12476,
+      "lineNumber" : 39,
+      "callType" : "_BSM"
+    }, {
+      "source" : "d184",
+      "target" : "d189",
+      "callId" : 12477,
+      "lineNumber" : 39,
+      "callType" : "INT"
+    }, {
+      "source" : "d179",
+      "target" : "d190",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d190",
+      "target" : "d191",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d190",
+      "target" : "d192",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d179",
+      "target" : "d193",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d172",
+      "target" : "d194",
+      "callId" : 12412,
+      "lineNumber" : 50,
+      "callType" : "VIR"
+    }, {
+      "source" : "d194",
+      "target" : "d195",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d194",
+      "target" : "d196",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d172",
+      "target" : "d197",
+      "callId" : 12413,
+      "lineNumber" : 51,
+      "callType" : "VIR"
+    }, {
+      "source" : "d197",
+      "target" : "d198",
+      "callId" : 67937,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d198",
+      "target" : "d199",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d198",
+      "target" : "d200",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d198",
+      "target" : "d201",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d198",
+      "target" : "d202",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d198",
+      "target" : "d203",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d203",
+      "target" : "d204",
+      "callId" : 12328,
+      "lineNumber" : 35,
+      "callType" : "INT"
+    }, {
+      "source" : "d198",
+      "target" : "d205",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d205",
+      "target" : "d206",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d205",
+      "target" : "d207",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d198",
+      "target" : "d208",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d172",
+      "target" : "d209",
+      "callId" : 12414,
+      "lineNumber" : 52,
+      "callType" : "VIR"
+    }, {
+      "source" : "d209",
+      "target" : "d210",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d209",
+      "target" : "d211",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d172",
+      "target" : "d212",
+      "callId" : 12415,
+      "lineNumber" : 53,
+      "callType" : "VIR"
+    }, {
+      "source" : "d212",
+      "target" : "d213",
+      "callId" : 67944,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d213",
+      "target" : "d214",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d213",
+      "target" : "d215",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d213",
+      "target" : "d216",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d213",
+      "target" : "d217",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d213",
+      "target" : "d218",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d218",
+      "target" : "d219",
+      "callId" : 12344,
+      "lineNumber" : 36,
+      "callType" : "VIR"
+    }, {
+      "source" : "d218",
+      "target" : "d220",
+      "callId" : 12345,
+      "lineNumber" : 37,
+      "callType" : "VIR"
+    }, {
+      "source" : "d218",
+      "target" : "d221",
+      "callId" : 12346,
+      "lineNumber" : 39,
+      "callType" : "INT"
+    }, {
+      "source" : "d213",
+      "target" : "d222",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d222",
+      "target" : "d223",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d222",
+      "target" : "d224",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d213",
+      "target" : "d225",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d172",
+      "target" : "d226",
+      "callId" : 12416,
+      "lineNumber" : 55,
+      "callType" : "VIR"
+    }, {
+      "source" : "d226",
+      "target" : "d227",
+      "callId" : 67951,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d227",
+      "target" : "d228",
+      "callId" : 12313,
+      "lineNumber" : 58,
+      "callType" : "SPE"
+    }, {
+      "source" : "d227",
+      "target" : "d229",
+      "callId" : 12314,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d227",
+      "target" : "d230",
+      "callId" : 12315,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d227",
+      "target" : "d231",
+      "callId" : 12316,
+      "lineNumber" : 59,
+      "callType" : "_ACT_I"
+    }, {
+      "source" : "d227",
+      "target" : "d232",
+      "callId" : 12317,
+      "lineNumber" : 59,
+      "callType" : "VIR"
+    }, {
+      "source" : "d232",
+      "target" : "d233",
+      "callId" : 12443,
+      "lineNumber" : 43,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d234",
+      "callId" : 12444,
+      "lineNumber" : 45,
+      "callType" : "VIR"
+    }, {
+      "source" : "d234",
+      "target" : "d235",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d234",
+      "target" : "d236",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d237",
+      "callId" : 12445,
+      "lineNumber" : 47,
+      "callType" : "VIR"
+    }, {
+      "source" : "d232",
+      "target" : "d238",
+      "callId" : 12446,
+      "lineNumber" : 51,
+      "callType" : "VIR"
+    }, {
+      "source" : "d238",
+      "target" : "d239",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d238",
+      "target" : "d240",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d241",
+      "callId" : 12447,
+      "lineNumber" : 52,
+      "callType" : "VIR"
+    }, {
+      "source" : "d241",
+      "target" : "d242",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d241",
+      "target" : "d243",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d244",
+      "callId" : 12448,
+      "lineNumber" : 55,
+      "callType" : "VIR"
+    }, {
+      "source" : "d244",
+      "target" : "d245",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d244",
+      "target" : "d246",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d247",
+      "callId" : 12449,
+      "lineNumber" : 57,
+      "callType" : "VIR"
+    }, {
+      "source" : "d247",
+      "target" : "d248",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d247",
+      "target" : "d249",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d250",
+      "callId" : 12450,
+      "lineNumber" : 61,
+      "callType" : "VIR"
+    }, {
+      "source" : "d250",
+      "target" : "d251",
+      "callId" : 67954,
+      "lineNumber" : 0,
+      "callType" : "_CCS"
+    }, {
+      "source" : "d232",
+      "target" : "d252",
+      "callId" : 12451,
+      "lineNumber" : 69,
+      "callType" : "VIR"
+    }, {
+      "source" : "d252",
+      "target" : "d253",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d252",
+      "target" : "d254",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d255",
+      "callId" : 12452,
+      "lineNumber" : 70,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d256",
+      "callId" : 12453,
+      "lineNumber" : 72,
+      "callType" : "VIR"
+    }, {
+      "source" : "d256",
+      "target" : "d257",
+      "callId" : 12363,
+      "lineNumber" : 49,
+      "callType" : "VIR"
+    }, {
+      "source" : "d256",
+      "target" : "d258",
+      "callId" : 12364,
+      "lineNumber" : 49,
+      "callType" : "INT"
+    }, {
+      "source" : "d232",
+      "target" : "d259",
+      "callId" : 12454,
+      "lineNumber" : 72,
+      "callType" : "VIR"
+    }, {
+      "source" : "d232",
+      "target" : "d260",
+      "callId" : 12455,
+      "lineNumber" : 73,
+      "callType" : "VIR"
+    }, {
+      "source" : "d232",
+      "target" : "d261",
+      "callId" : 12456,
+      "lineNumber" : 76,
+      "callType" : "INT"
+    }, {
+      "source" : "d227",
+      "target" : "d262",
+      "callId" : 12318,
+      "lineNumber" : 63,
+      "callType" : "SPE"
+    }, {
+      "source" : "d262",
+      "target" : "d263",
+      "callId" : 12320,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d262",
+      "target" : "d264",
+      "callId" : 12321,
+      "lineNumber" : 84,
+      "callType" : "INT"
+    }, {
+      "source" : "d227",
+      "target" : "d265",
+      "callId" : 12319,
+      "lineNumber" : 65,
+      "callType" : "_CCS_SPE"
+    }, {
+      "source" : "d164",
+      "target" : "d266",
+      "callId" : 11517,
+      "lineNumber" : 462,
+      "callType" : "VIR"
+    }, {
+      "source" : "d266",
+      "target" : "d267",
+      "callId" : 11560,
+      "lineNumber" : 540,
+      "callType" : "INT"
+    }, {
+      "source" : "d0",
+      "target" : "d268",
+      "callId" : 4459,
+      "lineNumber" : 374,
+      "callType" : "INT"
     } ],
     "paths" : [ {
-      "nodeIds" : [ "d0", "d1" ],
-      "endpointId" : "d1",
+      "nodeIds" : [ "d0", "d268" ],
+      "endpointId" : "d268",
       "types" : [ "MYBATIS" ]
-    }, {
-      "nodeIds" : [ "d0", "d2" ],
-      "endpointId" : "d2",
-      "types" : [ "MYBATIS" ]
-    }, {
-      "nodeIds" : [ "d0", "d12" ],
-      "endpointId" : "d12",
-      "types" : [ "MAPPER_UNRESOLVED" ]
     } ]
   },
   "serviceName" : "zblog",
@@ -459,58 +4474,41 @@
       "FAILED" : 1,
       "SUCCESS" : 175
     },
+    "nonSuccessSqlDetails" : [ {
+      "mapperClass" : "com.github.stazxr.zblog.base.mapper.VersionMapper",
+      "sqlId" : "selectVersionList",
+      "sequence" : 1,
+      "xml" : "zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/VersionMapper.xml",
+      "sql" : "SELECT ID, VERSION_NAME, UPDATE_CONTENT, SORT, CREATE_USER, CREATE_TIME, UPDATE_USER, UPDATE_TIME, (SELECT USERNAME FROM user u WHERE u.ID = v.CREATE_USER) AS CREATE_USERNAME, (SELECT USERNAME FROM user u WHERE u.ID = v.UPDATE_USER) AS UPDATE_USERNAME FROM version v where VERSION_NAME LIKE #{versionNameBind} UPDATE_CONTENT LIKE #{updateContentBind} ORDER BY SORT DESC",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "ParserException: not supported.pos 324, line 1, column 311, token IDENTIFIER UPDATE_CONTENT" ]
+    } ],
     "warnings" : [ "NO_SQL: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileMapper.xml", "NO_SQL: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkCheckLogMapper.xml", "NO_SQL: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkClickLogMapper.xml", "NO_SQL: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkHealthMapper.xml", "NO_SQL: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorProfileMapper.xml", "NO_SQL: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteConfigMapper.xml" ]
   },
   "impactSummary" : {
-    "apis" : [ "/api/users/addUser", "/api/users/deleteUser", "/api/users/editUser" ],
-    "tables" : [ {
-      "tableName" : "user_role_relation",
-      "operations" : [ "DELETE", "UPDATE" ]
-    } ],
+    "apis" : [ "/api/users/addUser", "/api/users/editUser" ],
+    "tables" : [ ],
+    "procedures" : [ ],
     "unresolvedResources" : [ {
-      "type" : "MYBATIS_PLUS",
-      "nodeId" : "d12",
-      "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:insert(java.lang.Object)",
-      "reason" : "GENERATED_SQL_NOT_SUPPORTED"
-    }, {
-      "type" : "MYBATIS_PLUS",
-      "nodeId" : "d13",
-      "method" : "com.baomidou.mybatisplus.core.mapper.BaseMapper:insert(java.lang.Object)",
-      "reason" : "GENERATED_SQL_NOT_SUPPORTED"
+      "type" : "MYBATIS",
+      "nodeId" : "d268",
+      "method" : "com.github.stazxr.zblog.base.mapper.UserMapper:existsIgnoreDeleted(com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper)",
+      "reason" : "FAILED",
+      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 59, line 1, column 38, token VARIANT" ]
     } ],
     "sqlEvidence" : [ {
-      "nodeId" : "d1",
+      "nodeId" : "d268",
       "detail" : {
         "type" : "MYBATIS",
-        "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:deleteByUserIdSoft(java.lang.Long)",
-        "source" : "MAPPER_XML",
-        "sql" : "UPDATE user_role_relation SET DELETED = 1 WHERE USER_ID = #{userId} AND DELETED = 0",
-        "xml" : "zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml",
-        "sqlId" : "deleteByUserIdSoft",
-        "sequence" : 1,
+        "method" : "com.github.stazxr.zblog.base.mapper.UserMapper:existsIgnoreDeleted(com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper)",
+        "source" : "MAPPER_ANNOTATION",
+        "annotation" : "org.apache.ibatis.annotations.Select",
+        "sql" : "SELECT IF(EXISTS (SELECT 1 FROM user ${ew.customSqlSegment}), 1, 0)",
         "dialect" : "MYSQL",
-        "parseStatus" : "SUCCESS",
-        "tables" : {
-          "user_role_relation" : [ "UPDATE" ]
-        },
-        "warnings" : [ ]
-      }
-    }, {
-      "nodeId" : "d2",
-      "detail" : {
-        "type" : "MYBATIS",
-        "method" : "com.github.stazxr.zblog.base.mapper.UserRoleMapper:deleteByUserIdHard(java.lang.Long)",
-        "source" : "MAPPER_XML",
-        "sql" : "DELETE FROM user_role_relation WHERE USER_ID = #{userId} AND DELETED = 0",
-        "xml" : "zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml",
-        "sqlId" : "deleteByUserIdHard",
-        "sequence" : 1,
-        "dialect" : "MYSQL",
-        "parseStatus" : "SUCCESS",
-        "tables" : {
-          "user_role_relation" : [ "DELETE" ]
-        },
-        "warnings" : [ ]
+        "parseStatus" : "FAILED",
+        "tables" : { },
+        "procedures" : [ ],
+        "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 59, line 1, column 38, token VARIANT" ]
       }
     } ]
   }

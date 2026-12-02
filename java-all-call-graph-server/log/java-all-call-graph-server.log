@@ -202,3 +202,988 @@
 2026-12-02 00:55:38.635 {main} INFO  DruidDataSource.init - {dataSource-6} inited
 2026-12-02 00:55:39.017 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
 2026-12-02 00:55:39.321 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-02 01:14:13.305 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleAutoPublishTimingMapper.xml
+2026-12-02 01:14:13.843 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleContentDraftRecordMapper.xml
+2026-12-02 01:14:13.860 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileMapper.xml
+2026-12-02 01:14:13.861 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileStorageMapper.xml
+2026-12-02 01:14:13.865 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleImageMapper.xml
+2026-12-02 01:14:13.877 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleMapper.xml
+2026-12-02 01:14:13.920 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleOperationLogMapper.xml
+2026-12-02 01:14:13.924 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleTagMapper.xml
+2026-12-02 01:14:13.926 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionImageMapper.xml
+2026-12-02 01:14:13.930 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionMapper.xml
+2026-12-02 01:14:13.934 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionTagMapper.xml
+2026-12-02 01:14:13.936 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleWechatSyncConfigMapper.xml
+2026-12-02 01:14:13.940 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/CategoryMapper.xml
+2026-12-02 01:14:13.946 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/TagMapper.xml
+2026-12-02 01:14:13.955 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/DictMapper.xml
+2026-12-02 01:14:13.961 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileMapper.xml
+2026-12-02 01:14:13.965 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileRelationMapper.xml
+2026-12-02 01:14:13.968 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileStorageMapper.xml
+2026-12-02 01:14:13.971 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/InterfaceMapper.xml
+2026-12-02 01:14:14.001 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/MenuMapper.xml
+2026-12-02 01:14:14.005 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/PermissionMapper.xml
+2026-12-02 01:14:14.014 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ResourceMapper.xml
+2026-12-02 01:14:14.019 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RoleMapper.xml
+2026-12-02 01:14:14.035 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RolePermMapper.xml
+2026-12-02 01:14:14.038 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserLoginLogMapper.xml
+2026-12-02 01:14:14.044 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserMapper.xml
+2026-12-02 01:14:14.064 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserPassLogMapper.xml
+2026-12-02 01:14:14.066 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml
+2026-12-02 01:14:14.069 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserWechatAccountMapper.xml
+2026-12-02 01:14:14.071 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/VersionMapper.xml
+2026-12-02 01:14:14.076 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ZblogMapper.xml
+2026-12-02 01:14:14.177 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-log-5.0.0.jar!/mapper/LogMapper.xml
+2026-12-02 01:14:14.184 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-audit-5.0.0.jar!/mapper/AuditRecordMapper.xml
+2026-12-02 01:14:14.191 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageLikeMapper.xml
+2026-12-02 01:14:14.194 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageMapper.xml
+2026-12-02 01:14:14.197 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentEmojiMapper.xml
+2026-12-02 01:14:14.201 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentLikeMapper.xml
+2026-12-02 01:14:14.204 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentMapper.xml
+2026-12-02 01:14:14.208 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkCheckLogMapper.xml
+2026-12-02 01:14:14.210 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkClickLogMapper.xml
+2026-12-02 01:14:14.212 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkHealthMapper.xml
+2026-12-02 01:14:14.214 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkMapper.xml
+2026-12-02 01:14:14.218 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkStatMapper.xml
+2026-12-02 01:14:14.220 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/PageMapper.xml
+2026-12-02 01:14:14.223 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/SensitiveWordExtMapper.xml
+2026-12-02 01:14:14.227 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemeMapper.xml
+2026-12-02 01:14:14.238 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemePageMapper.xml
+2026-12-02 01:14:14.241 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorLogMapper.xml
+2026-12-02 01:14:14.244 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorMapper.xml
+2026-12-02 01:14:14.246 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorProfileMapper.xml
+2026-12-02 01:14:14.248 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteConfigMapper.xml
+2026-12-02 01:14:14.250 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteLinkConfigMapper.xml
+2026-12-02 01:14:14.255 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-portal-5.0.0.jar!/mapper/PortalMapper.xml
+2026-12-02 01:14:14.418 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-02 01:14:16.017 {main} WARN  jacg_slow_query.printSlowQuery - 出现慢查询 sql [select simple_class_name from jacg_class_name where duplicate_class = ?] 参数 [1] 耗时 [245] ms 查询结果数量 [267] 格式化后的sql [select simple_class_name from jacg_class_name where duplicate_class = 1]
+2026-12-02 01:14:16.090 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-02 01:14:16.446 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-02 01:14:16.451 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-02 01:14:16.970 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-02 01:14:17.323 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-02 01:14:17.341 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-02 01:14:18.182 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-02 01:14:18.600 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-02 01:14:18.616 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-02 01:14:18.961 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-02 01:14:19.311 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-02 01:14:19.322 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-02 01:14:19.897 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-02 01:14:20.186 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-02 01:14:20.191 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-02 01:14:20.667 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-02 01:14:20.967 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-02 01:34:21.143 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleAutoPublishTimingMapper.xml
+2026-12-02 01:34:21.573 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleContentDraftRecordMapper.xml
+2026-12-02 01:34:21.589 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileMapper.xml
+2026-12-02 01:34:21.592 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileStorageMapper.xml
+2026-12-02 01:34:21.595 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleImageMapper.xml
+2026-12-02 01:34:21.606 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleMapper.xml
+2026-12-02 01:34:21.636 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleOperationLogMapper.xml
+2026-12-02 01:34:21.641 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleTagMapper.xml
+2026-12-02 01:34:21.643 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionImageMapper.xml
+2026-12-02 01:34:21.646 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionMapper.xml
+2026-12-02 01:34:21.649 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionTagMapper.xml
+2026-12-02 01:34:21.651 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleWechatSyncConfigMapper.xml
+2026-12-02 01:34:21.654 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/CategoryMapper.xml
+2026-12-02 01:34:21.661 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/TagMapper.xml
+2026-12-02 01:34:21.670 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/DictMapper.xml
+2026-12-02 01:34:21.675 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileMapper.xml
+2026-12-02 01:34:21.678 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileRelationMapper.xml
+2026-12-02 01:34:21.681 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileStorageMapper.xml
+2026-12-02 01:34:21.684 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/InterfaceMapper.xml
+2026-12-02 01:34:21.714 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/MenuMapper.xml
+2026-12-02 01:34:21.717 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/PermissionMapper.xml
+2026-12-02 01:34:21.723 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ResourceMapper.xml
+2026-12-02 01:34:21.726 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RoleMapper.xml
+2026-12-02 01:34:21.744 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RolePermMapper.xml
+2026-12-02 01:34:21.746 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserLoginLogMapper.xml
+2026-12-02 01:34:21.753 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserMapper.xml
+2026-12-02 01:34:21.766 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserPassLogMapper.xml
+2026-12-02 01:34:21.769 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml
+2026-12-02 01:34:21.771 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserWechatAccountMapper.xml
+2026-12-02 01:34:21.773 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/VersionMapper.xml
+2026-12-02 01:34:21.776 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ZblogMapper.xml
+2026-12-02 01:34:21.877 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-log-5.0.0.jar!/mapper/LogMapper.xml
+2026-12-02 01:34:21.884 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-audit-5.0.0.jar!/mapper/AuditRecordMapper.xml
+2026-12-02 01:34:21.895 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageLikeMapper.xml
+2026-12-02 01:34:21.897 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageMapper.xml
+2026-12-02 01:34:21.900 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentEmojiMapper.xml
+2026-12-02 01:34:21.903 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentLikeMapper.xml
+2026-12-02 01:34:21.907 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentMapper.xml
+2026-12-02 01:34:21.911 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkCheckLogMapper.xml
+2026-12-02 01:34:21.912 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkClickLogMapper.xml
+2026-12-02 01:34:21.913 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkHealthMapper.xml
+2026-12-02 01:34:21.915 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkMapper.xml
+2026-12-02 01:34:21.918 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkStatMapper.xml
+2026-12-02 01:34:21.921 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/PageMapper.xml
+2026-12-02 01:34:21.924 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/SensitiveWordExtMapper.xml
+2026-12-02 01:34:21.927 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemeMapper.xml
+2026-12-02 01:34:21.931 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemePageMapper.xml
+2026-12-02 01:34:21.933 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorLogMapper.xml
+2026-12-02 01:34:21.935 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorMapper.xml
+2026-12-02 01:34:21.939 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorProfileMapper.xml
+2026-12-02 01:34:21.941 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteConfigMapper.xml
+2026-12-02 01:34:21.942 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteLinkConfigMapper.xml
+2026-12-02 01:34:21.946 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-portal-5.0.0.jar!/mapper/PortalMapper.xml
+2026-12-02 01:34:22.089 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-02 01:34:23.592 {main} WARN  jacg_slow_query.printSlowQuery - 出现慢查询 sql [select simple_class_name from jacg_class_name where duplicate_class = ?] 参数 [1] 耗时 [210] ms 查询结果数量 [267] 格式化后的sql [select simple_class_name from jacg_class_name where duplicate_class = 1]
+2026-12-02 01:34:23.664 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-02 01:34:24.028 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-02 01:34:24.035 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-02 01:34:24.526 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-02 01:34:24.854 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-02 01:34:24.874 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-02 01:34:25.770 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-02 01:34:26.089 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-02 01:34:26.104 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-02 01:34:26.412 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-02 01:34:26.670 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-02 01:34:26.677 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-02 01:34:27.612 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-02 01:34:27.957 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-02 01:34:27.966 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-02 01:34:28.335 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-02 01:34:28.683 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-02 09:56:21.511 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleAutoPublishTimingMapper.xml
+2026-12-02 09:56:22.040 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleContentDraftRecordMapper.xml
+2026-12-02 09:56:22.055 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileMapper.xml
+2026-12-02 09:56:22.058 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleFileStorageMapper.xml
+2026-12-02 09:56:22.061 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleImageMapper.xml
+2026-12-02 09:56:22.073 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleMapper.xml
+2026-12-02 09:56:22.105 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleOperationLogMapper.xml
+2026-12-02 09:56:22.108 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleTagMapper.xml
+2026-12-02 09:56:22.113 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionImageMapper.xml
+2026-12-02 09:56:22.117 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionMapper.xml
+2026-12-02 09:56:22.121 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleVersionTagMapper.xml
+2026-12-02 09:56:22.124 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/ArticleWechatSyncConfigMapper.xml
+2026-12-02 09:56:22.127 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/CategoryMapper.xml
+2026-12-02 09:56:22.138 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-5.0.0.jar!/mapper/TagMapper.xml
+2026-12-02 09:56:22.162 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/DictMapper.xml
+2026-12-02 09:56:22.170 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileMapper.xml
+2026-12-02 09:56:22.174 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileRelationMapper.xml
+2026-12-02 09:56:22.177 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/FileStorageMapper.xml
+2026-12-02 09:56:22.183 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/InterfaceMapper.xml
+2026-12-02 09:56:22.221 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/MenuMapper.xml
+2026-12-02 09:56:22.224 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/PermissionMapper.xml
+2026-12-02 09:56:22.231 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ResourceMapper.xml
+2026-12-02 09:56:22.237 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RoleMapper.xml
+2026-12-02 09:56:22.262 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/RolePermMapper.xml
+2026-12-02 09:56:22.268 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserLoginLogMapper.xml
+2026-12-02 09:56:22.273 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserMapper.xml
+2026-12-02 09:56:22.300 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserPassLogMapper.xml
+2026-12-02 09:56:22.314 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserRoleMapper.xml
+2026-12-02 09:56:22.320 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/UserWechatAccountMapper.xml
+2026-12-02 09:56:22.323 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/VersionMapper.xml
+2026-12-02 09:56:22.326 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-base-5.0.0.jar!/mapper/ZblogMapper.xml
+2026-12-02 09:56:22.444 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-log-5.0.0.jar!/mapper/LogMapper.xml
+2026-12-02 09:56:22.461 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-audit-5.0.0.jar!/mapper/AuditRecordMapper.xml
+2026-12-02 09:56:22.476 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageLikeMapper.xml
+2026-12-02 09:56:22.484 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/BarrageMessageMapper.xml
+2026-12-02 09:56:22.490 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentEmojiMapper.xml
+2026-12-02 09:56:22.493 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentLikeMapper.xml
+2026-12-02 09:56:22.498 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/CommentMapper.xml
+2026-12-02 09:56:22.507 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkCheckLogMapper.xml
+2026-12-02 09:56:22.511 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkClickLogMapper.xml
+2026-12-02 09:56:22.512 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkHealthMapper.xml
+2026-12-02 09:56:22.515 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkMapper.xml
+2026-12-02 09:56:22.527 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/FriendLinkStatMapper.xml
+2026-12-02 09:56:22.531 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/PageMapper.xml
+2026-12-02 09:56:22.534 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/SensitiveWordExtMapper.xml
+2026-12-02 09:56:22.538 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemeMapper.xml
+2026-12-02 09:56:22.543 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/ThemePageMapper.xml
+2026-12-02 09:56:22.545 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorLogMapper.xml
+2026-12-02 09:56:22.548 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorMapper.xml
+2026-12-02 09:56:22.552 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/VisitorProfileMapper.xml
+2026-12-02 09:56:22.554 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteConfigMapper.xml
+2026-12-02 09:56:22.556 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-content-ext-5.0.0.jar!/mapper/WebsiteLinkConfigMapper.xml
+2026-12-02 09:56:22.560 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: zblog.jar!/BOOT-INF/lib/zblog-portal-5.0.0.jar!/mapper/PortalMapper.xml
+2026-12-02 09:56:22.810 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-02 09:56:24.561 {main} WARN  jacg_slow_query.printSlowQuery - 出现慢查询 sql [select simple_class_name from jacg_class_name where duplicate_class = ?] 参数 [1] 耗时 [282] ms 查询结果数量 [267] 格式化后的sql [select simple_class_name from jacg_class_name where duplicate_class = 1]
+2026-12-02 09:56:24.669 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-02 09:56:25.207 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-02 09:56:25.213 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-02 09:56:25.711 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-02 09:56:26.036 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-02 09:56:26.058 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-02 09:56:26.972 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-02 09:56:27.323 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-02 09:56:27.339 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-02 09:56:27.806 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-02 09:56:28.163 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-02 09:56:28.172 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-02 09:56:29.057 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-02 09:56:29.419 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-02 09:56:29.428 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-02 09:56:29.842 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-02 09:56:30.191 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-02 10:29:35.752 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml
+2026-12-02 10:29:36.156 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml
+2026-12-02 10:29:36.206 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml
+2026-12-02 10:29:36.208 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml
+2026-12-02 10:29:36.340 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-02 10:29:37.231 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-02 10:29:37.249 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-02 10:29:37.257 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-02 10:29:37.390 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-02 10:29:37.408 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-02 10:29:37.435 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-02 10:29:37.757 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-02 10:29:37.803 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-02 10:29:37.835 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-02 10:29:37.941 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-02 10:29:37.955 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-02 10:29:37.964 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-02 10:29:38.197 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-02 10:29:38.209 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-02 10:29:38.217 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-02 10:29:38.312 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-02 10:29:38.327 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-02 10:36:53.044 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml
+2026-12-02 10:36:53.614 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml
+2026-12-02 10:36:53.684 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml
+2026-12-02 10:36:53.689 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml
+2026-12-02 10:36:53.886 {main} INFO  DruidDataSource.init - {dataSource-1} inited
+2026-12-02 10:36:55.022 {main} WARN  jacg_slow_query.printSlowQuery - 出现慢查询 sql [select simple_class_name from jacg_class_name where duplicate_class = ?] 参数 [1] 耗时 [214] ms 查询结果数量 [0] 格式化后的sql [select simple_class_name from jacg_class_name where duplicate_class = 1]
+2026-12-02 10:36:55.112 {main} INFO  DruidDataSource.close - {dataSource-1} closing ...
+2026-12-02 10:36:55.122 {main} INFO  DruidDataSource.close - {dataSource-1} closed
+2026-12-02 10:36:55.129 {main} INFO  DruidDataSource.init - {dataSource-2} inited
+2026-12-02 10:36:55.270 {main} INFO  DruidDataSource.close - {dataSource-2} closing ...
+2026-12-02 10:36:55.278 {main} INFO  DruidDataSource.close - {dataSource-2} closed
+2026-12-02 10:36:55.305 {main} INFO  DruidDataSource.init - {dataSource-3} inited
+2026-12-02 10:36:55.621 {main} INFO  DruidDataSource.close - {dataSource-3} closing ...
+2026-12-02 10:36:55.626 {main} INFO  DruidDataSource.close - {dataSource-3} closed
+2026-12-02 10:36:55.639 {main} INFO  DruidDataSource.init - {dataSource-4} inited
+2026-12-02 10:36:55.747 {main} INFO  DruidDataSource.close - {dataSource-4} closing ...
+2026-12-02 10:36:55.795 {main} INFO  DruidDataSource.close - {dataSource-4} closed
+2026-12-02 10:36:55.804 {main} INFO  DruidDataSource.init - {dataSource-5} inited
+2026-12-02 10:36:56.030 {main} INFO  DruidDataSource.close - {dataSource-5} closing ...
+2026-12-02 10:36:56.044 {main} INFO  DruidDataSource.close - {dataSource-5} closed
+2026-12-02 10:36:56.049 {main} INFO  DruidDataSource.init - {dataSource-6} inited
+2026-12-02 10:36:56.127 {main} INFO  DruidDataSource.close - {dataSource-6} closing ...
+2026-12-02 10:36:56.139 {main} INFO  DruidDataSource.close - {dataSource-6} closed
+2026-12-02 10:36:56.196 {main} INFO  DruidDataSource.init - {dataSource-7} inited
+2026-12-02 10:36:56.260 {main} INFO  DruidDataSource.close - {dataSource-7} closing ...
+2026-12-02 10:36:56.271 {main} INFO  DruidDataSource.close - {dataSource-7} closed
+2026-12-02 10:36:56.275 {main} INFO  DruidDataSource.init - {dataSource-8} inited
+2026-12-02 10:36:56.354 {main} INFO  DruidDataSource.close - {dataSource-8} closing ...
+2026-12-02 10:36:56.372 {main} INFO  DruidDataSource.close - {dataSource-8} closed
+2026-12-02 10:36:56.380 {main} INFO  DruidDataSource.init - {dataSource-9} inited
+2026-12-02 10:36:56.587 {main} INFO  DruidDataSource.close - {dataSource-9} closing ...
+2026-12-02 10:36:56.599 {main} INFO  DruidDataSource.close - {dataSource-9} closed
+2026-12-02 10:36:56.604 {main} INFO  DruidDataSource.init - {dataSource-10} inited
+2026-12-02 10:36:56.666 {main} INFO  DruidDataSource.close - {dataSource-10} closing ...
+2026-12-02 10:36:56.677 {main} INFO  DruidDataSource.close - {dataSource-10} closed
+2026-12-02 10:36:56.684 {main} INFO  DruidDataSource.init - {dataSource-11} inited
+2026-12-02 10:36:56.867 {main} INFO  DruidDataSource.close - {dataSource-11} closing ...
+2026-12-02 10:36:56.882 {main} INFO  DruidDataSource.close - {dataSource-11} closed
+2026-12-02 10:36:56.890 {main} INFO  DruidDataSource.init - {dataSource-12} inited
+2026-12-02 10:36:56.950 {main} INFO  DruidDataSource.close - {dataSource-12} closing ...
+2026-12-02 10:36:56.964 {main} INFO  DruidDataSource.close - {dataSource-12} closed
+2026-12-02 10:36:56.970 {main} INFO  DruidDataSource.init - {dataSource-13} inited
+2026-12-02 10:36:57.026 {main} INFO  DruidDataSource.close - {dataSource-13} closing ...
+2026-12-02 10:36:57.036 {main} INFO  DruidDataSource.close - {dataSource-13} closed
+2026-12-02 10:36:57.039 {main} INFO  DruidDataSource.init - {dataSource-14} inited
+2026-12-02 10:36:57.100 {main} INFO  DruidDataSource.close - {dataSource-14} closing ...
+2026-12-02 10:36:57.112 {main} INFO  DruidDataSource.close - {dataSource-14} closed
+2026-12-02 10:36:57.117 {main} INFO  DruidDataSource.init - {dataSource-15} inited
+2026-12-02 10:36:57.325 {main} INFO  DruidDataSource.close - {dataSource-15} closing ...
+2026-12-02 10:36:57.339 {main} INFO  DruidDataSource.close - {dataSource-15} closed
+2026-12-02 10:36:57.343 {main} INFO  DruidDataSource.init - {dataSource-16} inited
+2026-12-02 10:36:57.400 {main} INFO  DruidDataSource.close - {dataSource-16} closing ...
+2026-12-02 10:36:57.410 {main} INFO  DruidDataSource.close - {dataSource-16} closed
+2026-12-02 10:36:57.414 {main} INFO  DruidDataSource.init - {dataSource-17} inited
+2026-12-02 10:36:57.593 {main} INFO  DruidDataSource.close - {dataSource-17} closing ...
+2026-12-02 10:36:57.603 {main} INFO  DruidDataSource.close - {dataSource-17} closed
+2026-12-02 10:36:57.611 {main} INFO  DruidDataSource.init - {dataSource-18} inited
+2026-12-02 10:36:57.672 {main} INFO  DruidDataSource.close - {dataSource-18} closing ...
+2026-12-02 10:36:57.685 {main} INFO  DruidDataSource.close - {dataSource-18} closed
+2026-12-02 10:36:57.691 {main} INFO  DruidDataSource.init - {dataSource-19} inited
+2026-12-02 10:36:57.743 {main} INFO  DruidDataSource.close - {dataSource-19} closing ...
+2026-12-02 10:36:57.754 {main} INFO  DruidDataSource.close - {dataSource-19} closed
+2026-12-02 10:36:57.757 {main} INFO  DruidDataSource.init - {dataSource-20} inited
+2026-12-02 10:36:57.825 {main} INFO  DruidDataSource.close - {dataSource-20} closing ...
+2026-12-02 10:36:57.835 {main} INFO  DruidDataSource.close - {dataSource-20} closed
+2026-12-02 10:36:57.842 {main} INFO  DruidDataSource.init - {dataSource-21} inited
+2026-12-02 10:36:58.032 {main} INFO  DruidDataSource.close - {dataSource-21} closing ...
+2026-12-02 10:36:58.046 {main} INFO  DruidDataSource.close - {dataSource-21} closed
+2026-12-02 10:36:58.049 {main} INFO  DruidDataSource.init - {dataSource-22} inited
+2026-12-02 10:36:58.125 {main} INFO  DruidDataSource.close - {dataSource-22} closing ...
+2026-12-02 10:36:58.137 {main} INFO  DruidDataSource.close - {dataSource-22} closed
+2026-12-02 10:36:58.143 {main} INFO  DruidDataSource.init - {dataSource-23} inited
+2026-12-02 10:36:58.331 {main} INFO  DruidDataSource.close - {dataSource-23} closing ...
+2026-12-02 10:36:58.361 {main} INFO  DruidDataSource.close - {dataSource-23} closed
+2026-12-02 10:36:58.365 {main} INFO  DruidDataSource.init - {dataSource-24} inited
+2026-12-02 10:36:58.420 {main} INFO  DruidDataSource.close - {dataSource-24} closing ...
+2026-12-02 10:36:58.433 {main} INFO  DruidDataSource.close - {dataSource-24} closed
+2026-12-02 10:36:58.441 {main} INFO  DruidDataSource.init - {dataSource-25} inited
+2026-12-02 10:36:58.499 {main} INFO  DruidDataSource.close - {dataSource-25} closing ...
+2026-12-02 10:36:58.536 {main} INFO  DruidDataSource.close - {dataSource-25} closed
+2026-12-02 10:36:58.563 {main} INFO  DruidDataSource.init - {dataSource-26} inited
+2026-12-02 10:36:58.679 {main} INFO  DruidDataSource.close - {dataSource-26} closing ...
+2026-12-02 10:36:58.815 {main} INFO  DruidDataSource.close - {dataSource-26} closed
+2026-12-02 10:36:58.836 {main} INFO  DruidDataSource.init - {dataSource-27} inited
+2026-12-02 10:36:59.110 {main} INFO  DruidDataSource.close - {dataSource-27} closing ...
+2026-12-02 10:36:59.131 {main} INFO  DruidDataSource.close - {dataSource-27} closed
+2026-12-02 10:36:59.136 {main} INFO  DruidDataSource.init - {dataSource-28} inited
+2026-12-02 10:36:59.212 {main} INFO  DruidDataSource.close - {dataSource-28} closing ...
+2026-12-02 10:36:59.223 {main} INFO  DruidDataSource.close - {dataSource-28} closed
+2026-12-02 10:36:59.227 {main} INFO  DruidDataSource.init - {dataSource-29} inited
+2026-12-02 10:36:59.409 {main} INFO  DruidDataSource.close - {dataSource-29} closing ...
+2026-12-02 10:36:59.421 {main} INFO  DruidDataSource.close - {dataSource-29} closed
+2026-12-02 10:36:59.425 {main} INFO  DruidDataSource.init - {dataSource-30} inited
+2026-12-02 10:36:59.483 {main} INFO  DruidDataSource.close - {dataSource-30} closing ...
+2026-12-02 10:36:59.493 {main} INFO  DruidDataSource.close - {dataSource-30} closed
+2026-12-02 10:36:59.499 {main} INFO  DruidDataSource.init - {dataSource-31} inited
+2026-12-02 10:36:59.562 {main} INFO  DruidDataSource.close - {dataSource-31} closing ...
+2026-12-02 10:36:59.572 {main} INFO  DruidDataSource.close - {dataSource-31} closed
+2026-12-02 10:36:59.577 {main} INFO  DruidDataSource.init - {dataSource-32} inited
+2026-12-02 10:36:59.629 {main} INFO  DruidDataSource.close - {dataSource-32} closing ...
+2026-12-02 10:36:59.641 {main} INFO  DruidDataSource.close - {dataSource-32} closed
+2026-12-02 10:36:59.646 {main} INFO  DruidDataSource.init - {dataSource-33} inited
+2026-12-02 10:36:59.819 {main} INFO  DruidDataSource.close - {dataSource-33} closing ...
+2026-12-02 10:36:59.830 {main} INFO  DruidDataSource.close - {dataSource-33} closed
+2026-12-02 10:36:59.835 {main} INFO  DruidDataSource.init - {dataSource-34} inited
+2026-12-02 10:36:59.880 {main} INFO  DruidDataSource.close - {dataSource-34} closing ...
+2026-12-02 10:36:59.888 {main} INFO  DruidDataSource.close - {dataSource-34} closed
+2026-12-02 10:36:59.892 {main} INFO  DruidDataSource.init - {dataSource-35} inited
+2026-12-02 10:37:00.058 {main} INFO  DruidDataSource.close - {dataSource-35} closing ...
+2026-12-02 10:37:00.066 {main} INFO  DruidDataSource.close - {dataSource-35} closed
+2026-12-02 10:37:00.069 {main} INFO  DruidDataSource.init - {dataSource-36} inited
+2026-12-02 10:37:00.124 {main} INFO  DruidDataSource.close - {dataSource-36} closing ...
+2026-12-02 10:37:00.133 {main} INFO  DruidDataSource.close - {dataSource-36} closed
+2026-12-02 10:37:00.139 {main} INFO  DruidDataSource.init - {dataSource-37} inited
+2026-12-02 10:37:00.184 {main} INFO  DruidDataSource.close - {dataSource-37} closing ...
+2026-12-02 10:37:00.193 {main} INFO  DruidDataSource.close - {dataSource-37} closed
+2026-12-02 10:37:00.196 {main} INFO  DruidDataSource.init - {dataSource-38} inited
+2026-12-02 10:37:00.240 {main} INFO  DruidDataSource.close - {dataSource-38} closing ...
+2026-12-02 10:37:00.251 {main} INFO  DruidDataSource.close - {dataSource-38} closed
+2026-12-02 10:37:00.255 {main} INFO  DruidDataSource.init - {dataSource-39} inited
+2026-12-02 10:37:00.438 {main} INFO  DruidDataSource.close - {dataSource-39} closing ...
+2026-12-02 10:37:00.449 {main} INFO  DruidDataSource.close - {dataSource-39} closed
+2026-12-02 10:37:00.454 {main} INFO  DruidDataSource.init - {dataSource-40} inited
+2026-12-02 10:37:00.509 {main} INFO  DruidDataSource.close - {dataSource-40} closing ...
+2026-12-02 10:37:00.529 {main} INFO  DruidDataSource.close - {dataSource-40} closed
+2026-12-02 10:37:00.540 {main} INFO  DruidDataSource.init - {dataSource-41} inited
+2026-12-02 10:37:00.736 {main} INFO  DruidDataSource.close - {dataSource-41} closing ...
+2026-12-02 10:37:00.747 {main} INFO  DruidDataSource.close - {dataSource-41} closed
+2026-12-02 10:37:00.753 {main} INFO  DruidDataSource.init - {dataSource-42} inited
+2026-12-02 10:37:00.804 {main} INFO  DruidDataSource.close - {dataSource-42} closing ...
+2026-12-02 10:37:00.819 {main} INFO  DruidDataSource.close - {dataSource-42} closed
+2026-12-02 10:37:00.825 {main} INFO  DruidDataSource.init - {dataSource-43} inited
+2026-12-02 10:37:00.875 {main} INFO  DruidDataSource.close - {dataSource-43} closing ...
+2026-12-02 10:37:00.883 {main} INFO  DruidDataSource.close - {dataSource-43} closed
+2026-12-02 10:37:00.886 {main} INFO  DruidDataSource.init - {dataSource-44} inited
+2026-12-02 10:37:00.932 {main} INFO  DruidDataSource.close - {dataSource-44} closing ...
+2026-12-02 10:37:00.941 {main} INFO  DruidDataSource.close - {dataSource-44} closed
+2026-12-02 10:37:00.945 {main} INFO  DruidDataSource.init - {dataSource-45} inited
+2026-12-02 10:37:01.133 {main} INFO  DruidDataSource.close - {dataSource-45} closing ...
+2026-12-02 10:37:01.142 {main} INFO  DruidDataSource.close - {dataSource-45} closed
+2026-12-02 10:37:01.146 {main} INFO  DruidDataSource.init - {dataSource-46} inited
+2026-12-02 10:37:01.192 {main} INFO  DruidDataSource.close - {dataSource-46} closing ...
+2026-12-02 10:37:01.201 {main} INFO  DruidDataSource.close - {dataSource-46} closed
+2026-12-02 10:37:01.204 {main} INFO  DruidDataSource.init - {dataSource-47} inited
+2026-12-02 10:37:01.401 {main} INFO  DruidDataSource.close - {dataSource-47} closing ...
+2026-12-02 10:37:01.416 {main} INFO  DruidDataSource.close - {dataSource-47} closed
+2026-12-02 10:37:01.422 {main} INFO  DruidDataSource.init - {dataSource-48} inited
+2026-12-02 10:37:01.472 {main} INFO  DruidDataSource.close - {dataSource-48} closing ...
+2026-12-02 10:37:01.481 {main} INFO  DruidDataSource.close - {dataSource-48} closed
+2026-12-02 10:37:01.486 {main} INFO  DruidDataSource.init - {dataSource-49} inited
+2026-12-02 10:37:01.533 {main} INFO  DruidDataSource.close - {dataSource-49} closing ...
+2026-12-02 10:37:01.544 {main} INFO  DruidDataSource.close - {dataSource-49} closed
+2026-12-02 10:37:01.547 {main} INFO  DruidDataSource.init - {dataSource-50} inited
+2026-12-02 10:37:01.593 {main} INFO  DruidDataSource.close - {dataSource-50} closing ...
+2026-12-02 10:37:01.603 {main} INFO  DruidDataSource.close - {dataSource-50} closed
+2026-12-02 10:37:01.610 {main} INFO  DruidDataSource.init - {dataSource-51} inited
+2026-12-02 10:37:01.788 {main} INFO  DruidDataSource.close - {dataSource-51} closing ...
+2026-12-02 10:37:01.797 {main} INFO  DruidDataSource.close - {dataSource-51} closed
+2026-12-02 10:37:01.801 {main} INFO  DruidDataSource.init - {dataSource-52} inited
+2026-12-02 10:37:01.848 {main} INFO  DruidDataSource.close - {dataSource-52} closing ...
+2026-12-02 10:37:01.859 {main} INFO  DruidDataSource.close - {dataSource-52} closed
+2026-12-02 10:37:01.864 {main} INFO  DruidDataSource.init - {dataSource-53} inited
+2026-12-02 10:37:02.043 {main} INFO  DruidDataSource.close - {dataSource-53} closing ...
+2026-12-02 10:37:02.053 {main} INFO  DruidDataSource.close - {dataSource-53} closed
+2026-12-02 10:37:02.058 {main} INFO  DruidDataSource.init - {dataSource-54} inited
+2026-12-02 10:37:02.117 {main} INFO  DruidDataSource.close - {dataSource-54} closing ...
+2026-12-02 10:37:02.126 {main} INFO  DruidDataSource.close - {dataSource-54} closed
+2026-12-02 10:37:02.131 {main} INFO  DruidDataSource.init - {dataSource-55} inited
+2026-12-02 10:37:02.190 {main} INFO  DruidDataSource.close - {dataSource-55} closing ...
+2026-12-02 10:37:02.201 {main} INFO  DruidDataSource.close - {dataSource-55} closed
+2026-12-02 10:37:02.205 {main} INFO  DruidDataSource.init - {dataSource-56} inited
+2026-12-02 10:37:02.254 {main} INFO  DruidDataSource.close - {dataSource-56} closing ...
+2026-12-02 10:37:02.264 {main} INFO  DruidDataSource.close - {dataSource-56} closed
+2026-12-02 10:37:02.268 {main} INFO  DruidDataSource.init - {dataSource-57} inited
+2026-12-02 10:37:02.436 {main} INFO  DruidDataSource.close - {dataSource-57} closing ...
+2026-12-02 10:37:02.444 {main} INFO  DruidDataSource.close - {dataSource-57} closed
+2026-12-02 10:37:02.448 {main} INFO  DruidDataSource.init - {dataSource-58} inited
+2026-12-02 10:37:02.499 {main} INFO  DruidDataSource.close - {dataSource-58} closing ...
+2026-12-02 10:37:02.508 {main} INFO  DruidDataSource.close - {dataSource-58} closed
+2026-12-02 10:37:02.514 {main} INFO  DruidDataSource.init - {dataSource-59} inited
+2026-12-02 10:37:02.705 {main} INFO  DruidDataSource.close - {dataSource-59} closing ...
+2026-12-02 10:37:02.721 {main} INFO  DruidDataSource.close - {dataSource-59} closed
+2026-12-02 10:37:02.724 {main} INFO  DruidDataSource.init - {dataSource-60} inited
+2026-12-02 10:37:02.800 {main} INFO  DruidDataSource.close - {dataSource-60} closing ...
+2026-12-02 10:37:02.810 {main} INFO  DruidDataSource.close - {dataSource-60} closed
+2026-12-02 10:37:02.817 {main} INFO  DruidDataSource.init - {dataSource-61} inited
+2026-12-02 10:37:02.876 {main} INFO  DruidDataSource.close - {dataSource-61} closing ...
+2026-12-02 10:37:02.886 {main} INFO  DruidDataSource.close - {dataSource-61} closed
+2026-12-02 10:37:02.892 {main} INFO  DruidDataSource.init - {dataSource-62} inited
+2026-12-02 10:37:02.975 {main} INFO  DruidDataSource.close - {dataSource-62} closing ...
+2026-12-02 10:37:02.990 {main} INFO  DruidDataSource.close - {dataSource-62} closed
+2026-12-02 10:37:02.998 {main} INFO  DruidDataSource.init - {dataSource-63} inited
+2026-12-02 10:37:03.175 {main} INFO  DruidDataSource.close - {dataSource-63} closing ...
+2026-12-02 10:37:03.184 {main} INFO  DruidDataSource.close - {dataSource-63} closed
+2026-12-02 10:37:03.188 {main} INFO  DruidDataSource.init - {dataSource-64} inited
+2026-12-02 10:37:03.248 {main} INFO  DruidDataSource.close - {dataSource-64} closing ...
+2026-12-02 10:37:03.257 {main} INFO  DruidDataSource.close - {dataSource-64} closed
+2026-12-02 10:37:03.261 {main} INFO  DruidDataSource.init - {dataSource-65} inited
+2026-12-02 10:37:03.441 {main} INFO  DruidDataSource.close - {dataSource-65} closing ...
+2026-12-02 10:37:03.487 {main} INFO  DruidDataSource.close - {dataSource-65} closed
+2026-12-02 10:37:03.517 {main} INFO  DruidDataSource.init - {dataSource-66} inited
+2026-12-02 10:37:03.687 {main} INFO  DruidDataSource.close - {dataSource-66} closing ...
+2026-12-02 10:37:03.699 {main} INFO  DruidDataSource.close - {dataSource-66} closed
+2026-12-02 10:37:03.730 {main} INFO  DruidDataSource.init - {dataSource-67} inited
+2026-12-02 10:37:03.830 {main} INFO  DruidDataSource.close - {dataSource-67} closing ...
+2026-12-02 10:37:03.840 {main} INFO  DruidDataSource.close - {dataSource-67} closed
+2026-12-02 10:37:03.843 {main} INFO  DruidDataSource.init - {dataSource-68} inited
+2026-12-02 10:37:03.889 {main} INFO  DruidDataSource.close - {dataSource-68} closing ...
+2026-12-02 10:37:03.898 {main} INFO  DruidDataSource.close - {dataSource-68} closed
+2026-12-02 10:37:03.902 {main} INFO  DruidDataSource.init - {dataSource-69} inited
+2026-12-02 10:37:04.073 {main} INFO  DruidDataSource.close - {dataSource-69} closing ...
+2026-12-02 10:37:04.081 {main} INFO  DruidDataSource.close - {dataSource-69} closed
+2026-12-02 10:37:04.084 {main} INFO  DruidDataSource.init - {dataSource-70} inited
+2026-12-02 10:37:04.135 {main} INFO  DruidDataSource.close - {dataSource-70} closing ...
+2026-12-02 10:37:04.204 {main} INFO  DruidDataSource.close - {dataSource-70} closed
+2026-12-02 10:37:04.219 {main} INFO  DruidDataSource.init - {dataSource-71} inited
+2026-12-02 10:37:04.390 {main} INFO  DruidDataSource.close - {dataSource-71} closing ...
+2026-12-02 10:37:04.399 {main} INFO  DruidDataSource.close - {dataSource-71} closed
+2026-12-02 10:37:04.403 {main} INFO  DruidDataSource.init - {dataSource-72} inited
+2026-12-02 10:37:04.451 {main} INFO  DruidDataSource.close - {dataSource-72} closing ...
+2026-12-02 10:37:04.459 {main} INFO  DruidDataSource.close - {dataSource-72} closed
+2026-12-02 10:37:04.463 {main} INFO  DruidDataSource.init - {dataSource-73} inited
+2026-12-02 10:37:04.508 {main} INFO  DruidDataSource.close - {dataSource-73} closing ...
+2026-12-02 10:37:04.517 {main} INFO  DruidDataSource.close - {dataSource-73} closed
+2026-12-02 10:37:04.520 {main} INFO  DruidDataSource.init - {dataSource-74} inited
+2026-12-02 10:37:04.571 {main} INFO  DruidDataSource.close - {dataSource-74} closing ...
+2026-12-02 10:37:04.582 {main} INFO  DruidDataSource.close - {dataSource-74} closed
+2026-12-02 10:37:04.585 {main} INFO  DruidDataSource.init - {dataSource-75} inited
+2026-12-02 10:37:04.755 {main} INFO  DruidDataSource.close - {dataSource-75} closing ...
+2026-12-02 10:37:04.766 {main} INFO  DruidDataSource.close - {dataSource-75} closed
+2026-12-02 10:37:04.769 {main} INFO  DruidDataSource.init - {dataSource-76} inited
+2026-12-02 10:37:04.811 {main} INFO  DruidDataSource.close - {dataSource-76} closing ...
+2026-12-02 10:37:04.819 {main} INFO  DruidDataSource.close - {dataSource-76} closed
+2026-12-02 10:37:04.823 {main} INFO  DruidDataSource.init - {dataSource-77} inited
+2026-12-02 10:37:04.988 {main} INFO  DruidDataSource.close - {dataSource-77} closing ...
+2026-12-02 10:37:04.997 {main} INFO  DruidDataSource.close - {dataSource-77} closed
+2026-12-02 10:37:05.001 {main} INFO  DruidDataSource.init - {dataSource-78} inited
+2026-12-02 10:37:05.048 {main} INFO  DruidDataSource.close - {dataSource-78} closing ...
+2026-12-02 10:37:05.058 {main} INFO  DruidDataSource.close - {dataSource-78} closed
+2026-12-02 10:37:05.064 {main} INFO  DruidDataSource.init - {dataSource-79} inited
+2026-12-02 10:37:05.113 {main} INFO  DruidDataSource.close - {dataSource-79} closing ...
+2026-12-02 10:37:05.123 {main} INFO  DruidDataSource.close - {dataSource-79} closed
+2026-12-02 10:37:05.128 {main} INFO  DruidDataSource.init - {dataSource-80} inited
+2026-12-02 10:37:05.174 {main} INFO  DruidDataSource.close - {dataSource-80} closing ...
+2026-12-02 10:37:05.182 {main} INFO  DruidDataSource.close - {dataSource-80} closed
+2026-12-02 10:37:05.187 {main} INFO  DruidDataSource.init - {dataSource-81} inited
+2026-12-02 10:37:05.381 {main} INFO  DruidDataSource.close - {dataSource-81} closing ...
+2026-12-02 10:37:05.391 {main} INFO  DruidDataSource.close - {dataSource-81} closed
+2026-12-02 10:37:05.395 {main} INFO  DruidDataSource.init - {dataSource-82} inited
+2026-12-02 10:37:05.458 {main} INFO  DruidDataSource.close - {dataSource-82} closing ...
+2026-12-02 10:37:05.468 {main} INFO  DruidDataSource.close - {dataSource-82} closed
+2026-12-02 10:37:05.472 {main} INFO  DruidDataSource.init - {dataSource-83} inited
+2026-12-02 10:37:05.649 {main} INFO  DruidDataSource.close - {dataSource-83} closing ...
+2026-12-02 10:37:05.659 {main} INFO  DruidDataSource.close - {dataSource-83} closed
+2026-12-02 10:37:05.663 {main} INFO  DruidDataSource.init - {dataSource-84} inited
+2026-12-02 10:37:05.712 {main} INFO  DruidDataSource.close - {dataSource-84} closing ...
+2026-12-02 10:37:05.721 {main} INFO  DruidDataSource.close - {dataSource-84} closed
+2026-12-02 10:37:05.726 {main} INFO  DruidDataSource.init - {dataSource-85} inited
+2026-12-02 10:37:05.778 {main} INFO  DruidDataSource.close - {dataSource-85} closing ...
+2026-12-02 10:37:05.786 {main} INFO  DruidDataSource.close - {dataSource-85} closed
+2026-12-02 10:37:05.789 {main} INFO  DruidDataSource.init - {dataSource-86} inited
+2026-12-02 10:37:05.834 {main} INFO  DruidDataSource.close - {dataSource-86} closing ...
+2026-12-02 10:37:05.842 {main} INFO  DruidDataSource.close - {dataSource-86} closed
+2026-12-02 10:37:05.846 {main} INFO  DruidDataSource.init - {dataSource-87} inited
+2026-12-02 10:37:06.029 {main} INFO  DruidDataSource.close - {dataSource-87} closing ...
+2026-12-02 10:37:06.039 {main} INFO  DruidDataSource.close - {dataSource-87} closed
+2026-12-02 10:37:06.043 {main} INFO  DruidDataSource.init - {dataSource-88} inited
+2026-12-02 10:37:06.087 {main} INFO  DruidDataSource.close - {dataSource-88} closing ...
+2026-12-02 10:37:06.097 {main} INFO  DruidDataSource.close - {dataSource-88} closed
+2026-12-02 10:37:06.101 {main} INFO  DruidDataSource.init - {dataSource-89} inited
+2026-12-02 10:37:06.267 {main} INFO  DruidDataSource.close - {dataSource-89} closing ...
+2026-12-02 10:37:06.274 {main} INFO  DruidDataSource.close - {dataSource-89} closed
+2026-12-02 10:37:06.278 {main} INFO  DruidDataSource.init - {dataSource-90} inited
+2026-12-02 10:37:06.349 {main} INFO  DruidDataSource.close - {dataSource-90} closing ...
+2026-12-02 10:37:06.357 {main} INFO  DruidDataSource.close - {dataSource-90} closed
+2026-12-02 10:37:06.364 {main} INFO  DruidDataSource.init - {dataSource-91} inited
+2026-12-02 10:37:06.414 {main} INFO  DruidDataSource.close - {dataSource-91} closing ...
+2026-12-02 10:37:06.424 {main} INFO  DruidDataSource.close - {dataSource-91} closed
+2026-12-02 10:37:06.427 {main} INFO  DruidDataSource.init - {dataSource-92} inited
+2026-12-02 10:37:06.469 {main} INFO  DruidDataSource.close - {dataSource-92} closing ...
+2026-12-02 10:37:06.479 {main} INFO  DruidDataSource.close - {dataSource-92} closed
+2026-12-02 10:37:06.483 {main} INFO  DruidDataSource.init - {dataSource-93} inited
+2026-12-02 10:37:06.649 {main} INFO  DruidDataSource.close - {dataSource-93} closing ...
+2026-12-02 10:37:06.657 {main} INFO  DruidDataSource.close - {dataSource-93} closed
+2026-12-02 10:37:06.659 {main} INFO  DruidDataSource.init - {dataSource-94} inited
+2026-12-02 10:37:06.703 {main} INFO  DruidDataSource.close - {dataSource-94} closing ...
+2026-12-02 10:37:06.712 {main} INFO  DruidDataSource.close - {dataSource-94} closed
+2026-12-02 10:37:06.715 {main} INFO  DruidDataSource.init - {dataSource-95} inited
+2026-12-02 10:37:06.886 {main} INFO  DruidDataSource.close - {dataSource-95} closing ...
+2026-12-02 10:37:06.894 {main} INFO  DruidDataSource.close - {dataSource-95} closed
+2026-12-02 10:37:06.897 {main} INFO  DruidDataSource.init - {dataSource-96} inited
+2026-12-02 10:37:06.944 {main} INFO  DruidDataSource.close - {dataSource-96} closing ...
+2026-12-02 10:37:06.955 {main} INFO  DruidDataSource.close - {dataSource-96} closed
+2026-12-02 10:37:06.960 {main} INFO  DruidDataSource.init - {dataSource-97} inited
+2026-12-02 10:37:07.007 {main} INFO  DruidDataSource.close - {dataSource-97} closing ...
+2026-12-02 10:37:07.020 {main} INFO  DruidDataSource.close - {dataSource-97} closed
+2026-12-02 10:37:07.023 {main} INFO  DruidDataSource.init - {dataSource-98} inited
+2026-12-02 10:37:07.087 {main} INFO  DruidDataSource.close - {dataSource-98} closing ...
+2026-12-02 10:37:07.096 {main} INFO  DruidDataSource.close - {dataSource-98} closed
+2026-12-02 10:37:07.099 {main} INFO  DruidDataSource.init - {dataSource-99} inited
+2026-12-02 10:37:07.267 {main} INFO  DruidDataSource.close - {dataSource-99} closing ...
+2026-12-02 10:37:07.275 {main} INFO  DruidDataSource.close - {dataSource-99} closed
+2026-12-02 10:37:07.278 {main} INFO  DruidDataSource.init - {dataSource-100} inited
+2026-12-02 10:37:07.321 {main} INFO  DruidDataSource.close - {dataSource-100} closing ...
+2026-12-02 10:37:07.330 {main} INFO  DruidDataSource.close - {dataSource-100} closed
+2026-12-02 10:37:07.333 {main} INFO  DruidDataSource.init - {dataSource-101} inited
+2026-12-02 10:37:07.504 {main} INFO  DruidDataSource.close - {dataSource-101} closing ...
+2026-12-02 10:37:07.512 {main} INFO  DruidDataSource.close - {dataSource-101} closed
+2026-12-02 10:37:07.516 {main} INFO  DruidDataSource.init - {dataSource-102} inited
+2026-12-02 10:37:07.563 {main} INFO  DruidDataSource.close - {dataSource-102} closing ...
+2026-12-02 10:37:07.574 {main} INFO  DruidDataSource.close - {dataSource-102} closed
+2026-12-02 10:37:07.581 {main} INFO  DruidDataSource.init - {dataSource-103} inited
+2026-12-02 10:37:07.631 {main} INFO  DruidDataSource.close - {dataSource-103} closing ...
+2026-12-02 10:37:07.639 {main} INFO  DruidDataSource.close - {dataSource-103} closed
+2026-12-02 10:37:07.643 {main} INFO  DruidDataSource.init - {dataSource-104} inited
+2026-12-02 10:37:07.688 {main} INFO  DruidDataSource.close - {dataSource-104} closing ...
+2026-12-02 10:37:07.696 {main} INFO  DruidDataSource.close - {dataSource-104} closed
+2026-12-02 10:37:07.699 {main} INFO  DruidDataSource.init - {dataSource-105} inited
+2026-12-02 10:37:07.867 {main} INFO  DruidDataSource.close - {dataSource-105} closing ...
+2026-12-02 10:37:07.881 {main} INFO  DruidDataSource.close - {dataSource-105} closed
+2026-12-02 10:37:07.885 {main} INFO  DruidDataSource.init - {dataSource-106} inited
+2026-12-02 10:37:07.938 {main} INFO  DruidDataSource.close - {dataSource-106} closing ...
+2026-12-02 10:37:07.948 {main} INFO  DruidDataSource.close - {dataSource-106} closed
+2026-12-02 10:37:07.953 {main} INFO  DruidDataSource.init - {dataSource-107} inited
+2026-12-02 10:37:08.136 {main} INFO  DruidDataSource.close - {dataSource-107} closing ...
+2026-12-02 10:37:08.147 {main} INFO  DruidDataSource.close - {dataSource-107} closed
+2026-12-02 10:37:08.154 {main} INFO  DruidDataSource.init - {dataSource-108} inited
+2026-12-02 10:37:08.200 {main} INFO  DruidDataSource.close - {dataSource-108} closing ...
+2026-12-02 10:37:08.209 {main} INFO  DruidDataSource.close - {dataSource-108} closed
+2026-12-02 10:37:08.215 {main} INFO  DruidDataSource.init - {dataSource-109} inited
+2026-12-02 10:37:08.257 {main} INFO  DruidDataSource.close - {dataSource-109} closing ...
+2026-12-02 10:37:08.265 {main} INFO  DruidDataSource.close - {dataSource-109} closed
+2026-12-02 10:37:08.268 {main} INFO  DruidDataSource.init - {dataSource-110} inited
+2026-12-02 10:37:08.311 {main} INFO  DruidDataSource.close - {dataSource-110} closing ...
+2026-12-02 10:37:08.319 {main} INFO  DruidDataSource.close - {dataSource-110} closed
+2026-12-02 10:37:08.322 {main} INFO  DruidDataSource.init - {dataSource-111} inited
+2026-12-02 10:37:08.486 {main} INFO  DruidDataSource.close - {dataSource-111} closing ...
+2026-12-02 10:37:08.493 {main} INFO  DruidDataSource.close - {dataSource-111} closed
+2026-12-02 10:37:08.497 {main} INFO  DruidDataSource.init - {dataSource-112} inited
+2026-12-02 10:37:08.549 {main} INFO  DruidDataSource.close - {dataSource-112} closing ...
+2026-12-02 10:37:08.566 {main} INFO  DruidDataSource.close - {dataSource-112} closed
+2026-12-02 10:37:08.577 {main} INFO  DruidDataSource.init - {dataSource-113} inited
+2026-12-02 10:37:08.755 {main} INFO  DruidDataSource.close - {dataSource-113} closing ...
+2026-12-02 10:37:08.764 {main} INFO  DruidDataSource.close - {dataSource-113} closed
+2026-12-02 10:37:08.767 {main} INFO  DruidDataSource.init - {dataSource-114} inited
+2026-12-02 10:37:08.812 {main} INFO  DruidDataSource.close - {dataSource-114} closing ...
+2026-12-02 10:37:08.821 {main} INFO  DruidDataSource.close - {dataSource-114} closed
+2026-12-02 10:37:08.826 {main} INFO  DruidDataSource.init - {dataSource-115} inited
+2026-12-02 10:37:08.884 {main} INFO  DruidDataSource.close - {dataSource-115} closing ...
+2026-12-02 10:37:08.897 {main} INFO  DruidDataSource.close - {dataSource-115} closed
+2026-12-02 10:37:08.899 {main} INFO  DruidDataSource.init - {dataSource-116} inited
+2026-12-02 10:37:08.942 {main} INFO  DruidDataSource.close - {dataSource-116} closing ...
+2026-12-02 10:37:08.950 {main} INFO  DruidDataSource.close - {dataSource-116} closed
+2026-12-02 10:37:08.954 {main} INFO  DruidDataSource.init - {dataSource-117} inited
+2026-12-02 10:37:09.117 {main} INFO  DruidDataSource.close - {dataSource-117} closing ...
+2026-12-02 10:37:09.127 {main} INFO  DruidDataSource.close - {dataSource-117} closed
+2026-12-02 10:37:09.131 {main} INFO  DruidDataSource.init - {dataSource-118} inited
+2026-12-02 10:37:09.171 {main} INFO  DruidDataSource.close - {dataSource-118} closing ...
+2026-12-02 10:37:09.180 {main} INFO  DruidDataSource.close - {dataSource-118} closed
+2026-12-02 10:37:09.184 {main} INFO  DruidDataSource.init - {dataSource-119} inited
+2026-12-02 10:37:09.356 {main} INFO  DruidDataSource.close - {dataSource-119} closing ...
+2026-12-02 10:37:09.365 {main} INFO  DruidDataSource.close - {dataSource-119} closed
+2026-12-02 10:37:09.368 {main} INFO  DruidDataSource.init - {dataSource-120} inited
+2026-12-02 10:37:09.411 {main} INFO  DruidDataSource.close - {dataSource-120} closing ...
+2026-12-02 10:37:09.421 {main} INFO  DruidDataSource.close - {dataSource-120} closed
+2026-12-02 10:37:09.425 {main} INFO  DruidDataSource.init - {dataSource-121} inited
+2026-12-02 10:37:09.472 {main} INFO  DruidDataSource.close - {dataSource-121} closing ...
+2026-12-02 10:37:09.483 {main} INFO  DruidDataSource.close - {dataSource-121} closed
+2026-12-02 10:37:09.485 {main} INFO  DruidDataSource.init - {dataSource-122} inited
+2026-12-02 10:37:09.532 {main} INFO  DruidDataSource.close - {dataSource-122} closing ...
+2026-12-02 10:37:09.540 {main} INFO  DruidDataSource.close - {dataSource-122} closed
+2026-12-02 10:37:09.544 {main} INFO  DruidDataSource.init - {dataSource-123} inited
+2026-12-02 10:37:09.705 {main} INFO  DruidDataSource.close - {dataSource-123} closing ...
+2026-12-02 10:37:09.713 {main} INFO  DruidDataSource.close - {dataSource-123} closed
+2026-12-02 10:37:09.716 {main} INFO  DruidDataSource.init - {dataSource-124} inited
+2026-12-02 10:37:09.768 {main} INFO  DruidDataSource.close - {dataSource-124} closing ...
+2026-12-02 10:37:09.777 {main} INFO  DruidDataSource.close - {dataSource-124} closed
+2026-12-02 10:37:09.782 {main} INFO  DruidDataSource.init - {dataSource-125} inited
+2026-12-02 10:37:09.942 {main} INFO  DruidDataSource.close - {dataSource-125} closing ...
+2026-12-02 10:37:09.950 {main} INFO  DruidDataSource.close - {dataSource-125} closed
+2026-12-02 10:37:09.954 {main} INFO  DruidDataSource.init - {dataSource-126} inited
+2026-12-02 10:37:10.000 {main} INFO  DruidDataSource.close - {dataSource-126} closing ...
+2026-12-02 10:37:10.010 {main} INFO  DruidDataSource.close - {dataSource-126} closed
+2026-12-02 10:37:10.014 {main} INFO  DruidDataSource.init - {dataSource-127} inited
+2026-12-02 10:37:10.059 {main} INFO  DruidDataSource.close - {dataSource-127} closing ...
+2026-12-02 10:37:10.067 {main} INFO  DruidDataSource.close - {dataSource-127} closed
+2026-12-02 10:37:10.072 {main} INFO  DruidDataSource.init - {dataSource-128} inited
+2026-12-02 10:37:10.119 {main} INFO  DruidDataSource.close - {dataSource-128} closing ...
+2026-12-02 10:37:10.130 {main} INFO  DruidDataSource.close - {dataSource-128} closed
+2026-12-02 10:37:10.133 {main} INFO  DruidDataSource.init - {dataSource-129} inited
+2026-12-02 10:37:10.302 {main} INFO  DruidDataSource.close - {dataSource-129} closing ...
+2026-12-02 10:37:10.313 {main} INFO  DruidDataSource.close - {dataSource-129} closed
+2026-12-02 10:37:10.316 {main} INFO  DruidDataSource.init - {dataSource-130} inited
+2026-12-02 10:37:10.361 {main} INFO  DruidDataSource.close - {dataSource-130} closing ...
+2026-12-02 10:37:10.370 {main} INFO  DruidDataSource.close - {dataSource-130} closed
+2026-12-02 10:37:10.378 {main} INFO  DruidDataSource.init - {dataSource-131} inited
+2026-12-02 10:37:10.543 {main} INFO  DruidDataSource.close - {dataSource-131} closing ...
+2026-12-02 10:37:10.551 {main} INFO  DruidDataSource.close - {dataSource-131} closed
+2026-12-02 10:37:10.554 {main} INFO  DruidDataSource.init - {dataSource-132} inited
+2026-12-02 10:37:10.600 {main} INFO  DruidDataSource.close - {dataSource-132} closing ...
+2026-12-02 10:37:10.609 {main} INFO  DruidDataSource.close - {dataSource-132} closed
+2026-12-02 10:37:10.614 {main} INFO  DruidDataSource.init - {dataSource-133} inited
+2026-12-02 10:37:10.669 {main} INFO  DruidDataSource.close - {dataSource-133} closing ...
+2026-12-02 10:37:10.677 {main} INFO  DruidDataSource.close - {dataSource-133} closed
+2026-12-02 10:37:10.680 {main} INFO  DruidDataSource.init - {dataSource-134} inited
+2026-12-02 10:37:10.733 {main} INFO  DruidDataSource.close - {dataSource-134} closing ...
+2026-12-02 10:37:10.742 {main} INFO  DruidDataSource.close - {dataSource-134} closed
+2026-12-02 10:37:10.747 {main} INFO  DruidDataSource.init - {dataSource-135} inited
+2026-12-02 10:37:10.921 {main} INFO  DruidDataSource.close - {dataSource-135} closing ...
+2026-12-02 10:37:10.934 {main} INFO  DruidDataSource.close - {dataSource-135} closed
+2026-12-02 10:37:10.938 {main} INFO  DruidDataSource.init - {dataSource-136} inited
+2026-12-02 10:37:10.979 {main} INFO  DruidDataSource.close - {dataSource-136} closing ...
+2026-12-02 10:37:10.989 {main} INFO  DruidDataSource.close - {dataSource-136} closed
+2026-12-02 10:37:10.992 {main} INFO  DruidDataSource.init - {dataSource-137} inited
+2026-12-02 10:37:11.163 {main} INFO  DruidDataSource.close - {dataSource-137} closing ...
+2026-12-02 10:37:11.173 {main} INFO  DruidDataSource.close - {dataSource-137} closed
+2026-12-02 10:37:11.179 {main} INFO  DruidDataSource.init - {dataSource-138} inited
+2026-12-02 10:37:11.239 {main} INFO  DruidDataSource.close - {dataSource-138} closing ...
+2026-12-02 10:37:11.250 {main} INFO  DruidDataSource.close - {dataSource-138} closed
+2026-12-02 10:37:11.255 {main} INFO  DruidDataSource.init - {dataSource-139} inited
+2026-12-02 10:37:11.307 {main} INFO  DruidDataSource.close - {dataSource-139} closing ...
+2026-12-02 10:37:11.317 {main} INFO  DruidDataSource.close - {dataSource-139} closed
+2026-12-02 10:37:11.320 {main} INFO  DruidDataSource.init - {dataSource-140} inited
+2026-12-02 10:37:11.364 {main} INFO  DruidDataSource.close - {dataSource-140} closing ...
+2026-12-02 10:37:11.374 {main} INFO  DruidDataSource.close - {dataSource-140} closed
+2026-12-02 10:37:11.379 {main} INFO  DruidDataSource.init - {dataSource-141} inited
+2026-12-02 10:37:11.556 {main} INFO  DruidDataSource.close - {dataSource-141} closing ...
+2026-12-02 10:37:11.566 {main} INFO  DruidDataSource.close - {dataSource-141} closed
+2026-12-02 10:37:11.570 {main} INFO  DruidDataSource.init - {dataSource-142} inited
+2026-12-02 10:37:11.614 {main} INFO  DruidDataSource.close - {dataSource-142} closing ...
+2026-12-02 10:37:11.624 {main} INFO  DruidDataSource.close - {dataSource-142} closed
+2026-12-02 10:37:11.627 {main} INFO  DruidDataSource.init - {dataSource-143} inited
+2026-12-02 10:37:11.811 {main} INFO  DruidDataSource.close - {dataSource-143} closing ...
+2026-12-02 10:37:11.822 {main} INFO  DruidDataSource.close - {dataSource-143} closed
+2026-12-02 10:37:11.826 {main} INFO  DruidDataSource.init - {dataSource-144} inited
+2026-12-02 10:37:11.874 {main} INFO  DruidDataSource.close - {dataSource-144} closing ...
+2026-12-02 10:37:11.883 {main} INFO  DruidDataSource.close - {dataSource-144} closed
+2026-12-02 10:37:11.888 {main} INFO  DruidDataSource.init - {dataSource-145} inited
+2026-12-02 10:37:11.938 {main} INFO  DruidDataSource.close - {dataSource-145} closing ...
+2026-12-02 10:37:11.947 {main} INFO  DruidDataSource.close - {dataSource-145} closed
+2026-12-02 10:37:11.950 {main} INFO  DruidDataSource.init - {dataSource-146} inited
+2026-12-02 10:37:11.999 {main} INFO  DruidDataSource.close - {dataSource-146} closing ...
+2026-12-02 10:37:12.008 {main} INFO  DruidDataSource.close - {dataSource-146} closed
+2026-12-02 10:37:12.011 {main} INFO  DruidDataSource.init - {dataSource-147} inited
+2026-12-02 10:37:12.180 {main} INFO  DruidDataSource.close - {dataSource-147} closing ...
+2026-12-02 10:37:12.192 {main} INFO  DruidDataSource.close - {dataSource-147} closed
+2026-12-02 10:37:12.196 {main} INFO  DruidDataSource.init - {dataSource-148} inited
+2026-12-02 10:37:12.242 {main} INFO  DruidDataSource.close - {dataSource-148} closing ...
+2026-12-02 10:37:12.250 {main} INFO  DruidDataSource.close - {dataSource-148} closed
+2026-12-02 10:37:12.254 {main} INFO  DruidDataSource.init - {dataSource-149} inited
+2026-12-02 10:37:12.417 {main} INFO  DruidDataSource.close - {dataSource-149} closing ...
+2026-12-02 10:37:12.427 {main} INFO  DruidDataSource.close - {dataSource-149} closed
+2026-12-02 10:37:12.431 {main} INFO  DruidDataSource.init - {dataSource-150} inited
+2026-12-02 10:37:12.476 {main} INFO  DruidDataSource.close - {dataSource-150} closing ...
+2026-12-02 10:37:12.485 {main} INFO  DruidDataSource.close - {dataSource-150} closed
+2026-12-02 10:37:12.503 {main} INFO  DruidDataSource.init - {dataSource-151} inited
+2026-12-02 10:37:12.563 {main} INFO  DruidDataSource.close - {dataSource-151} closing ...
+2026-12-02 10:37:12.577 {main} INFO  DruidDataSource.close - {dataSource-151} closed
+2026-12-02 10:37:12.580 {main} INFO  DruidDataSource.init - {dataSource-152} inited
+2026-12-02 10:37:12.630 {main} INFO  DruidDataSource.close - {dataSource-152} closing ...
+2026-12-02 10:37:12.642 {main} INFO  DruidDataSource.close - {dataSource-152} closed
+2026-12-02 10:37:12.647 {main} INFO  DruidDataSource.init - {dataSource-153} inited
+2026-12-02 10:37:12.843 {main} INFO  DruidDataSource.close - {dataSource-153} closing ...
+2026-12-02 10:37:12.851 {main} INFO  DruidDataSource.close - {dataSource-153} closed
+2026-12-02 10:37:12.856 {main} INFO  DruidDataSource.init - {dataSource-154} inited
+2026-12-02 10:37:12.901 {main} INFO  DruidDataSource.close - {dataSource-154} closing ...
+2026-12-02 10:37:12.910 {main} INFO  DruidDataSource.close - {dataSource-154} closed
+2026-12-02 10:37:12.913 {main} INFO  DruidDataSource.init - {dataSource-155} inited
+2026-12-02 10:37:13.098 {main} INFO  DruidDataSource.close - {dataSource-155} closing ...
+2026-12-02 10:37:13.115 {main} INFO  DruidDataSource.close - {dataSource-155} closed
+2026-12-02 10:37:13.123 {main} INFO  DruidDataSource.init - {dataSource-156} inited
+2026-12-02 10:37:13.211 {main} INFO  DruidDataSource.close - {dataSource-156} closing ...
+2026-12-02 10:37:13.220 {main} INFO  DruidDataSource.close - {dataSource-156} closed
+2026-12-02 10:37:13.224 {main} INFO  DruidDataSource.init - {dataSource-157} inited
+2026-12-02 10:37:13.269 {main} INFO  DruidDataSource.close - {dataSource-157} closing ...
+2026-12-02 10:37:13.277 {main} INFO  DruidDataSource.close - {dataSource-157} closed
+2026-12-02 10:37:13.279 {main} INFO  DruidDataSource.init - {dataSource-158} inited
+2026-12-02 10:37:13.323 {main} INFO  DruidDataSource.close - {dataSource-158} closing ...
+2026-12-02 10:37:13.332 {main} INFO  DruidDataSource.close - {dataSource-158} closed
+2026-12-02 10:37:13.338 {main} INFO  DruidDataSource.init - {dataSource-159} inited
+2026-12-02 10:37:13.506 {main} INFO  DruidDataSource.close - {dataSource-159} closing ...
+2026-12-02 10:37:13.515 {main} INFO  DruidDataSource.close - {dataSource-159} closed
+2026-12-02 10:37:13.522 {main} INFO  DruidDataSource.init - {dataSource-160} inited
+2026-12-02 10:37:13.582 {main} INFO  DruidDataSource.close - {dataSource-160} closing ...
+2026-12-02 10:37:13.593 {main} INFO  DruidDataSource.close - {dataSource-160} closed
+2026-12-02 10:37:13.596 {main} INFO  DruidDataSource.init - {dataSource-161} inited
+2026-12-02 10:37:13.780 {main} INFO  DruidDataSource.close - {dataSource-161} closing ...
+2026-12-02 10:37:13.797 {main} INFO  DruidDataSource.close - {dataSource-161} closed
+2026-12-02 10:37:13.806 {main} INFO  DruidDataSource.init - {dataSource-162} inited
+2026-12-02 10:37:13.898 {main} INFO  DruidDataSource.close - {dataSource-162} closing ...
+2026-12-02 10:37:13.913 {main} INFO  DruidDataSource.close - {dataSource-162} closed
+2026-12-02 10:37:13.921 {main} INFO  DruidDataSource.init - {dataSource-163} inited
+2026-12-02 10:37:14.027 {main} INFO  DruidDataSource.close - {dataSource-163} closing ...
+2026-12-02 10:37:14.035 {main} INFO  DruidDataSource.close - {dataSource-163} closed
+2026-12-02 10:37:14.038 {main} INFO  DruidDataSource.init - {dataSource-164} inited
+2026-12-02 10:37:14.090 {main} INFO  DruidDataSource.close - {dataSource-164} closing ...
+2026-12-02 10:37:14.099 {main} INFO  DruidDataSource.close - {dataSource-164} closed
+2026-12-02 10:37:14.102 {main} INFO  DruidDataSource.init - {dataSource-165} inited
+2026-12-02 10:37:14.265 {main} INFO  DruidDataSource.close - {dataSource-165} closing ...
+2026-12-02 10:37:14.276 {main} INFO  DruidDataSource.close - {dataSource-165} closed
+2026-12-02 10:37:14.281 {main} INFO  DruidDataSource.init - {dataSource-166} inited
+2026-12-02 10:37:14.326 {main} INFO  DruidDataSource.close - {dataSource-166} closing ...
+2026-12-02 10:37:14.335 {main} INFO  DruidDataSource.close - {dataSource-166} closed
+2026-12-02 10:37:14.339 {main} INFO  DruidDataSource.init - {dataSource-167} inited
+2026-12-02 10:37:14.518 {main} INFO  DruidDataSource.close - {dataSource-167} closing ...
+2026-12-02 10:37:14.550 {main} INFO  DruidDataSource.close - {dataSource-167} closed
+2026-12-02 10:37:14.556 {main} INFO  DruidDataSource.init - {dataSource-168} inited
+2026-12-02 10:37:14.603 {main} INFO  DruidDataSource.close - {dataSource-168} closing ...
+2026-12-02 10:37:14.613 {main} INFO  DruidDataSource.close - {dataSource-168} closed
+2026-12-02 10:37:14.616 {main} INFO  DruidDataSource.init - {dataSource-169} inited
+2026-12-02 10:37:14.664 {main} INFO  DruidDataSource.close - {dataSource-169} closing ...
+2026-12-02 10:37:14.674 {main} INFO  DruidDataSource.close - {dataSource-169} closed
+2026-12-02 10:37:14.676 {main} INFO  DruidDataSource.init - {dataSource-170} inited
+2026-12-02 10:37:14.726 {main} INFO  DruidDataSource.close - {dataSource-170} closing ...
+2026-12-02 10:37:14.737 {main} INFO  DruidDataSource.close - {dataSource-170} closed
+2026-12-02 10:37:14.741 {main} INFO  DruidDataSource.init - {dataSource-171} inited
+2026-12-02 10:37:14.922 {main} INFO  DruidDataSource.close - {dataSource-171} closing ...
+2026-12-02 10:37:14.940 {main} INFO  DruidDataSource.close - {dataSource-171} closed
+2026-12-02 10:37:14.947 {main} INFO  DruidDataSource.init - {dataSource-172} inited
+2026-12-02 10:37:15.045 {main} INFO  DruidDataSource.close - {dataSource-172} closing ...
+2026-12-02 10:37:15.065 {main} INFO  DruidDataSource.close - {dataSource-172} closed
+2026-12-02 10:37:15.073 {main} INFO  DruidDataSource.init - {dataSource-173} inited
+2026-12-02 10:37:15.302 {main} INFO  DruidDataSource.close - {dataSource-173} closing ...
+2026-12-02 10:37:15.312 {main} INFO  DruidDataSource.close - {dataSource-173} closed
+2026-12-02 10:37:15.316 {main} INFO  DruidDataSource.init - {dataSource-174} inited
+2026-12-02 10:37:15.394 {main} INFO  DruidDataSource.close - {dataSource-174} closing ...
+2026-12-02 10:37:15.405 {main} INFO  DruidDataSource.close - {dataSource-174} closed
+2026-12-02 10:37:15.410 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml
+2026-12-02 10:37:15.458 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml
+2026-12-02 10:37:15.466 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml
+2026-12-02 10:37:15.468 {main} INFO  MyBatisXmlSqlParser.parseMybatisXmlSql - 开始处理Mybatis XML: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml
+2026-12-02 10:37:15.474 {main} INFO  DruidDataSource.init - {dataSource-175} inited
+2026-12-02 10:37:15.524 {main} INFO  DruidDataSource.close - {dataSource-175} closing ...
+2026-12-02 10:37:15.533 {main} INFO  DruidDataSource.close - {dataSource-175} closed
+2026-12-02 10:37:15.537 {main} INFO  DruidDataSource.init - {dataSource-176} inited
+2026-12-02 10:37:15.586 {main} INFO  DruidDataSource.close - {dataSource-176} closing ...
+2026-12-02 10:37:15.597 {main} INFO  DruidDataSource.close - {dataSource-176} closed
+2026-12-02 10:37:15.601 {main} INFO  DruidDataSource.init - {dataSource-177} inited
+2026-12-02 10:37:15.774 {main} INFO  DruidDataSource.close - {dataSource-177} closing ...
+2026-12-02 10:37:15.793 {main} INFO  DruidDataSource.close - {dataSource-177} closed
+2026-12-02 10:37:15.800 {main} INFO  DruidDataSource.init - {dataSource-178} inited
+2026-12-02 10:37:15.867 {main} INFO  DruidDataSource.close - {dataSource-178} closing ...
+2026-12-02 10:37:15.876 {main} INFO  DruidDataSource.close - {dataSource-178} closed
+2026-12-02 10:37:15.881 {main} INFO  DruidDataSource.init - {dataSource-179} inited
+2026-12-02 10:37:16.060 {main} INFO  DruidDataSource.close - {dataSource-179} closing ...
+2026-12-02 10:37:16.072 {main} INFO  DruidDataSource.close - {dataSource-179} closed
+2026-12-02 10:37:16.075 {main} INFO  DruidDataSource.init - {dataSource-180} inited
+2026-12-02 10:37:16.130 {main} INFO  DruidDataSource.close - {dataSource-180} closing ...
+2026-12-02 10:37:16.140 {main} INFO  DruidDataSource.close - {dataSource-180} closed
+2026-12-02 10:37:16.145 {main} INFO  DruidDataSource.init - {dataSource-181} inited
+2026-12-02 10:37:16.195 {main} INFO  DruidDataSource.close - {dataSource-181} closing ...
+2026-12-02 10:37:16.204 {main} INFO  DruidDataSource.close - {dataSource-181} closed
+2026-12-02 10:37:16.207 {main} INFO  DruidDataSource.init - {dataSource-182} inited
+2026-12-02 10:37:16.265 {main} INFO  DruidDataSource.close - {dataSource-182} closing ...
+2026-12-02 10:37:16.293 {main} INFO  DruidDataSource.close - {dataSource-182} closed
+2026-12-02 10:37:16.298 {main} INFO  DruidDataSource.init - {dataSource-183} inited
+2026-12-02 10:37:16.474 {main} INFO  DruidDataSource.close - {dataSource-183} closing ...
+2026-12-02 10:37:16.492 {main} INFO  DruidDataSource.close - {dataSource-183} closed
+2026-12-02 10:37:16.499 {main} INFO  DruidDataSource.init - {dataSource-184} inited
+2026-12-02 10:37:16.569 {main} INFO  DruidDataSource.close - {dataSource-184} closing ...
+2026-12-02 10:37:16.581 {main} INFO  DruidDataSource.close - {dataSource-184} closed
+2026-12-02 10:37:16.585 {main} INFO  DruidDataSource.init - {dataSource-185} inited
+2026-12-02 10:37:16.776 {main} INFO  DruidDataSource.close - {dataSource-185} closing ...
+2026-12-02 10:37:16.785 {main} INFO  DruidDataSource.close - {dataSource-185} closed
+2026-12-02 10:37:16.789 {main} INFO  DruidDataSource.init - {dataSource-186} inited
+2026-12-02 10:37:16.839 {main} INFO  DruidDataSource.close - {dataSource-186} closing ...
+2026-12-02 10:37:16.848 {main} INFO  DruidDataSource.close - {dataSource-186} closed
+2026-12-02 10:37:16.853 {main} INFO  DruidDataSource.init - {dataSource-187} inited
+2026-12-02 10:37:16.907 {main} INFO  DruidDataSource.close - {dataSource-187} closing ...
+2026-12-02 10:37:16.918 {main} INFO  DruidDataSource.close - {dataSource-187} closed
+2026-12-02 10:37:16.921 {main} INFO  DruidDataSource.init - {dataSource-188} inited
+2026-12-02 10:37:16.972 {main} INFO  DruidDataSource.close - {dataSource-188} closing ...
+2026-12-02 10:37:16.984 {main} INFO  DruidDataSource.close - {dataSource-188} closed
+2026-12-02 10:37:16.989 {main} INFO  DruidDataSource.init - {dataSource-189} inited
+2026-12-02 10:37:17.170 {main} INFO  DruidDataSource.close - {dataSource-189} closing ...
+2026-12-02 10:37:17.180 {main} INFO  DruidDataSource.close - {dataSource-189} closed
+2026-12-02 10:37:17.184 {main} INFO  DruidDataSource.init - {dataSource-190} inited
+2026-12-02 10:37:17.241 {main} INFO  DruidDataSource.close - {dataSource-190} closing ...
+2026-12-02 10:37:17.254 {main} INFO  DruidDataSource.close - {dataSource-190} closed
+2026-12-02 10:37:17.258 {main} INFO  DruidDataSource.init - {dataSource-191} inited
+2026-12-02 10:37:17.442 {main} INFO  DruidDataSource.close - {dataSource-191} closing ...
+2026-12-02 10:37:17.460 {main} INFO  DruidDataSource.close - {dataSource-191} closed
+2026-12-02 10:37:17.474 {main} INFO  DruidDataSource.init - {dataSource-192} inited
+2026-12-02 10:37:17.568 {main} INFO  DruidDataSource.close - {dataSource-192} closing ...
+2026-12-02 10:37:17.580 {main} INFO  DruidDataSource.close - {dataSource-192} closed
+2026-12-02 10:37:17.588 {main} INFO  DruidDataSource.init - {dataSource-193} inited
+2026-12-02 10:37:17.643 {main} INFO  DruidDataSource.close - {dataSource-193} closing ...
+2026-12-02 10:37:17.653 {main} INFO  DruidDataSource.close - {dataSource-193} closed
+2026-12-02 10:37:17.658 {main} INFO  DruidDataSource.init - {dataSource-194} inited
+2026-12-02 10:37:17.714 {main} INFO  DruidDataSource.close - {dataSource-194} closing ...
+2026-12-02 10:37:17.725 {main} INFO  DruidDataSource.close - {dataSource-194} closed
+2026-12-02 10:37:17.729 {main} INFO  DruidDataSource.init - {dataSource-195} inited
+2026-12-02 10:37:17.909 {main} INFO  DruidDataSource.close - {dataSource-195} closing ...
+2026-12-02 10:37:17.919 {main} INFO  DruidDataSource.close - {dataSource-195} closed
+2026-12-02 10:37:17.924 {main} INFO  DruidDataSource.init - {dataSource-196} inited
+2026-12-02 10:37:18.006 {main} INFO  DruidDataSource.close - {dataSource-196} closing ...
+2026-12-02 10:37:18.017 {main} INFO  DruidDataSource.close - {dataSource-196} closed
+2026-12-02 10:37:18.021 {main} INFO  DruidDataSource.init - {dataSource-197} inited
+2026-12-02 10:37:18.211 {main} INFO  DruidDataSource.close - {dataSource-197} closing ...
+2026-12-02 10:37:18.222 {main} INFO  DruidDataSource.close - {dataSource-197} closed
+2026-12-02 10:37:18.227 {main} INFO  DruidDataSource.init - {dataSource-198} inited
+2026-12-02 10:37:18.288 {main} INFO  DruidDataSource.close - {dataSource-198} closing ...
+2026-12-02 10:37:18.300 {main} INFO  DruidDataSource.close - {dataSource-198} closed
+2026-12-02 10:37:18.305 {main} INFO  DruidDataSource.init - {dataSource-199} inited
+2026-12-02 10:37:18.363 {main} INFO  DruidDataSource.close - {dataSource-199} closing ...
+2026-12-02 10:37:18.373 {main} INFO  DruidDataSource.close - {dataSource-199} closed
+2026-12-02 10:37:18.376 {main} INFO  DruidDataSource.init - {dataSource-200} inited
+2026-12-02 10:37:18.430 {main} INFO  DruidDataSource.close - {dataSource-200} closing ...
+2026-12-02 10:37:18.442 {main} INFO  DruidDataSource.close - {dataSource-200} closed
+2026-12-02 10:37:18.446 {main} INFO  DruidDataSource.init - {dataSource-201} inited
+2026-12-02 10:37:18.641 {main} INFO  DruidDataSource.close - {dataSource-201} closing ...
+2026-12-02 10:37:18.655 {main} INFO  DruidDataSource.close - {dataSource-201} closed
+2026-12-02 10:37:18.658 {main} INFO  DruidDataSource.init - {dataSource-202} inited
+2026-12-02 10:37:18.719 {main} INFO  DruidDataSource.close - {dataSource-202} closing ...
+2026-12-02 10:37:18.733 {main} INFO  DruidDataSource.close - {dataSource-202} closed
+2026-12-02 10:37:18.740 {main} INFO  DruidDataSource.init - {dataSource-203} inited
+2026-12-02 10:37:18.923 {main} INFO  DruidDataSource.close - {dataSource-203} closing ...
+2026-12-02 10:37:18.933 {main} INFO  DruidDataSource.close - {dataSource-203} closed
+2026-12-02 10:37:18.939 {main} INFO  DruidDataSource.init - {dataSource-204} inited
+2026-12-02 10:37:18.991 {main} INFO  DruidDataSource.close - {dataSource-204} closing ...
+2026-12-02 10:37:19.000 {main} INFO  DruidDataSource.close - {dataSource-204} closed
+2026-12-02 10:37:19.006 {main} INFO  DruidDataSource.init - {dataSource-205} inited
+2026-12-02 10:37:19.056 {main} INFO  DruidDataSource.close - {dataSource-205} closing ...
+2026-12-02 10:37:19.065 {main} INFO  DruidDataSource.close - {dataSource-205} closed
+2026-12-02 10:37:19.067 {main} INFO  DruidDataSource.init - {dataSource-206} inited
+2026-12-02 10:37:19.118 {main} INFO  DruidDataSource.close - {dataSource-206} closing ...
+2026-12-02 10:37:19.128 {main} INFO  DruidDataSource.close - {dataSource-206} closed
+2026-12-02 10:37:19.132 {main} INFO  DruidDataSource.init - {dataSource-207} inited
+2026-12-02 10:37:19.320 {main} INFO  DruidDataSource.close - {dataSource-207} closing ...
+2026-12-02 10:37:19.332 {main} INFO  DruidDataSource.close - {dataSource-207} closed
+2026-12-02 10:37:19.336 {main} INFO  DruidDataSource.init - {dataSource-208} inited
+2026-12-02 10:37:19.387 {main} INFO  DruidDataSource.close - {dataSource-208} closing ...
+2026-12-02 10:37:19.397 {main} INFO  DruidDataSource.close - {dataSource-208} closed
+2026-12-02 10:37:19.404 {main} INFO  DruidDataSource.init - {dataSource-209} inited
+2026-12-02 10:37:19.570 {main} INFO  DruidDataSource.close - {dataSource-209} closing ...
+2026-12-02 10:37:19.579 {main} INFO  DruidDataSource.close - {dataSource-209} closed
+2026-12-02 10:37:19.582 {main} INFO  DruidDataSource.init - {dataSource-210} inited
+2026-12-02 10:37:19.631 {main} INFO  DruidDataSource.close - {dataSource-210} closing ...
+2026-12-02 10:37:19.640 {main} INFO  DruidDataSource.close - {dataSource-210} closed
+2026-12-02 10:37:19.644 {main} INFO  DruidDataSource.init - {dataSource-211} inited
+2026-12-02 10:37:19.688 {main} INFO  DruidDataSource.close - {dataSource-211} closing ...
+2026-12-02 10:37:19.696 {main} INFO  DruidDataSource.close - {dataSource-211} closed
+2026-12-02 10:37:19.698 {main} INFO  DruidDataSource.init - {dataSource-212} inited
+2026-12-02 10:37:19.746 {main} INFO  DruidDataSource.close - {dataSource-212} closing ...
+2026-12-02 10:37:19.757 {main} INFO  DruidDataSource.close - {dataSource-212} closed
+2026-12-02 10:37:19.761 {main} INFO  DruidDataSource.init - {dataSource-213} inited
+2026-12-02 10:37:19.933 {main} INFO  DruidDataSource.close - {dataSource-213} closing ...
+2026-12-02 10:37:19.941 {main} INFO  DruidDataSource.close - {dataSource-213} closed
+2026-12-02 10:37:19.946 {main} INFO  DruidDataSource.init - {dataSource-214} inited
+2026-12-02 10:37:19.990 {main} INFO  DruidDataSource.close - {dataSource-214} closing ...
+2026-12-02 10:37:20.000 {main} INFO  DruidDataSource.close - {dataSource-214} closed
+2026-12-02 10:37:20.003 {main} INFO  DruidDataSource.init - {dataSource-215} inited
+2026-12-02 10:37:20.170 {main} INFO  DruidDataSource.close - {dataSource-215} closing ...
+2026-12-02 10:37:20.180 {main} INFO  DruidDataSource.close - {dataSource-215} closed
+2026-12-02 10:37:20.184 {main} INFO  DruidDataSource.init - {dataSource-216} inited
+2026-12-02 10:37:20.230 {main} INFO  DruidDataSource.close - {dataSource-216} closing ...
+2026-12-02 10:37:20.240 {main} INFO  DruidDataSource.close - {dataSource-216} closed
+2026-12-02 10:37:20.243 {main} INFO  DruidDataSource.init - {dataSource-217} inited
+2026-12-02 10:37:20.294 {main} INFO  DruidDataSource.close - {dataSource-217} closing ...
+2026-12-02 10:37:20.303 {main} INFO  DruidDataSource.close - {dataSource-217} closed
+2026-12-02 10:37:20.306 {main} INFO  DruidDataSource.init - {dataSource-218} inited
+2026-12-02 10:37:20.356 {main} INFO  DruidDataSource.close - {dataSource-218} closing ...
+2026-12-02 10:37:20.366 {main} INFO  DruidDataSource.close - {dataSource-218} closed
+2026-12-02 10:37:20.369 {main} INFO  DruidDataSource.init - {dataSource-219} inited
+2026-12-02 10:37:20.553 {main} INFO  DruidDataSource.close - {dataSource-219} closing ...
+2026-12-02 10:37:20.561 {main} INFO  DruidDataSource.close - {dataSource-219} closed
+2026-12-02 10:37:20.565 {main} INFO  DruidDataSource.init - {dataSource-220} inited
+2026-12-02 10:37:20.608 {main} INFO  DruidDataSource.close - {dataSource-220} closing ...
+2026-12-02 10:37:20.617 {main} INFO  DruidDataSource.close - {dataSource-220} closed
+2026-12-02 10:37:20.620 {main} INFO  DruidDataSource.init - {dataSource-221} inited
+2026-12-02 10:37:20.786 {main} INFO  DruidDataSource.close - {dataSource-221} closing ...
+2026-12-02 10:37:20.800 {main} INFO  DruidDataSource.close - {dataSource-221} closed
+2026-12-02 10:37:20.803 {main} INFO  DruidDataSource.init - {dataSource-222} inited
+2026-12-02 10:37:20.852 {main} INFO  DruidDataSource.close - {dataSource-222} closing ...
+2026-12-02 10:37:20.864 {main} INFO  DruidDataSource.close - {dataSource-222} closed
+2026-12-02 10:37:20.873 {main} INFO  DruidDataSource.init - {dataSource-223} inited
+2026-12-02 10:37:20.936 {main} INFO  DruidDataSource.close - {dataSource-223} closing ...
+2026-12-02 10:37:20.945 {main} INFO  DruidDataSource.close - {dataSource-223} closed
+2026-12-02 10:37:20.948 {main} INFO  DruidDataSource.init - {dataSource-224} inited
+2026-12-02 10:37:20.995 {main} INFO  DruidDataSource.close - {dataSource-224} closing ...
+2026-12-02 10:37:21.003 {main} INFO  DruidDataSource.close - {dataSource-224} closed
+2026-12-02 10:37:21.006 {main} INFO  DruidDataSource.init - {dataSource-225} inited
+2026-12-02 10:37:21.169 {main} INFO  DruidDataSource.close - {dataSource-225} closing ...
+2026-12-02 10:37:21.177 {main} INFO  DruidDataSource.close - {dataSource-225} closed
+2026-12-02 10:37:21.179 {main} INFO  DruidDataSource.init - {dataSource-226} inited
+2026-12-02 10:37:21.224 {main} INFO  DruidDataSource.close - {dataSource-226} closing ...
+2026-12-02 10:37:21.233 {main} INFO  DruidDataSource.close - {dataSource-226} closed
+2026-12-02 10:37:21.236 {main} INFO  DruidDataSource.init - {dataSource-227} inited
+2026-12-02 10:37:21.405 {main} INFO  DruidDataSource.close - {dataSource-227} closing ...
+2026-12-02 10:37:21.414 {main} INFO  DruidDataSource.close - {dataSource-227} closed
+2026-12-02 10:37:21.418 {main} INFO  DruidDataSource.init - {dataSource-228} inited
+2026-12-02 10:37:21.460 {main} INFO  DruidDataSource.close - {dataSource-228} closing ...
+2026-12-02 10:37:21.470 {main} INFO  DruidDataSource.close - {dataSource-228} closed
+2026-12-02 10:37:21.475 {main} INFO  DruidDataSource.init - {dataSource-229} inited
+2026-12-02 10:37:21.523 {main} INFO  DruidDataSource.close - {dataSource-229} closing ...
+2026-12-02 10:37:21.533 {main} INFO  DruidDataSource.close - {dataSource-229} closed
+2026-12-02 10:37:21.535 {main} INFO  DruidDataSource.init - {dataSource-230} inited
+2026-12-02 10:37:21.594 {main} INFO  DruidDataSource.close - {dataSource-230} closing ...
+2026-12-02 10:37:21.601 {main} INFO  DruidDataSource.close - {dataSource-230} closed
+2026-12-02 10:37:21.604 {main} INFO  DruidDataSource.init - {dataSource-231} inited
+2026-12-02 10:37:21.764 {main} INFO  DruidDataSource.close - {dataSource-231} closing ...
+2026-12-02 10:37:21.772 {main} INFO  DruidDataSource.close - {dataSource-231} closed
+2026-12-02 10:37:21.775 {main} INFO  DruidDataSource.init - {dataSource-232} inited
+2026-12-02 10:37:21.820 {main} INFO  DruidDataSource.close - {dataSource-232} closing ...
+2026-12-02 10:37:21.829 {main} INFO  DruidDataSource.close - {dataSource-232} closed
+2026-12-02 10:37:21.832 {main} INFO  DruidDataSource.init - {dataSource-233} inited
+2026-12-02 10:37:22.002 {main} INFO  DruidDataSource.close - {dataSource-233} closing ...
+2026-12-02 10:37:22.010 {main} INFO  DruidDataSource.close - {dataSource-233} closed
+2026-12-02 10:37:22.013 {main} INFO  DruidDataSource.init - {dataSource-234} inited
+2026-12-02 10:37:22.066 {main} INFO  DruidDataSource.close - {dataSource-234} closing ...
+2026-12-02 10:37:22.079 {main} INFO  DruidDataSource.close - {dataSource-234} closed
+2026-12-02 10:37:22.083 {main} INFO  DruidDataSource.init - {dataSource-235} inited
+2026-12-02 10:37:22.133 {main} INFO  DruidDataSource.close - {dataSource-235} closing ...
+2026-12-02 10:37:22.141 {main} INFO  DruidDataSource.close - {dataSource-235} closed
+2026-12-02 10:37:22.144 {main} INFO  DruidDataSource.init - {dataSource-236} inited
+2026-12-02 10:37:22.186 {main} INFO  DruidDataSource.close - {dataSource-236} closing ...
+2026-12-02 10:37:22.194 {main} INFO  DruidDataSource.close - {dataSource-236} closed
+2026-12-02 10:37:22.198 {main} INFO  DruidDataSource.init - {dataSource-237} inited
+2026-12-02 10:37:22.372 {main} INFO  DruidDataSource.close - {dataSource-237} closing ...
+2026-12-02 10:37:22.403 {main} INFO  DruidDataSource.close - {dataSource-237} closed
+2026-12-02 10:37:22.419 {main} INFO  DruidDataSource.init - {dataSource-238} inited
+2026-12-02 10:37:22.482 {main} INFO  DruidDataSource.close - {dataSource-238} closing ...
+2026-12-02 10:37:22.497 {main} INFO  DruidDataSource.close - {dataSource-238} closed
+2026-12-02 10:37:22.504 {main} INFO  DruidDataSource.init - {dataSource-239} inited
+2026-12-02 10:37:22.703 {main} INFO  DruidDataSource.close - {dataSource-239} closing ...
+2026-12-02 10:37:22.712 {main} INFO  DruidDataSource.close - {dataSource-239} closed
+2026-12-02 10:37:22.717 {main} INFO  DruidDataSource.init - {dataSource-240} inited
+2026-12-02 10:37:22.764 {main} INFO  DruidDataSource.close - {dataSource-240} closing ...
+2026-12-02 10:37:22.773 {main} INFO  DruidDataSource.close - {dataSource-240} closed
+2026-12-02 10:37:22.777 {main} INFO  DruidDataSource.init - {dataSource-241} inited
+2026-12-02 10:37:22.822 {main} INFO  DruidDataSource.close - {dataSource-241} closing ...
+2026-12-02 10:37:22.830 {main} INFO  DruidDataSource.close - {dataSource-241} closed
+2026-12-02 10:37:22.832 {main} INFO  DruidDataSource.init - {dataSource-242} inited
+2026-12-02 10:37:22.897 {main} INFO  DruidDataSource.close - {dataSource-242} closing ...
+2026-12-02 10:37:22.907 {main} INFO  DruidDataSource.close - {dataSource-242} closed
+2026-12-02 10:37:22.910 {main} INFO  DruidDataSource.init - {dataSource-243} inited
+2026-12-02 10:37:23.082 {main} INFO  DruidDataSource.close - {dataSource-243} closing ...
+2026-12-02 10:37:23.101 {main} INFO  DruidDataSource.close - {dataSource-243} closed
+2026-12-02 10:37:23.108 {main} INFO  DruidDataSource.init - {dataSource-244} inited
+2026-12-02 10:37:23.190 {main} INFO  DruidDataSource.close - {dataSource-244} closing ...
+2026-12-02 10:37:23.198 {main} INFO  DruidDataSource.close - {dataSource-244} closed
+2026-12-02 10:37:23.201 {main} INFO  DruidDataSource.init - {dataSource-245} inited
+2026-12-02 10:37:23.365 {main} INFO  DruidDataSource.close - {dataSource-245} closing ...
+2026-12-02 10:37:23.381 {main} INFO  DruidDataSource.close - {dataSource-245} closed
+2026-12-02 10:37:23.388 {main} INFO  DruidDataSource.init - {dataSource-246} inited
+2026-12-02 10:37:23.465 {main} INFO  DruidDataSource.close - {dataSource-246} closing ...
+2026-12-02 10:37:23.474 {main} INFO  DruidDataSource.close - {dataSource-246} closed

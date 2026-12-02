@@ -159,6 +159,12 @@ public class LineageService {
         }
         if(independent!=null) {
             List<Map<String,Object>> hits=LineageImpactAssembler.sqlDetails(independent,full);
+            Map<String,Map<String,BaseAnnotationAttribute>> all=ann.queryAnnotationMap4MethodWithReturnType(full,ret);
+            if(all!=null) all.forEach((annotation,attrs)->{
+                for(SqlLineageResult r:MybatisAnnotationSqlExtractor.extract(annotation,attributes(attrs).get("value"),independent.dialect())) {
+                    hits.add(map("type","MYBATIS","method",full,"source","MAPPER_ANNOTATION","annotation",annotation,"sql",r.sql,"dialect",r.dialect.name(),"parseStatus",r.status.name(),"tables",r.tables,"procedures",r.procedures,"warnings",r.warnings));
+                }
+            });
             if(!hits.isEmpty()) {
                 if(!types.contains("MYBATIS")) types.add("MYBATIS");
                 for(Map<String,Object> hit:hits) if(!details.contains(hit)) details.add(hit);

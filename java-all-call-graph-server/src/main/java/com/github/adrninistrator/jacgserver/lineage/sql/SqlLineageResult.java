@@ -4,6 +4,7 @@ public final class SqlLineageResult {
  public final String sql; public final SqlDialect dialect;
  public SqlParseStatus status = SqlParseStatus.SUCCESS;
  public final Map<String, Set<SqlOperation>> tables = new TreeMap<>();
+ public final Set<String> procedures = new TreeSet<>();
  public final List<String> warnings = new ArrayList<>();
  public SqlLineageResult(String sql, SqlDialect dialect){this.sql=sql;this.dialect=dialect;}
  void add(String table, SqlOperation op){tables.computeIfAbsent(table,k->EnumSet.noneOf(SqlOperation.class)).add(op);}

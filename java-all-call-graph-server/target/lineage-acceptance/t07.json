@@ -1,0 +1,276 @@
+{
+  "target" : "demo.lineage.DemoService:t07()",
+  "maxDepth" : 15,
+  "warnings" : [ "静态分析候选路径；受模板过滤、深度及数量限制影响，不保证完整。Feign 不跨服务。" ],
+  "upstream" : {
+    "nodes" : [ {
+      "method" : "demo.lineage.DemoService:t07()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "u0",
+      "level" : 0,
+      "methodHash" : "2Fe4eiTQRKPUkK7IY1c_cQ==#022",
+      "rawMethodHash" : "2Fe4eiTQRKPUkK7IY1c_cQ==#022",
+      "cycleLevel" : null
+    }, {
+      "method" : "demo.lineage.DemoController:t07()",
+      "returnType" : "int",
+      "types" : [ "API" ],
+      "details" : [ {
+        "type" : "API",
+        "method" : "demo.lineage.DemoController:t07()",
+        "uris" : [ "/accept/t07" ]
+      } ],
+      "id" : "u1",
+      "level" : 1,
+      "methodHash" : "Zb22397aLwvryck7C4rgfQ==#025",
+      "rawMethodHash" : "Zb22397aLwvryck7C4rgfQ==#025",
+      "cycleLevel" : null
+    } ],
+    "edges" : [ {
+      "source" : "u1",
+      "target" : "u0",
+      "callId" : 9,
+      "lineNumber" : 8,
+      "callType" : "VIR"
+    } ],
+    "paths" : [ {
+      "nodeIds" : [ "u1", "u0" ],
+      "endpointId" : "u1",
+      "types" : [ "API" ]
+    } ]
+  },
+  "downstream" : {
+    "nodes" : [ {
+      "method" : "demo.lineage.DemoService:t07()",
+      "returnType" : "int",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d0",
+      "level" : 0,
+      "methodHash" : "2Fe4eiTQRKPUkK7IY1c_cQ==#022",
+      "rawMethodHash" : "2Fe4eiTQRKPUkK7IY1c_cQ==#022",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.Long:valueOf(long)",
+      "returnType" : "java.lang.Long",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d1",
+      "level" : 1,
+      "methodHash" : "gZ86PKchgHP-lMk2y51ktQ==#02b",
+      "rawMethodHash" : "gZ86PKchgHP-lMk2y51ktQ==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.lang.Long:valueOf(long)",
+      "returnType" : "java.lang.Long",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d2",
+      "level" : 1,
+      "methodHash" : "gZ86PKchgHP-lMk2y51ktQ==#02b",
+      "rawMethodHash" : "gZ86PKchgHP-lMk2y51ktQ==#02b",
+      "cycleLevel" : null
+    }, {
+      "method" : "java.util.Arrays:asList(java.lang.Object[])",
+      "returnType" : "java.util.List",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d3",
+      "level" : 1,
+      "methodHash" : "bTdX1SBDY5j5j9L8O0s0IA==#03a",
+      "rawMethodHash" : "bTdX1SBDY5j5j9L8O0s0IA==#03a",
+      "cycleLevel" : null
+    }, {
+      "method" : "demo.lineage.AnnotationMapper:t07(long,java.lang.String,java.util.List,java.lang.String)",
+      "returnType" : "int",
+      "types" : [ "MYBATIS" ],
+      "details" : [ {
+        "type" : "MYBATIS",
+        "method" : "demo.lineage.AnnotationMapper:t07(long,java.lang.String,java.util.List,java.lang.String)",
+        "source" : "MAPPER_ANNOTATION",
+        "annotation" : "org.apache.ibatis.annotations.SelectProvider",
+        "sql" : null,
+        "dialect" : "MYSQL",
+        "parseStatus" : "PARTIAL",
+        "tables" : { },
+        "procedures" : [ ],
+        "warnings" : [ "PROVIDER_SQL_UNRESOLVED" ]
+      } ],
+      "id" : "d4",
+      "level" : 1,
+      "methodHash" : "vsi_hkQRqQ8EYpXcwwksxg==#05c",
+      "rawMethodHash" : "vsi_hkQRqQ8EYpXcwwksxg==#05c",
+      "cycleLevel" : null
+    }, {
+      "method" : "demo.lineage.DemoProvider:sql()",
+      "returnType" : "java.lang.String",
+      "types" : [ ],
+      "details" : [ ],
+      "id" : "d5",
+      "level" : 2,
+      "methodHash" : "bo9uIZjC2468aWplEF1_0A==#030",
+      "rawMethodHash" : "bo9uIZjC2468aWplEF1_0A==#030",
+      "cycleLevel" : null
+    } ],
+    "edges" : [ {
+      "source" : "d0",
+      "target" : "d1",
+      "callId" : 70,
+      "lineNumber" : 8,
+      "callType" : "STA"
+    }, {
+      "source" : "d0",
+      "target" : "d2",
+      "callId" : 71,
+      "lineNumber" : 8,
+      "callType" : "STA"
+    }, {
+      "source" : "d0",
+      "target" : "d3",
+      "callId" : 72,
+      "lineNumber" : 8,
+      "callType" : "STA"
+    }, {
+      "source" : "d0",
+      "target" : "d4",
+      "callId" : 73,
+      "lineNumber" : 8,
+      "callType" : "INT"
+    }, {
+      "source" : "d4",
+      "target" : "d5",
+      "callId" : 1,
+      "lineNumber" : 0,
+      "callType" : "_MAA"
+    } ],
+    "paths" : [ {
+      "nodeIds" : [ "d0", "d4" ],
+      "endpointId" : "d4",
+      "types" : [ "MYBATIS" ]
+    } ]
+  },
+  "serviceName" : "lineage-test-demo",
+  "sqlDialect" : "MYSQL",
+  "sqlScan" : {
+    "archives" : 1,
+    "xmlFiles" : 5,
+    "mapperFiles" : 4,
+    "sqlCount" : 30,
+    "statusCounts" : {
+      "FAILED" : 7,
+      "PARTIAL" : 3,
+      "SUCCESS" : 20
+    },
+    "nonSuccessSqlDetails" : [ {
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t32",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "DELETE FROM app.g_user u USING app.g_role r WHERE u.id=r.id",
+      "parseStatus" : "PARTIAL",
+      "warnings" : [ "UNCLASSIFIED_TABLE: app.g_role" ]
+    }, {
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t31",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "UPDATE app.g_user u SET name=r.name FROM app.g_role r WHERE u.id=r.id",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "ParserException: not supported.pos 40, line 1, column 37, token FROM" ]
+    }, {
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t34",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "INSERT INTO app.g_user(id,name) VALUES(#{id},#{name}) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "ParserException: syntax error, expect DUPLICATE, actual IDENTIFIER, pos 65, line 1, column 58, token IDENTIFIER CONFLICT" ]
+    }, {
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t33",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "MERGE INTO app.g_user u USING app.g_role r ON (u.id=r.id) WHEN MATCHED THEN UPDATE SET name=r.name WHEN NOT MATCHED THEN INSERT (id,name) VALUES (r.id,r.name)",
+      "parseStatus" : "PARTIAL",
+      "warnings" : [ "UNCLASSIFIED_TABLE: app.g_user" ]
+    }, {
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t36",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "SELECT count(*) FROM \"App\".\"User\" WHERE id::text=#{name}",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "ParserException: not supported.pos 44, line 1, column 43, token ::" ]
+    }, {
+      "mapperClass" : "demo.lineage.GaussMapper",
+      "sqlId" : "t35",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "ParserException: syntax error. pos 47, line 1, column 39, token IDENTIFIER RETURNING" ]
+    }, {
+      "mapperClass" : "demo.lineage.MysqlMapper",
+      "sqlId" : "t21",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "sql" : "SELECT count(*) FROM x_user ${fragment}",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 39, line 1, column 29, token VARIANT" ]
+    }, {
+      "mapperClass" : "demo.lineage.MysqlMapper",
+      "sqlId" : "t20",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "sql" : "SELECT count(*) FROM ${fragment}",
+      "parseStatus" : "PARTIAL",
+      "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
+    }, {
+      "mapperClass" : "demo.lineage.MysqlMapper",
+      "sqlId" : "t26",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "sql" : "SELECT count(*) FROM x_user where name=#{name} id=#{id}",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "ParserException: not supported.pos 49, line 1, column 48, token IDENTIFIER id" ]
+    }, {
+      "mapperClass" : "demo.lineage.MysqlMapper",
+      "sqlId" : "t19",
+      "sequence" : 1,
+      "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "sql" : "SELECT count(*) FROM",
+      "parseStatus" : "FAILED",
+      "warnings" : [ "EOFParserException: EOF" ]
+    } ],
+    "warnings" : [ "NO_SQL: lineage-test-demo-1.0.0.jar!/mapper/ResultOnly.xml", "NO_SQL: lineage-test-demo-1.0.0.jar!/mapper/SharedFragments.xml" ]
+  },
+  "impactSummary" : {
+    "apis" : [ "/accept/t07" ],
+    "tables" : [ ],
+    "procedures" : [ ],
+    "unresolvedResources" : [ {
+      "type" : "MYBATIS",
+      "nodeId" : "d4",
+      "method" : "demo.lineage.AnnotationMapper:t07(long,java.lang.String,java.util.List,java.lang.String)",
+      "reason" : "PARTIAL",
+      "warnings" : [ "PROVIDER_SQL_UNRESOLVED" ]
+    } ],
+    "sqlEvidence" : [ {
+      "nodeId" : "d4",
+      "detail" : {
+        "type" : "MYBATIS",
+        "method" : "demo.lineage.AnnotationMapper:t07(long,java.lang.String,java.util.List,java.lang.String)",
+        "source" : "MAPPER_ANNOTATION",
+        "annotation" : "org.apache.ibatis.annotations.SelectProvider",
+        "sql" : null,
+        "dialect" : "MYSQL",
+        "parseStatus" : "PARTIAL",
+        "tables" : { },
+        "procedures" : [ ],
+        "warnings" : [ "PROVIDER_SQL_UNRESOLVED" ]
+      }
+    } ]
+  }
+}
