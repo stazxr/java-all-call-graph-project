@@ -9,12 +9,14 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-//-Dlineage.jar="D:\jacg\zblog.jar"
-//-Dlineage.upDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4ee"
-//-Dlineage.downDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4er"
-//-Dlineage.method="com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData(java.lang.Long,java.util.List,boolean)"
-//-Dlineage.sql.dialect=MYSQL
-//-Dlineage.nested.prefix=zblog-
+/*
+-Dlineage.jar="D:\jacg\zblog.jar"
+-Dlineage.upDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4ee"
+-Dlineage.downDir="D:\ProjectCode\workspace\thomas\java-all-call-graph-project\project_conf\20261201191603306\templates\default_template_4er"
+-Dlineage.method="com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData(java.lang.Long,java.util.List,boolean)"
+-Dlineage.sql.dialect=MYSQL
+-Dlineage.nested.prefix=zblog-
+*/
 public class LineageIntegrationTest {
     @Test
     public void integration() throws Exception {

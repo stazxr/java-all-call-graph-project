@@ -87,18 +87,30 @@
       "returnType" : "int",
       "types" : [ "MYBATIS" ],
       "details" : [ {
-        "type" : "MYBATIS",
-        "method" : "demo.lineage.GaussMapper:t35(long,java.lang.String,java.util.List,java.lang.String)",
-        "source" : "MAPPER_XML",
-        "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
-        "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+        "mapperClass" : "demo.lineage.GaussMapper",
         "sqlId" : "t35",
+        "statementId" : "demo.lineage.GaussMapper.t35",
+        "originalSql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
+        "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
         "sequence" : 1,
         "dialect" : "GAUSS",
         "parseStatus" : "FAILED",
+        "coverageComplete" : false,
         "tables" : { },
         "procedures" : [ ],
-        "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ]
+        "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ],
+        "sqlVariants" : [ {
+          "sequence" : 1,
+          "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
+          "parseStatus" : "FAILED",
+          "tables" : { },
+          "procedures" : [ ],
+          "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ]
+        } ],
+        "type" : "MYBATIS",
+        "method" : "demo.lineage.GaussMapper:t35(long,java.lang.String,java.util.List,java.lang.String)",
+        "source" : "MAPPER_XML",
+        "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml"
       } ],
       "id" : "d4",
       "level" : 1,
@@ -143,17 +155,26 @@
     "archives" : 1,
     "xmlFiles" : 5,
     "mapperFiles" : 4,
-    "sqlCount" : 37,
+    "sqlCount" : 33,
+    "statementCount" : 28,
+    "sqlVariantCount" : 33,
+    "statementStatusCounts" : {
+      "FAILED" : 2,
+      "PARTIAL" : 2,
+      "SUCCESS" : 24
+    },
     "statusCounts" : {
       "FAILED" : 3,
       "PARTIAL" : 1,
-      "SUCCESS" : 33
+      "SUCCESS" : 29
     },
     "nonSuccessSqlDetails" : [ {
       "mapperClass" : "demo.lineage.GaussMapper",
       "sqlId" : "t35",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t35",
+      "originalSql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
       "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ]
@@ -162,6 +183,8 @@
       "sqlId" : "t20",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "statementId" : "demo.lineage.MysqlMapper.t20",
+      "originalSql" : "SELECT count(*) FROM ${fragment}",
       "sql" : "SELECT count(*) FROM ${fragment}",
       "parseStatus" : "PARTIAL",
       "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: PGSelectStatement" ]
@@ -170,6 +193,8 @@
       "sqlId" : "t21",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "statementId" : "demo.lineage.MysqlMapper.t21",
+      "originalSql" : "SELECT count(*) FROM x_user ${fragment}",
       "sql" : "SELECT count(*) FROM x_user ${fragment}",
       "parseStatus" : "FAILED",
       "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: not supported.pos 39, line 1, column 29, token VARIANT" ]
@@ -178,6 +203,8 @@
       "sqlId" : "t26",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "statementId" : "demo.lineage.MysqlMapper.t26",
+      "originalSql" : "SELECT count(*) FROM x_user <where><if test=\"name != null\">name=#{name}</if><if test=\"id != 0\">id=#{id}</if></where>",
       "sql" : "SELECT count(*) FROM x_user  WHERE name=#{name} id=#{id}",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: not supported.pos 50, line 1, column 49, token IDENTIFIER id" ]
@@ -198,18 +225,30 @@
     "sqlEvidence" : [ {
       "nodeId" : "d4",
       "detail" : {
-        "type" : "MYBATIS",
-        "method" : "demo.lineage.GaussMapper:t35(long,java.lang.String,java.util.List,java.lang.String)",
-        "source" : "MAPPER_XML",
-        "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
-        "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+        "mapperClass" : "demo.lineage.GaussMapper",
         "sqlId" : "t35",
+        "statementId" : "demo.lineage.GaussMapper.t35",
+        "originalSql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
+        "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
         "sequence" : 1,
         "dialect" : "GAUSS",
         "parseStatus" : "FAILED",
+        "coverageComplete" : false,
         "tables" : { },
         "procedures" : [ ],
-        "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ]
+        "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ],
+        "sqlVariants" : [ {
+          "sequence" : 1,
+          "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
+          "parseStatus" : "FAILED",
+          "tables" : { },
+          "procedures" : [ ],
+          "warnings" : [ "ParserException: syntax error, error in :'NING id', expect *, actual null, pos 50, line 1, column 49, token IDENTIFIER id" ]
+        } ],
+        "type" : "MYBATIS",
+        "method" : "demo.lineage.GaussMapper:t35(long,java.lang.String,java.util.List,java.lang.String)",
+        "source" : "MAPPER_XML",
+        "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml"
       }
     } ]
   }

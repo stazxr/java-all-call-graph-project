@@ -87,16 +87,30 @@
       "returnType" : "int",
       "types" : [ "MYBATIS" ],
       "details" : [ {
+        "mapperClass" : "demo.lineage.AnnotationMapper",
+        "sqlId" : "t08",
+        "statementId" : "demo.lineage.AnnotationMapper.t08",
+        "originalSql" : "SELECT count(*) FROM ${fragment}",
+        "sql" : "SELECT count(*) FROM ${fragment}",
+        "sequence" : 1,
+        "dialect" : "MYSQL",
+        "parseStatus" : "PARTIAL",
+        "coverageComplete" : false,
+        "tables" : { },
+        "procedures" : [ ],
+        "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ],
+        "sqlVariants" : [ {
+          "sequence" : 1,
+          "sql" : "SELECT count(*) FROM ${fragment}",
+          "parseStatus" : "PARTIAL",
+          "tables" : { },
+          "procedures" : [ ],
+          "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
+        } ],
         "type" : "MYBATIS",
         "method" : "demo.lineage.AnnotationMapper:t08(long,java.lang.String,java.util.List,java.lang.String)",
         "source" : "MAPPER_ANNOTATION",
-        "annotation" : "org.apache.ibatis.annotations.Select",
-        "sql" : "SELECT count(*) FROM ${fragment}",
-        "dialect" : "MYSQL",
-        "parseStatus" : "PARTIAL",
-        "tables" : { },
-        "procedures" : [ ],
-        "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
+        "annotation" : "org.apache.ibatis.annotations.Select"
       } ],
       "id" : "d4",
       "level" : 1,
@@ -141,17 +155,26 @@
     "archives" : 1,
     "xmlFiles" : 5,
     "mapperFiles" : 4,
-    "sqlCount" : 38,
+    "sqlCount" : 34,
+    "statementCount" : 29,
+    "sqlVariantCount" : 34,
+    "statementStatusCounts" : {
+      "FAILED" : 5,
+      "PARTIAL" : 4,
+      "SUCCESS" : 20
+    },
     "statusCounts" : {
       "FAILED" : 6,
       "PARTIAL" : 3,
-      "SUCCESS" : 29
+      "SUCCESS" : 25
     },
     "nonSuccessSqlDetails" : [ {
       "mapperClass" : "demo.lineage.GaussMapper",
       "sqlId" : "t31",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t31",
+      "originalSql" : "UPDATE app.g_user u SET name=r.name FROM app.g_role r WHERE u.id=r.id",
       "sql" : "UPDATE app.g_user u SET name=r.name FROM app.g_role r WHERE u.id=r.id",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: not supported.pos 40, line 1, column 37, token FROM" ]
@@ -160,6 +183,8 @@
       "sqlId" : "t32",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t32",
+      "originalSql" : "DELETE FROM app.g_user u USING app.g_role r WHERE u.id=r.id",
       "sql" : "DELETE FROM app.g_user u USING app.g_role r WHERE u.id=r.id",
       "parseStatus" : "PARTIAL",
       "warnings" : [ "UNCLASSIFIED_TABLE: app.g_role" ]
@@ -168,6 +193,8 @@
       "sqlId" : "t33",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t33",
+      "originalSql" : "MERGE INTO app.g_user u USING app.g_role r ON (u.id=r.id) WHEN MATCHED THEN UPDATE SET name=r.name WHEN NOT MATCHED THEN INSERT (id,name) VALUES (r.id,r.name)",
       "sql" : "MERGE INTO app.g_user u USING app.g_role r ON (u.id=r.id) WHEN MATCHED THEN UPDATE SET name=r.name WHEN NOT MATCHED THEN INSERT (id,name) VALUES (r.id,r.name)",
       "parseStatus" : "PARTIAL",
       "warnings" : [ "UNCLASSIFIED_TABLE: app.g_user" ]
@@ -176,6 +203,8 @@
       "sqlId" : "t34",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t34",
+      "originalSql" : "INSERT INTO app.g_user(id,name) VALUES(#{id},#{name}) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
       "sql" : "INSERT INTO app.g_user(id,name) VALUES(#{id},#{name}) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: syntax error, expect DUPLICATE, actual IDENTIFIER, pos 65, line 1, column 58, token IDENTIFIER CONFLICT" ]
@@ -184,6 +213,8 @@
       "sqlId" : "t35",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t35",
+      "originalSql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
       "sql" : "DELETE FROM app.g_user WHERE id=#{id} RETURNING id",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: syntax error. pos 47, line 1, column 39, token IDENTIFIER RETURNING" ]
@@ -192,6 +223,8 @@
       "sqlId" : "t36",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/GaussMapper.xml",
+      "statementId" : "demo.lineage.GaussMapper.t36",
+      "originalSql" : "SELECT count(*) FROM &quot;App&quot;.&quot;User&quot; WHERE id::text=#{name}",
       "sql" : "SELECT count(*) FROM \"App\".\"User\" WHERE id::text=#{name}",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: not supported.pos 44, line 1, column 43, token ::" ]
@@ -200,6 +233,8 @@
       "sqlId" : "t20",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "statementId" : "demo.lineage.MysqlMapper.t20",
+      "originalSql" : "SELECT count(*) FROM ${fragment}",
       "sql" : "SELECT count(*) FROM ${fragment}",
       "parseStatus" : "PARTIAL",
       "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
@@ -208,6 +243,8 @@
       "sqlId" : "t21",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "statementId" : "demo.lineage.MysqlMapper.t21",
+      "originalSql" : "SELECT count(*) FROM x_user ${fragment}",
       "sql" : "SELECT count(*) FROM x_user ${fragment}",
       "parseStatus" : "FAILED",
       "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "ParserException: syntax error. pos 39, line 1, column 29, token VARIANT" ]
@@ -216,6 +253,8 @@
       "sqlId" : "t26",
       "sequence" : 1,
       "xml" : "lineage-test-demo-1.0.0.jar!/mapper/MysqlMapper.xml",
+      "statementId" : "demo.lineage.MysqlMapper.t26",
+      "originalSql" : "SELECT count(*) FROM x_user <where><if test=\"name != null\">name=#{name}</if><if test=\"id != 0\">id=#{id}</if></where>",
       "sql" : "SELECT count(*) FROM x_user  WHERE name=#{name} id=#{id}",
       "parseStatus" : "FAILED",
       "warnings" : [ "ParserException: not supported.pos 50, line 1, column 49, token IDENTIFIER id" ]
@@ -236,16 +275,30 @@
     "sqlEvidence" : [ {
       "nodeId" : "d4",
       "detail" : {
+        "mapperClass" : "demo.lineage.AnnotationMapper",
+        "sqlId" : "t08",
+        "statementId" : "demo.lineage.AnnotationMapper.t08",
+        "originalSql" : "SELECT count(*) FROM ${fragment}",
+        "sql" : "SELECT count(*) FROM ${fragment}",
+        "sequence" : 1,
+        "dialect" : "MYSQL",
+        "parseStatus" : "PARTIAL",
+        "coverageComplete" : false,
+        "tables" : { },
+        "procedures" : [ ],
+        "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ],
+        "sqlVariants" : [ {
+          "sequence" : 1,
+          "sql" : "SELECT count(*) FROM ${fragment}",
+          "parseStatus" : "PARTIAL",
+          "tables" : { },
+          "procedures" : [ ],
+          "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
+        } ],
         "type" : "MYBATIS",
         "method" : "demo.lineage.AnnotationMapper:t08(long,java.lang.String,java.util.List,java.lang.String)",
         "source" : "MAPPER_ANNOTATION",
-        "annotation" : "org.apache.ibatis.annotations.Select",
-        "sql" : "SELECT count(*) FROM ${fragment}",
-        "dialect" : "MYSQL",
-        "parseStatus" : "PARTIAL",
-        "tables" : { },
-        "procedures" : [ ],
-        "warnings" : [ "DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved", "NO_TABLE_IDENTIFIED: SQLSelectStatement" ]
+        "annotation" : "org.apache.ibatis.annotations.Select"
       }
     } ]
   }

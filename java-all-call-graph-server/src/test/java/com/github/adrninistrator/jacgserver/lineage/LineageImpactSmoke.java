@@ -30,7 +30,7 @@ public class LineageImpactSmoke {
             Map<String, Object> result = map("upstream", map("nodes", Arrays.asList(a)), "downstream", map("nodes", Arrays.asList(b, c, e), "edges", Arrays.asList(map("source", "d1", "target", "d2"))));
             LineageImpactAssembler.assemble(result, ctx);
             Map<?, ?> s = (Map<?, ?>) result.get("impactSummary");
-            if (!s.get("apis").toString().equals("[/a]") || !s.get("tables").toString().equals("[{tableName=users, operations=[DELETE, UPDATE]}]") || ((List<?>) s.get("sqlEvidence")).size() != 2 || ((List<?>) s.get("unresolvedResources")).size() != 1)
+            if (!s.get("apis").toString().equals("[/a]") || !s.get("tables").toString().equals("[{tableName=users, operations=[DELETE, UPDATE]}]") || ((List<?>) s.get("sqlEvidence")).size() != 1 || ((List<?>) s.get("unresolvedResources")).size() != 1)
                 throw new AssertionError(s);
             System.out.println("PASS " + s);
             System.out.println(result.get("sqlScan"));

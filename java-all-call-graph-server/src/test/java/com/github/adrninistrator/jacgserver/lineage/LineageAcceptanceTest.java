@@ -79,7 +79,8 @@ public class LineageAcceptanceTest {
                 String verdict = api && found && source && exact && success && !unresolved ? "PASS" : "FAIL";
                 if ("FAILED".equals(status))
                     verdict = api && found && source && failed && unresolved && exact ? "PASS" : "FAIL";
-                if ("GAP".equals(status) && !"PASS".equals(verdict) && api && found && source && unresolved && expected.containsAll(actual) && ep.containsAll(procs)) verdict = "KNOWN_GAP";
+                if ("GAP".equals(status) && !"PASS".equals(verdict) && api && found && source && unresolved && expected.containsAll(actual) && ep.containsAll(procs))
+                    verdict = "KNOWN_GAP";
                 row.put("actualTables", actual);
                 row.put("actualProcedures", procs);
                 row.put("apiFound", api);
