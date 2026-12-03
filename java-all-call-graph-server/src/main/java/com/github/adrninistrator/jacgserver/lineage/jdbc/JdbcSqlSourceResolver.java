@@ -14,6 +14,11 @@ public final class JdbcSqlSourceResolver {
     private final MethodCallInfoHandler info;
     private final MethodArgReturnHandler returns;
     private JdbcBuilderResolver builder;
+    private JdbcBatchResolver batch;
+    public JdbcSqlSourceResolver(MethodCallHandler c, MethodCallInfoHandler i, MethodArgReturnHandler r, JdbcBuilderResolver b, JdbcBatchResolver batch) {
+        this(c, i, r, b);
+        this.batch = Objects.requireNonNull(batch);
+    }
     public JdbcSqlSourceResolver(MethodCallHandler c, MethodCallInfoHandler i, MethodArgReturnHandler r, JdbcBuilderResolver b) {
         this(c, i, r);
         builder = b;
@@ -254,13 +259,18 @@ public final class JdbcSqlSourceResolver {
     public JdbcExtractor.Result extract(String root, List<Integer> path, JacgJdbcReader reader, com.github.adrninistrator.jacgserver.lineage.sql.SqlDialect dialect) {
         Frame f = frame(root, path);
         JdbcExtractor extractor = new JdbcExtractor(dialect);
-        return extractor.extract(reader.read(f.hash), id -> resolve(root, path, id), (execution, result) -> {
+        List<JdbcExtractor.Call> all = reader.read(f.hash);
+        List<JdbcExtractor.Call> ordinary = new ArrayList<>(all);
+        if (batch != null) ordinary.removeIf(JdbcBatchResolver::batch);
+        JdbcExtractor.Result resultOut = extractor.extract(ordinary, id -> resolve(root, path, id), (execution, result) -> {
             Resolution out = new Resolution();
             objectArg(f, execution.id, 0, out, new HashSet<String>(), 0, execution, result, extractor);
             result.receiverResolutions.put(execution.id, out);
             for (String w : out.warnings) result.warn(execution, w);
             if (out.sql.isEmpty()) result.warn(execution, "PREPARED_RECEIVER_UNRESOLVED");
         });
+        if (batch != null) batch.apply(all, extractor, resultOut, id -> resolve(root, path, id));
+        return resultOut;
     }
 
     static final class Frame {

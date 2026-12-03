@@ -30,7 +30,7 @@ public final class JdbcExtractor {
         return c.method.contains("(java.lang.String,") || c.method.endsWith("(java.lang.String)");
     }
 
-    private void emit(Result r, Call e, Call s, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver) {
+    void emit(Result r, Call e, Call s, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver) {
         if (resolver != null) {
             JdbcSqlSourceResolver.Resolution x = resolver.apply(s.id);
             for (String w : x.warnings) r.warn(e, w);
