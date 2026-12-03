@@ -9,8 +9,8 @@
 .classpath
 /project_conf/
 /log/
-/_jacg_o_ee/
-/_jacg_o_er/
+_jacg_o_ee/
+_jacg_o_er/
 /h2db/
 /__pycache__/
 /local/server.pid
