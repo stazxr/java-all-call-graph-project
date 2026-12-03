@@ -15,10 +15,12 @@ public final class JdbcSqlSourceResolver {
     private final MethodArgReturnHandler returns;
     private JdbcBuilderResolver builder;
     private JdbcBatchResolver batch;
+
     public JdbcSqlSourceResolver(MethodCallHandler c, MethodCallInfoHandler i, MethodArgReturnHandler r, JdbcBuilderResolver b, JdbcBatchResolver batch) {
         this(c, i, r, b);
         this.batch = Objects.requireNonNull(batch);
     }
+
     public JdbcSqlSourceResolver(MethodCallHandler c, MethodCallInfoHandler i, MethodArgReturnHandler r, JdbcBuilderResolver b) {
         this(c, i, r);
         builder = b;

@@ -89,6 +89,7 @@ public class LineageService {
 
     public synchronized Map<String, Object> query(ServiceLineageContext context, String signature, int depth) {
         Map<String, Object> result = queryInternal(context.upDir, context.downDir, signature, depth, context.sqlService);
+        JdbcLineageIntegration.attach(result, context, engine);
         LineageImpactAssembler.assemble(result, context);
         return result;
     }
@@ -102,7 +103,7 @@ public class LineageService {
         List<String> warnings = new ArrayList<>();
         Map<String, Object> result = map("target", exact, "maxDepth", depth, "warnings", warnings, "upstream", direction(up, exact, true, depth, warnings, independent), "downstream", direction(down, exact, false, depth, warnings, independent));
         warnings.add("静态分析候选路径；受模板过滤、深度及数量限制影响，不保证完整。Feign 不跨服务。");
-        if (independent == null) warnings.add("旧接口：SQL 仅返回首条已解析 XML SQL。");
+        if (independent == null) warnings.add("旧接口：SQL 仅返回首条已解析 XML SQL；未启用 JDBC 血缘。");
         return result;
     }
 

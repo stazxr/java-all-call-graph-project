@@ -1,26 +1,85 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="demo.lineage.MysqlMapper">
-<sql id="localTable">x_user</sql>
-<select id="t12" resultType="int">SELECT count(*) FROM x_user <where><if test="name != null">AND name=#{name}</if><if test="id != 0">AND id=#{id}</if></where></select>
-<select id="t13" resultType="int">SELECT count(*) FROM x_user <where><choose><when test="name != null">id IN (SELECT id FROM x_a)</when><otherwise>id IN (SELECT id FROM x_b)</otherwise></choose></where></select>
-<select id="t14" resultType="int">SELECT count(*) FROM x_user WHERE id IN <foreach collection="ids" item="item" open="(" close=")" separator=",">#{item}</foreach></select>
-<update id="t15" >UPDATE x_user <set><if test="name != null">name=#{name},</if> id=#{id},</set> WHERE id=#{id}</update>
-<select id="t16" resultType="int">SELECT count(*) FROM x_user <trim prefix="WHERE" prefixOverrides="AND |OR ">AND id=#{id}</trim></select>
-<select id="t17" resultType="int">SELECT count(*) FROM x_user <where><bind name="pattern" value="' %' + name + '%'"/>AND name LIKE #{pattern}</where></select>
-<select id="t18" resultType="int">SELECT count(*) FROM <include refid="localTable"/> WHERE id=#{id}</select>
-<select id="t19" resultType="int">SELECT count(*) FROM <include refid="demo.lineage.SharedFragments.sharedTable"/></select>
-<select id="t20" resultType="int">SELECT count(*) FROM ${fragment}</select>
-<select id="t21" resultType="int">SELECT count(*) FROM x_user ${fragment}</select>
-<insert id="t22" >INSERT INTO x_archive(id) SELECT id FROM x_user</insert>
-<update id="t23">UPDATE x_user u JOIN x_role r ON u.id=r.id SET u.name=r.name</update>
-<delete id="t24" >DELETE FROM x_user WHERE id IN (SELECT id FROM x_role)</delete>
-<select id="t25" statementType="CALLABLE" resultType="int">{call app.proc_sync(#{id,mode=IN,jdbcType=BIGINT})}</select>
-<select id="t26" resultType="int">SELECT count(*) FROM x_user <where><if test="name != null">name=#{name}</if><if test="id != 0">id=#{id}</if></where></select>
-<update id="t27" >UPDATE x_user SET name=#{name}; DELETE FROM x_role WHERE id=#{id}</update>
-<insert id="t28" >INSERT INTO x_user(name) VALUES(#{name})<selectKey keyProperty="id" resultType="long" order="BEFORE">SELECT next_id FROM x_sequence</selectKey></insert>
-<select id="t29" resultType="int" databaseId="mysql">SELECT count(*) FROM x_user WHERE id=#{id}</select>
-<select id="t38" resultType="int">SELECT count(*) FROM x_user WHERE id &lt; #{id} AND name IS NOT NULL</select>
-<select id="t39" resultType="int">SELECT count(*) FROM x_user WHERE id <![CDATA[<>]]> #{id}</select>
-<select id="t40" resultType="int">SELECT count(*) FROM x_user WHERE id IN (SELECT id FROM x_role UNION SELECT id FROM x_group)</select>
+    <sql id="localTable">x_user</sql>
+    <select id="t12" resultType="int">SELECT count(*) FROM x_user
+        <where>
+            <if test="name != null">AND name=#{name}</if>
+            <if test="id != 0">AND id=#{id}</if>
+        </where>
+    </select>
+    <select id="t13" resultType="int">SELECT count(*) FROM x_user
+        <where>
+            <choose>
+                <when test="name != null">id IN (SELECT id FROM x_a)</when>
+                <otherwise>id IN (SELECT id FROM x_b)</otherwise>
+            </choose>
+        </where>
+    </select>
+    <select id="t14" resultType="int">SELECT count(*) FROM x_user WHERE id IN
+        <foreach collection="ids" item="item" open="(" close=")" separator=",">#{item}</foreach>
+    </select>
+    <update id="t15">UPDATE x_user
+        <set>
+            <if test="name != null">name=#{name},</if>
+            id=#{id},
+        </set>
+        WHERE id=#{id}
+    </update>
+    <select id="t16" resultType="int">SELECT count(*) FROM x_user
+        <trim prefix="WHERE" prefixOverrides="AND |OR ">AND id=#{id}</trim>
+    </select>
+    <select id="t17" resultType="int">SELECT count(*) FROM x_user
+        <where><bind name="pattern" value="' %' + name + '%'"/>AND name LIKE #{pattern}
+        </where>
+    </select>
+    <select id="t18" resultType="int">SELECT count(*) FROM
+        <include refid="localTable"/>
+        WHERE id=#{id}
+    </select>
+    <select id="t19" resultType="int">SELECT count(*)
+                                      FROM
+        <include refid="demo.lineage.SharedFragments.sharedTable"/>
+    </select>
+    <select id="t20" resultType="int">SELECT count(*)
+                                      FROM ${fragment}</select>
+    <select id="t21" resultType="int">SELECT count(*)
+                                      FROM x_user ${fragment}</select>
+    <insert id="t22">INSERT INTO x_archive(id)
+                     SELECT id
+                     FROM x_user</insert>
+    <update id="t23">UPDATE x_user u JOIN x_role r ON u.id = r.id
+                     SET u.name=r.name</update>
+    <delete id="t24">DELETE
+                     FROM x_user
+                     WHERE id IN (SELECT id FROM x_role)</delete>
+    <select id="t25" statementType="CALLABLE"
+            resultType="int">{call app.proc_sync(#{id,mode=IN,jdbcType=BIGINT})}</select>
+    <select id="t26" resultType="int">SELECT count(*) FROM x_user
+        <where>
+            <if test="name != null">name=#{name}</if>
+            <if test="id != 0">id=#{id}</if>
+        </where>
+    </select>
+    <update id="t27">UPDATE x_user
+                     SET name=#{name};
+    DELETE
+    FROM x_role
+    WHERE id = #{id}</update>
+    <insert id="t28">INSERT INTO x_user(name) VALUES(#{name})
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">SELECT next_id FROM x_sequence</selectKey>
+    </insert>
+    <select id="t29" resultType="int" databaseId="mysql">SELECT count(*)
+                                                         FROM x_user
+                                                         WHERE id = #{id}</select>
+    <select id="t38" resultType="int">SELECT count(*)
+                                      FROM x_user
+                                      WHERE id &lt; #{id}
+                                        AND name IS NOT NULL</select>
+    <select id="t39" resultType="int">SELECT count(*)
+                                      FROM x_user
+                                      WHERE id <![CDATA[<>]]> #{id}</select>
+    <select id="t40" resultType="int">SELECT count(*)
+                                      FROM x_user
+                                      WHERE id IN (SELECT id FROM x_role UNION SELECT id FROM x_group)</select>
 </mapper>

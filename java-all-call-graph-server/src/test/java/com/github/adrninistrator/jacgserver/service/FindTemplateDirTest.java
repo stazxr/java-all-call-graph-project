@@ -34,14 +34,14 @@ public class FindTemplateDirTest extends BaseTest {
     /**
      * 创建测试用的项目和模板目录结构
      * project_conf/
-     *   test_project_a/
-     *     templates/
-     *       shared_template/
-     *       template_only_a/
-     *   test_project_b/
-     *     templates/
-     *       shared_template/
-     *       template_only_b/
+     * test_project_a/
+     * templates/
+     * shared_template/
+     * template_only_a/
+     * test_project_b/
+     * templates/
+     * shared_template/
+     * template_only_b/
      */
     private void createTestData() throws IOException {
         String projectConfDir = configService.getProjectConfDir();
@@ -126,8 +126,7 @@ public class FindTemplateDirTest extends BaseTest {
         String result = configService.findTemplateDir(TEMPLATE_SHARED, null);
         assertNotNull(result, "多项目同名模板时应返回非null（找到其中一个）");
         assertTrue(result.contains(TEMPLATE_SHARED), "返回路径应包含模板ID");
-        assertTrue(result.endsWith(TEMPLATE_SHARED) || result.contains(File.separator + TEMPLATE_SHARED),
-                "返回路径应以模板ID结尾或在路径中包含模板ID");
+        assertTrue(result.endsWith(TEMPLATE_SHARED) || result.contains(File.separator + TEMPLATE_SHARED), "返回路径应以模板ID结尾或在路径中包含模板ID");
     }
 
     /**
