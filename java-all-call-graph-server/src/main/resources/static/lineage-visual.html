@@ -197,10 +197,22 @@ small {
     color: #185eaa;
     font-weight: 600
 }</style>
-<header>全链路血缘分析 <small>V0.6.4.2 · 静态变更影响</small></header>
+<header>全链路血缘分析 <small>V0.6.5 · 静态变更影响</small></header>
 <main>
     <section>
+        <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
+            <button id="refreshProject">刷新项目</button>
+        </div>
         <div id="project">正在连接分析工程…</div>
+        <details class="help">
+            <summary>项目血缘配置</summary>
+            <p>源码根目录和 JAR 来自原有项目配置。上下游模板自动定位。以下配置按项目保存。</p><label>SQL 方言 <select
+                id="dialect">
+            <option>MYSQL</option>
+            <option>GAUSS</option>
+        </select></label><label>嵌套 JAR 扫描前缀 <input id="prefix" placeholder="可选"></label>
+            <button id="saveProject">保存配置</button>
+        </details>
         <details class="help">
             <summary>使用说明与分析边界</summary>
             <p>本工具基于预先生成的 JACG
@@ -275,8 +287,9 @@ small {
         return e
     }
 
-    async function req(path, p = {}) {
-        const r = await fetch(api + path + '?' + new URLSearchParams(p));
+    async function req(path, p = {}, options = {}) {
+        if (path !== 'projects') p = {...p, projectId: $('projectSelect').value, execId: activeExec || ''};
+        const r = await fetch(api + path + '?' + new URLSearchParams(p), options);
         if (!r.ok) {
             let msg = 'HTTP ' + r.status;
             try {
@@ -293,7 +306,8 @@ small {
     }
 
     async function work(fn) {
-        $('locate').disabled = $('query').disabled = true;
+        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = true;
         $('status').textContent = '正在查询静态分析数据…';
         clear();
         try {
@@ -302,7 +316,9 @@ small {
         } catch (e) {
             $('status').textContent = e.message
         } finally {
-            $('locate').disabled = $('query').disabled = false
+            for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
+            $('locate').disabled = $('query').disabled = !ready;
+            $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
         }
     }
 
@@ -584,6 +600,75 @@ small {
         if (!(s.unresolvedResources || []).length) el('p', '当前查询未报告未解析资源（不代表完整覆盖）。', $('warnings'))
     }
 
-    req('config').then(c => $('project').textContent = '分析工程：' + c.name + ' · ' + c.dialect).catch(e => $('project').textContent = '接口未启用或连接失败：' + e.message);
+    let ready = false, activeExec = null;
+
+    async function loadConfig() {
+        ready = false;
+        invalidate();
+        $('locate').disabled = $('query').disabled = true;
+        $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        try {
+            const c = await req('config');
+            $('dialect').value = c.dialect;
+            $('prefix').value = c.nestedJarPrefix || '';
+            ready = c.ready;
+            activeExec = c.execId || null;
+            $('project').textContent = (c.name || c.projectId) + ' · ' + c.dialect + ' · ' + (ready ? '分析批次 ' + c.execId + ' · ' + (c.sourceReady ? '源码已配置' : '源码未就绪') : '不可查询：' + c.message) + ' · 源码根目录：' + (c.sourceRoot || '未配置');
+            $('status').textContent = ready ? '请选择查询方式' : '请先完成项目配置及静态分析';
+        } catch (e) {
+            $('project').textContent = e.message
+        } finally {
+            for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
+            $('locate').disabled = $('query').disabled = !ready;
+            $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
+        }
+    }
+
+    async function loadProjects() {
+        const previous = $('projectSelect').value || new URLSearchParams(location.search).get('projectId');
+        ready = false;
+        invalidate();
+        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        try {
+            const rows = await req('projects');
+            $('projectSelect').replaceChildren();
+            for (const p of rows) {
+                const o = el('option', p.name || p.projectId, $('projectSelect'));
+                o.value = p.projectId
+            }
+            if (previous && !rows.some(p => p.projectId === previous)) {
+                const o = el('option', '原项目不存在，请选择其他项目', $('projectSelect'));
+                o.value = '';
+                $('projectSelect').value = '';
+                throw Error('原项目不存在，请重新选择')
+            }
+            if (previous) $('projectSelect').value = previous;
+            if (!rows.length) throw Error('请先在项目管理中新建项目');
+            await loadConfig()
+        } catch (e) {
+            $('project').textContent = e.message;
+            $('projectSelect').disabled = $('refreshProject').disabled = false
+        }
+    }
+
+    $('projectSelect').onchange = loadConfig;
+    $('refreshProject').onclick = loadProjects;
+    $('saveProject').onclick = async () => {
+        ready = false;
+        invalidate();
+        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        try {
+            await req('config', {}, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({dialect: $('dialect').value, nestedJarPrefix: $('prefix').value})
+            });
+            await loadConfig()
+        } catch (e) {
+            $('status').textContent = e.message;
+            $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
+        }
+    };
+    loadProjects();
 </script>
 </html>

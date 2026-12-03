@@ -39,6 +39,7 @@
                         <h2 id="projectTitle">项目详情</h2>
                         <div class="panel-actions">
                             <button class="btn btn-success" onclick="executeAnalysis()">执行静态分析</button>
+                            <button class="btn btn-info" onclick="window.location.href='lineage-visual.html?projectId='+encodeURIComponent(currentProject.projectId)">血缘分析</button>
                             <button class="btn btn-info" onclick="showExecutionRecordModal()">查询执行记录</button>
                             <button class="btn btn-secondary" onclick="openProjectLogDirectory()">打开日志目录</button>
                             <button class="btn btn-secondary" onclick="editProject()">编辑</button>
