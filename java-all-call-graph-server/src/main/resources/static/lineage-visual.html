@@ -222,8 +222,100 @@ small {
 #viewport.dragging {
     cursor: grabbing;
     user-select: none
-}</style>
-<header>全链路血缘分析 <small>V0.6.5.1 · 静态变更影响</small></header>
+}
+
+.query-text {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    max-height: 180px;
+    resize: vertical;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    font: inherit;
+    padding: 10px;
+    border: 1px solid #b9c8d8;
+    border-radius: 5px;
+    margin: 8px 0;
+    line-height: 1.5;
+    color: inherit;
+    background: white
+}
+
+.candidate-row {
+    margin: 8px 0
+}
+
+.candidate-row select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 4px 0
+}
+
+.candidate-preview {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    color: #42566c;
+    margin: 6px 0
+}
+
+.module-list {
+    max-height: 280px;
+    overflow: auto;
+    border: 1px solid #dce4ee;
+    border-radius: 6px;
+    padding: 4px 12px;
+    margin: 8px 0;
+    overflow-wrap: anywhere
+}
+
+.module-list p {
+    margin: 7px 0
+}
+
+.module-skipped {
+    margin: 8px 0
+}
+
+.module-skipped summary {
+    cursor: pointer;
+    color: #185eaa
+}
+
+.module-filter {
+    width: 100%;
+    margin: 8px 0
+}
+
+#status {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 100%;
+    min-width: 0
+}
+
+section, .workspace > * {
+    min-width: 0
+}
+
+#status pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 240px;
+    overflow: auto
+}
+
+#status details {
+    margin-top: 8px
+}
+
+select {
+    max-width: 100%
+}
+</style>
+<header>全链路血缘分析 <small>V0.6.5.5 · 静态变更影响</small></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
@@ -236,7 +328,13 @@ small {
                 id="dialect">
             <option>MYSQL</option>
             <option>GAUSS</option>
-        </select></label><label>嵌套 JAR 扫描前缀 <input id="prefix" placeholder="可选"></label>
+        </select></label><label>SQL 资源扫描范围 <select id="scanMode">
+            <option value="AUTO">跟随 JACG 分析范围（推荐）</option>
+            <option value="ALL">扫描全部模块</option>
+            <option value="CUSTOM">自定义模块范围</option>
+        </select></label><label id="prefixWrap" hidden>模块文件名前缀 <input id="prefix"
+                                                                             placeholder="例如 zblog-,common-"></label>
+            <p id="scanHelp"></p>
             <button id="saveProject">保存配置</button>
         </details>
         <details class="help">
@@ -252,10 +350,9 @@ small {
         </select></label><label>深度 <input id="depth" type="number" min="1" max="50" value="15"
                                             style="width:80px"></label>
         <div id="methodBox"><p class="help">
-            输入完整类名:方法名，定位候选方法；若存在重载，选择具体签名后点击「分析所选方法」。</p><input class="wide"
-                                                                                                    id="method"
-                                                                                                    placeholder="完整类名:方法名，例如 demo.lineage.MixedLineageService:mixed">
-        </div>
+            输入完整类名:方法名，定位候选方法；若存在重载，选择具体签名后点击「分析所选方法」。</p><textarea
+                class="query-text" id="method" rows="1" aria-label="完整类名和方法名"
+                placeholder="完整类名:方法名，例如 demo.lineage.MixedLineageService:mixed"></textarea></div>
         <div id="lineBox" hidden>
             <div class="help"><p>输入相对于配置源码根目录的 Java 文件路径及变更后的行号（从 1 开始）。工具先定位所在方法，再匹配
                 JACG 方法。</p>
@@ -263,14 +360,16 @@ small {
                 <p><b>类名+方法名（CLASS_METHOD）</b>：查找同类同名的全部重载候选，范围更宽；本页面仍需选择具体候选进行单方法查询。
                 </p>
                 <p>空行、注释及 import 变更行不单独触发分析。</p></div>
-            <input class="wide" id="file"
-                   placeholder="源码根目录相对路径，例如 src/main/java/demo/lineage/MixedLineageService.java"><input
+            <textarea class="query-text" id="file" rows="1" aria-label="Java 文件相对路径"
+                      placeholder="源码根目录相对路径，例如 src/main/java/demo/lineage/MixedLineageService.java"></textarea><input
                 id="line" type="number" min="1" placeholder="行号" style="width:90px"><select id="match">
             <option value="FULL_SIGNATURE">精确签名（FULL_SIGNATURE）</option>
             <option value="CLASS_METHOD">类名+方法名（CLASS_METHOD）</option>
         </select></div>
         <button id="locate">定位并分析</button>
-        <select id="candidate" style="max-width:95%"></select>
+        <div class="candidate-row"><label for="candidate">候选方法</label><select id="candidate"></select>
+            <div id="candidatePreview" class="candidate-preview"></div>
+        </div>
         <button id="query">分析所选方法</button>
         <div id="status" role="status"></div>
     </section>
@@ -366,7 +465,20 @@ small {
             await fn();
             $('status').textContent = '完成'
         } catch (e) {
-            $('status').textContent = e.message
+            const st = $('status');
+            st.textContent = e.message;
+            if (e.locateResult) {
+                const r = e.locateResult;
+                for (const m of r.changedMethods || []) {
+                    el('p', '源码定位：' + (m.locateStatus || '未知') + '；方法：' + (m.className || '') + ':' + (m.methodName || ''), st);
+                    el('p', '匹配状态：' + (m.resolveStatus || '未知') + '；原因：' + (m.resolveMessage || m.resolveReason || '未知'), st);
+                    for (const sig of m.candidateMethods || []) el('p', 'JACG 候选：' + sig, st);
+                    if (m.resolveStatus === 'UNRESOLVED' && (m.candidateMethods || []).length && $('match').value === 'FULL_SIGNATURE') el('p', '可手动切换为「类名+方法名（CLASS_METHOD）」重新定位，确认候选后分析。不会自动降级。', st);
+                }
+                const d = el('details', '', st);
+                el('summary', '查看原始定位诊断', d);
+                el('pre', JSON.stringify(r, null, 2), d);
+            }
         } finally {
             for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
             $('locate').disabled = $('query').disabled = !ready;
@@ -374,16 +486,24 @@ small {
         }
     }
 
+    function candidatePreview() {
+        $('candidatePreview').textContent = $('candidate').value || ''
+    }
+
+    $('candidate').onchange = candidatePreview;
+
     function options(rows) {
         $('candidate').replaceChildren();
         for (const r of rows) {
             const o = el('option', r.signature || r.fullMethod, $('candidate'));
             o.value = r.signature || r.fullMethod
         }
+        candidatePreview()
     }
 
     function invalidate() {
         $('candidate').replaceChildren();
+        candidatePreview();
         clear();
         $('status').textContent = '请重新定位'
     }
@@ -391,9 +511,31 @@ small {
     $('mode').onchange = () => {
         $('methodBox').hidden = $('mode').value !== 'method';
         $('lineBox').hidden = !$('methodBox').hidden;
+        grow($($('mode').value === 'method' ? 'method' : 'file'));
         invalidate()
     };
     for (const id of ['method', 'file', 'line', 'match']) $(id).oninput = invalidate;
+
+    function grow(t) {
+        if (!t.clientWidth) return;
+        t.style.height = 'auto';
+        t.style.height = Math.min(180, Math.max(42, t.scrollHeight + 2)) + 'px'
+    }
+
+    for (const id of ['method', 'file']) {
+        const t = $(id);
+        t.addEventListener('input', () => {
+            if (/[\r\n]/.test(t.value)) t.value = t.value.replace(/[\r\n]+/g, '');
+            grow(t)
+        });
+        t.addEventListener('focus', () => grow(t));
+        t.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.isComposing) e.preventDefault()
+        })
+    }
+    window.addEventListener('resize', () => {
+        for (const id of ['method', 'file']) grow($(id))
+    });
     $('locate').onclick = () => work(async () => {
         options([]);
         let rows;
@@ -404,11 +546,11 @@ small {
                 mode: $('match').value
             });
             rows = r.queryTargets || [];
-            if (!rows.length) throw Error('未定位到可查询方法：' + JSON.stringify({
-                changedMethods: r.changedMethods,
-                unresolved: r.unresolvedChanges,
-                skipped: r.skippedChanges
-            }));
+            if (!rows.length) {
+                const e = Error('未找到符合当前匹配方式的可查询方法。');
+                e.locateResult = r;
+                throw e;
+            }
         }
         options(rows);
         if (!rows.length) throw Error('未找到方法，请输入完整类名');
@@ -684,6 +826,38 @@ small {
         $('viewport').scrollTop = 0;
         $('viewport').scrollLeft = 0;
         const scan = r.sqlScan || {};
+        const modules = r.nestedScanDetails || [];
+        el('p', '扫描模式：' + (r.scanMode || '未知') + '；发现 ' + modules.length + ' 个嵌套模块，选中 ' + modules.filter(x => x.selected).length + ' 个（选中不等于解析成功）', $('scanStats'));
+        const selected = modules.filter(x => x.selected), skipped = modules.filter(x => !x.selected);
+        const md = el('div', '', $('scanStats'));
+        for (const [label, items] of [['选中', selected], ['跳过', skipped]]) {
+            const sd = el('details', '', md);
+            sd.className = 'module-skipped';
+            el('summary', '查看' + label + '的模块（' + items.length + '）', sd);
+            sd.addEventListener('toggle', () => {
+                if (!sd.open || sd.dataset.loaded) return;
+                sd.dataset.loaded = '1';
+                const search = el('input', '', sd);
+                search.type = 'search';
+                search.className = 'module-filter';
+                search.placeholder = '按 JAR 名称或路径筛选';
+                search.setAttribute('aria-label', '筛选' + label + '的模块');
+                const count = el('small', '', sd), list = el('div', '', sd);
+                list.className = 'module-list';
+                const show = () => {
+                    const q = search.value.trim().toLowerCase(),
+                        hits = items.filter(x => String(x.path).toLowerCase().includes(q));
+                    count.textContent = '显示 ' + hits.length + ' / ' + items.length + ' 个';
+                    list.replaceChildren();
+                    for (const x of hits) el('p', x.path, list);
+                    if (!hits.length) el('p', items.length ? '没有匹配的模块' : label === '选中' ? '没有选中的嵌套模块；主 JAR 仍按原规则扫描。' : '没有跳过的模块', list)
+                };
+                search.oninput = show;
+                show()
+            })
+        }
+        if (r.scanMode === 'AUTO' && modules.length && !modules.some(x => x.selected)) el('p', '自动模式未匹配任何嵌套模块，请检查 JACG 分析范围或使用全部模块排查。', $('scanStats'));
+        if ((r.impactSummary?.unresolvedResources || []).length) el('p', '存在未解析资源：请结合下方诊断检查扫描范围及 SQL 支持情况，不代表没有数据库影响。', $('scanStats'));
         for (const [k, label] of Object.entries({
             archives: '扫描归档',
             xmlFiles: 'XML 文件',
@@ -706,6 +880,15 @@ small {
 
     let ready = false, activeExec = null;
 
+    function scanHelp() {
+        const m = $('scanMode').value;
+        $('prefixWrap').hidden = m !== 'CUSTOM';
+        $('scanHelp').textContent = m === 'AUTO' ? '复用 JACG 实际分析的模块，无需填写前缀。若 SQL 缺失，可切换全部模块排查。' : m === 'ALL' ? '扫描所有受支持的嵌套 JAR，可能增加耗时及重复 Mapper。' : '按 JAR 文件名匹配，多个前缀用英文逗号分隔。';
+    }
+
+    $('scanMode').onchange = scanHelp;
+    scanHelp();
+
     async function loadConfig() {
         ready = false;
         invalidate();
@@ -715,6 +898,8 @@ small {
             const c = await req('config');
             $('dialect').value = c.dialect;
             $('prefix').value = c.nestedJarPrefix || '';
+            $('scanMode').value = c.scanMode || 'AUTO';
+            scanHelp();
             ready = c.ready;
             activeExec = c.execId || null;
             $('project').textContent = (c.name || c.projectId) + ' · ' + c.dialect + ' · ' + (ready ? '分析批次 ' + c.execId + ' · ' + (c.sourceReady ? '源码已配置' : '源码未就绪') : '不可查询：' + c.message) + ' · 源码根目录：' + (c.sourceRoot || '未配置');
@@ -765,7 +950,11 @@ small {
             await req('config', {}, {
                 method: 'PUT',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({dialect: $('dialect').value, nestedJarPrefix: $('prefix').value})
+                body: JSON.stringify({
+                    dialect: $('dialect').value,
+                    scanMode: $('scanMode').value,
+                    nestedJarPrefix: $('prefix').value
+                })
             });
             await loadConfig()
         } catch (e) {

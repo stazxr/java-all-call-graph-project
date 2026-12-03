@@ -75,7 +75,7 @@ public final class MapperXmlScanner {
                     result.warnings.add("ENTRY_LIMIT: " + jar);
                     break;
                 }
-                if (e.isDirectory() || !wanted(e.getName())) continue;
+                if (e.isDirectory() || !wanted(e.getName(), jar.getFileName() + "!/" + e.getName(), result)) continue;
                 String path = jar.getFileName() + "!/" + e.getName();
                 try (InputStream in = zip.getInputStream(e)) {
                     entry(in, e.getName(), path, 0, dialect, result, docs);
@@ -88,9 +88,16 @@ public final class MapperXmlScanner {
         return result;
     }
 
-    private boolean wanted(String name) {
+    private boolean wanted(String name, String path, MapperScanResult r) {
         String n = name.toLowerCase(Locale.ROOT);
-        return n.endsWith(".xml") || (n.endsWith(".jar") && nestedFilter.test(name));
+        if (n.endsWith(".xml")) return true;
+        if (!n.endsWith(".jar")) return false;
+        boolean selected = nestedFilter.test(name);
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("path", path);
+        row.put("selected", selected);
+        r.nestedScanDetails.add(row);
+        return selected;
     }
 
     private void entry(InputStream in, String name, String path, int depth, SqlDialect dialect, MapperScanResult r, Map<String, org.w3c.dom.Element> docs) throws Exception {
@@ -110,7 +117,7 @@ public final class MapperXmlScanner {
                         r.warnings.add("ENTRY_LIMIT: " + path);
                         break;
                     }
-                    if (!e.isDirectory() && wanted(e.getName())) {
+                    if (!e.isDirectory() && wanted(e.getName(), path + "!/" + e.getName(), r)) {
                         String child = path + "!/" + e.getName();
                         try {
                             entry(zip, e.getName(), child, depth + 1, dialect, r, docs);

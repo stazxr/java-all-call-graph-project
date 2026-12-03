@@ -38,6 +38,13 @@ public class LineageVisualController {
         this.records = records;
     }
 
+    private static String scanMode(ObjectNode cfg) {
+        String mode = cfg.path("scanMode").asText(cfg.path("nestedJarPrefix").asText("").trim().isEmpty() ? "AUTO" : "CUSTOM");
+        if (!Arrays.asList("AUTO", "CUSTOM", "ALL").contains(mode))
+            throw new IllegalArgumentException("Invalid scan mode");
+        return mode;
+    }
+
     private ProjectVO project(String id) {
         if (id == null || !id.matches("[a-zA-Z0-9_-]+") || !projects.projectExists(id))
             throw new IllegalArgumentException("项目不存在");
@@ -96,6 +103,7 @@ public class LineageVisualController {
         p.execId = record.getExecId();
         p.dialect = SqlDialect.valueOf(cfg.path("dialect").asText("MYSQL")).name();
         p.prefix = cfg.path("nestedJarPrefix").asText("");
+        p.scanMode = scanMode(cfg);
         p.up = directory(id, Constants.DIRECTION_CALLEE);
         p.down = directory(id, Constants.DIRECTION_CALLER);
         return p;
@@ -103,7 +111,7 @@ public class LineageVisualController {
 
     private void verify(Snapshot p) throws IOException {
         Snapshot n = snapshot(p.id);
-        if (!Objects.equals(p.execId, n.execId) || !p.jar.equals(n.jar) || p.modified != n.modified || p.size != n.size || !p.up.equals(n.up) || !p.down.equals(n.down) || !Objects.equals(p.source, n.source) || !p.dialect.equals(n.dialect) || !p.prefix.equals(n.prefix))
+        if (!Objects.equals(p.execId, n.execId) || !p.jar.equals(n.jar) || p.modified != n.modified || p.size != n.size || !p.up.equals(n.up) || !p.down.equals(n.down) || !Objects.equals(p.source, n.source) || !p.dialect.equals(n.dialect) || !p.prefix.equals(n.prefix) || !p.scanMode.equals(n.scanMode))
             throw new IllegalStateException("分析数据或配置已变化，请重新查询");
     }
 
@@ -125,7 +133,7 @@ public class LineageVisualController {
     public synchronized Map<String, Object> configuration(@RequestParam("projectId") String id) throws IOException {
         ProjectVO v = project(id);
         ObjectNode cfg = settingsRead(id);
-        Map<String, Object> r = LineageService.map("name", v.getDescription(), "projectId", id, "sourceRoot", v.getProjectRootDir(), "dialect", cfg.path("dialect").asText("MYSQL"), "nestedJarPrefix", cfg.path("nestedJarPrefix").asText(""), "ready", false);
+        Map<String, Object> r = LineageService.map("name", v.getDescription(), "projectId", id, "sourceRoot", v.getProjectRootDir(), "dialect", cfg.path("dialect").asText("MYSQL"), "nestedJarPrefix", cfg.path("nestedJarPrefix").asText(""), "scanMode", scanMode(cfg), "ready", false);
         try {
             Snapshot p = snapshot(id);
             r.put("ready", true);
@@ -144,7 +152,10 @@ public class LineageVisualController {
         String dialect = SqlDialect.valueOf(input.path("dialect").asText()).name();
         String prefix = input.path("nestedJarPrefix").asText("");
         if (prefix.length() > 512) throw new IllegalArgumentException("扫描前缀过长");
-        ObjectNode cfg = json.createObjectNode().put("dialect", dialect).put("nestedJarPrefix", prefix);
+        String mode = scanMode(input);
+        if ("CUSTOM".equals(mode) && Arrays.stream(prefix.split(",")).noneMatch(s -> !s.trim().isEmpty()))
+            throw new IllegalArgumentException("请填写至少一个模块前缀");
+        ObjectNode cfg = json.createObjectNode().put("dialect", dialect).put("nestedJarPrefix", prefix).put("scanMode", mode);
         Path f = settings(id);
         Path tmp = Files.createTempFile(f.getParent(), "lineage-", ".tmp");
         try {
@@ -195,9 +206,29 @@ public class LineageVisualController {
         List<Map<String, Object>> a = service.searchDirectory(p.up, method), b = service.searchDirectory(p.down, method);
         if (a.size() != 1 || b.size() != 1 || !Objects.equals(a.get(0).get("methodHash"), b.get(0).get("methodHash")) || !Objects.equals(a.get(0).get("returnType"), b.get(0).get("returnType")))
             throw new IllegalArgumentException("请选择唯一方法并确认上下游模板一致");
-        ServiceLineageContext context = ServiceLineageContext.scan(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, s -> !p.prefix.isEmpty() && s.substring(s.lastIndexOf('/') + 1).startsWith(p.prefix));
+        Set<String> paths = new HashSet<>();
+        if ("AUTO".equals(p.scanMode)) {
+            try (com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler h = new com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler(new LineageEngineAdapter().configuration(p.down))) {
+                List<com.adrninistrator.jacg.dto.writedb.WriteDbData4JarInfo> rows = h.queryJarInfoByType(com.adrninistrator.javacg2.common.JavaCG2Constants.FILE_KEY_JAR_IN_JAR);
+                if (rows == null) throw new IllegalStateException("无法读取 JACG 模块记录，请检查分析数据");
+                for (com.adrninistrator.jacg.dto.writedb.WriteDbData4JarInfo row : rows) {
+                    if (row.getJarFullPath() != null && p.jar.equals(Paths.get(row.getJarFullPath()).toRealPath()) && row.getInnerJarPath() != null)
+                        paths.add(row.getInnerJarPath().replace('\\', '/'));
+                }
+            }
+        }
+        ServiceLineageContext context = ServiceLineageContext.scan(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, s -> {
+            if ("ALL".equals(p.scanMode)) return true;
+            String entry = s.replace('\\', '/');
+            if ("AUTO".equals(p.scanMode)) return paths.contains(entry);
+            String name = entry.substring(entry.lastIndexOf('/') + 1);
+            return Arrays.stream(p.prefix.split(",")).map(String::trim).filter(x -> !x.isEmpty()).anyMatch(name::startsWith);
+        });
         Map<String, Object> result = service.query(context, (String) a.get(0).get("signature"), depth);
         verify(p);
+        result.put("scanMode", p.scanMode);
+        result.put("nativeNestedPaths", paths);
+        result.put("nestedScanDetails", context.sqlService.scanResult().nestedScanDetails);
         result.put("projectId", id);
         result.put("analysisExecId", p.execId);
         return result;
@@ -209,7 +240,7 @@ public class LineageVisualController {
     }
 
     private static final class Snapshot {
-        String id, name, source, up, down, execId, dialect, prefix;
+        String id, name, source, up, down, execId, dialect, prefix, scanMode;
         Path jar;
         long size, modified;
     }
