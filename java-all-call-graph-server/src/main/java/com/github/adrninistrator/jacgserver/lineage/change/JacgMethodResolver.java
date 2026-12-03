@@ -2,6 +2,7 @@ package com.github.adrninistrator.jacgserver.lineage.change;
 
 import com.adrninistrator.jacg.conf.ConfigureWrapper;
 import com.adrninistrator.jacg.handler.method.MethodInfoHandler;
+import com.adrninistrator.jacg.handler.classes.ClassInfoHandler;
 import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodInfo;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
@@ -20,6 +21,10 @@ public final class JacgMethodResolver {
 
     // Deliberately conservative: no guessing from simple names or wildcard imports.
     static String qualify(String raw, CompilationUnit cu) {
+        return qualify(raw, cu, q -> false);
+    }
+
+    static String qualify(String raw, CompilationUnit cu, java.util.function.Predicate<String> exists) {
         String t = MethodMatcher.erase(raw), suffix = "";
         while (t.endsWith("[]")) {
             suffix += "[]";
@@ -34,16 +39,26 @@ public final class JacgMethodResolver {
                     throw new IllegalArgumentException("Nested imported type requires binary name: " + t);
             }
         if (t.matches("[a-z][\\w]*(\\.[a-z][\\w]*)*\\.[A-Z][\\w]*")) return t + suffix;
-        // java.lang names may be shadowed by same-package types: require explicit import or later symbol resolution.
-        // Common java.lang names are accepted only as a documented convention; reject wildcard imports.
-        if (cu.getImports().stream().anyMatch(i -> i.isAsterisk()))
-            throw new IllegalArgumentException("Wildcard import: " + t);
+        if (!t.matches("[A-Za-z_$][\\w$]*")) throw new IllegalArgumentException("Unresolved source type: " + t);
         final String simple = t;
-        if (cu.getTypes().stream().anyMatch(d -> d.getNameAsString().equals(simple)))
-            return cu.getPackageDeclaration().map(p -> p.getNameAsString() + ".").orElse("") + t + suffix;
+        String pkg = cu.getPackageDeclaration().map(p -> p.getNameAsString() + ".").orElse("");
+        // A type variable is not a class name. Conservatively reject any matching declaration in this unit.
+        if (cu.findAll(com.github.javaparser.ast.type.TypeParameter.class).stream().anyMatch(p -> p.getNameAsString().equals(simple)))
+            throw new IllegalArgumentException("Type variable: " + t);
+        if (cu.getTypes().stream().anyMatch(d -> d.getNameAsString().equals(simple))) return pkg + t + suffix;
+        Set<String> possible = new TreeSet<>();
+        if (exists.test(pkg + t)) possible.add(pkg + t);
         if (Arrays.asList("String", "Long", "Integer", "Boolean", "Byte", "Short", "Character", "Float", "Double", "Object", "Class", "Void", "Throwable", "Exception", "RuntimeException", "Number").contains(t))
-            return "java.lang." + t + suffix;
-        throw new IllegalArgumentException("Unresolved source type: " + t);
+            possible.add("java.lang." + t);
+        for (ImportDeclaration i : cu.getImports())
+            if (i.isAsterisk()) {
+                if (i.isStatic()) throw new IllegalArgumentException("Static wildcard import: " + t);
+                String q = i.getNameAsString() + "." + t;
+                if (exists.test(q)) possible.add(q);
+            }
+        if (possible.size() != 1)
+            throw new IllegalArgumentException(possible.isEmpty() ? "Unresolved source type: " + t : "Ambiguous source type: " + t + " " + possible);
+        return possible.iterator().next() + suffix;
     }
 
     public ObjectNode resolve(Path input, String directory, MethodMatcher.Mode mode) throws IOException {
@@ -61,7 +76,9 @@ public final class JacgMethodResolver {
         Map<Path, CompilationUnit> sources = new HashMap<>();
         Map<String, ObjectNode> targets = new TreeMap<>();
         int resolved = 0, failed = 0;
-        try (MethodInfoHandler handler = new MethodInfoHandler(new ConfigureWrapper(false, directory))) {
+        Map<String, Boolean> knownClasses = new HashMap<>();
+        try (MethodInfoHandler handler = new MethodInfoHandler(new ConfigureWrapper(false, directory));
+             ClassInfoHandler classes = new ClassInfoHandler(new ConfigureWrapper(false, directory))) {
             for (JsonNode node : result.path("changedMethods")) {
                 ObjectNode m = (ObjectNode) node;
                 String owner = m.path("className").asText(), name = m.path("methodName").asText();
@@ -89,9 +106,12 @@ public final class JacgMethodResolver {
                             cu = parsed.getResult().get();
                             sources.put(p, cu);
                         }
-                        types = new ArrayList<>();
-                        for (JsonNode t : m.path("parameterTypes")) types.add(qualify(t.asText(), cu));
+                        List<String> normalized = new ArrayList<>();
+                        for (JsonNode t : m.path("parameterTypes"))
+                            normalized.add(qualify(t.asText(), cu, q -> knownClasses.computeIfAbsent(q, classes::checkExistsByClassName)));
+                        types = normalized;
                         m.set("normalizedParameterTypes", json.valueToTree(types));
+                        m.put("resolutionBasis", "SOURCE_IMPORTS_AND_JACG_CLASS_INDEX");
                     } catch (IOException | IllegalArgumentException ex) {
                         m.put("resolveReason", "TYPE_OR_SOURCE_UNRESOLVED");
                         m.put("resolveMessage", ex.getMessage());

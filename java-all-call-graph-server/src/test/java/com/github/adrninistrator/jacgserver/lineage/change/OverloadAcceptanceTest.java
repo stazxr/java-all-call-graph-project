@@ -11,6 +11,11 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/*
+-Dlineage.overload.demoRoot="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/lineage-test-demo"
+-Dlineage.change.jacgDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
+-Dlineage.overload.result=target/overload-acceptance
+*/
 public class OverloadAcceptanceTest {
     private static final String FILE = "src/main/java/demo/lineage/OverloadDemo.java";
     private static final String OWNER = "demo.lineage.OverloadDemo:";
