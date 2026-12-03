@@ -113,14 +113,14 @@ public final class JdbcSqlSourceResolver {
         r.sourceCallIds.add(id);
         if (builder != null && (c.getCalleeFullMethod().equals("java.lang.StringBuilder:toString()") || c.getCalleeFullMethod().equals("java.lang.StringBuffer:toString()"))) {
             try {
-                String value = builder.resolve(c, n -> {
+                Set<String> values = builder.resolve(c, n -> {
                     if (f.parent == null) return null;
                     Resolution p = new Resolution();
                     arg(f.parent, f.entry.getCallId(), n, p, depth + 1, active);
                     r.sourceCallIds.addAll(p.sourceCallIds);
                     return p.warnings.isEmpty() && p.sql.size() == 1 ? p.sql.iterator().next() : null;
                 }, r.sourceCallIds);
-                add(r, value);
+                for (String value : values) add(r, value);
             } catch (Exception | LinkageError e) {
                 r.warnings.add("BUILDER_UNRESOLVED:" + e.getMessage());
             }

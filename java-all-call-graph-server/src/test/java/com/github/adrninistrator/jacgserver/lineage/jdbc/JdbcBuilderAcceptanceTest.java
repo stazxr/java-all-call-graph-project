@@ -21,13 +21,13 @@ public class JdbcBuilderAcceptanceTest {
         Map<String, Object> report = new LinkedHashMap<>();
         List<String> failures = new ArrayList<>();
         report.put("failures", failures);
-        String[][] cases = {{"b01", "", "SUCCESS", "SELECT:builder_chain"}, {"b02", "", "SUCCESS", "SELECT:builder_local"}, {"b03", "", "SUCCESS", "SELECT:builder_buffer"}, {"b04", "", "SUCCESS", "SELECT:builder_alias"}, {"b05", "", "SUCCESS", "SELECT:builder_a,DELETE:builder_b"}, {"b06", "", "UNRESOLVED", ""}, {"b07", "", "UNRESOLVED", ""}, {"b08", "", "UNRESOLVED", ""}, {"b09", "", "UNRESOLVED", ""}, {"b10", "", "SUCCESS", "SELECT:builder_reset"}, {"b11", "", "UNRESOLVED", ""}, {"b12", "", "SUCCESS", "SELECT:builder_return"}, {"b13", "executeSql", "SUCCESS", "SELECT:builder_caller_a"}, {"b14", "executeSql", "SUCCESS", "SELECT:builder_caller_b"}, {"b15", "", "SUCCESS", "SELECT:builder_snapshot,SELECT:builder_later"}, {"b16", "", "UNRESOLVED", ""}, {"b17", "", "SUCCESS", "SELECT:builder_typed"}, {"b18", "", "SUCCESS", ""}};
+        String[][] cases = {{"b01", "", "SUCCESS", "SELECT:builder_chain"}, {"b02", "", "SUCCESS", "SELECT:builder_local"}, {"b03", "", "SUCCESS", "SELECT:builder_buffer"}, {"b04", "", "SUCCESS", "SELECT:builder_alias"}, {"b05", "", "SUCCESS", "SELECT:builder_a,DELETE:builder_b"}, {"b06", "", "UNRESOLVED", ""}, {"b07", "", "UNRESOLVED", ""}, {"b08", "", "SUCCESS", "SELECT:builder_branch_a,SELECT:builder_branch_b"}, {"b09", "", "UNRESOLVED", ""}, {"b10", "", "SUCCESS", "SELECT:builder_reset"}, {"b11", "", "UNRESOLVED", ""}, {"b12", "", "SUCCESS", "SELECT:builder_return"}, {"b13", "executeSql", "SUCCESS", "SELECT:builder_caller_a"}, {"b14", "executeSql", "SUCCESS", "SELECT:builder_caller_b"}, {"b15", "", "SUCCESS", "SELECT:builder_snapshot,SELECT:builder_later"}, {"b16", "", "UNRESOLVED", ""}, {"b17", "", "SUCCESS", "SELECT:builder_typed"}, {"b18", "", "SUCCESS", ""}, {"p05", "", "UNRESOLVED", ""}, {"p06", "", "UNRESOLVED", ""}};
         try (MethodInfoHandler mh = new MethodInfoHandler(new ConfigureWrapper(false, dir)); MethodCallHandler ch = new MethodCallHandler(new ConfigureWrapper(false, dir)); MethodCallInfoHandler ih = new MethodCallInfoHandler(new ConfigureWrapper(false, dir)); MethodArgReturnHandler rh = new MethodArgReturnHandler(new ConfigureWrapper(false, dir))) {
             JdbcSqlSourceResolver resolver = new JdbcSqlSourceResolver(ch, ih, rh, new JdbcBuilderResolver(new JdbcBytecodeReader(Paths.get(System.getProperty("lineage.jdbc.demoJar")), mh, ch, ih)));
             JacgJdbcReader reader = new JacgJdbcReader(ch, ih);
             for (String[] a : cases) {
                 try {
-                    String cls = "demo.lineage.JdbcBuilderProbeService";
+                    String cls = a[0].startsWith("p") ? "demo.lineage.JdbcProbeService" : "demo.lineage.JdbcBuilderProbeService";
                     List<WriteDbData4MethodInfo> ms = mh.queryMethodInfoByClassMethod(cls, a[0]);
                     assertEquals(1, ms.size());
                     String root = ms.get(0).getMethodHash(), hash = root;
@@ -53,7 +53,12 @@ public class JdbcBuilderAcceptanceTest {
                     assertEquals(expected, r.pairs, a[0]);
                     assertEquals(a[2], r.getStatus(), a[0]);
                     assertTrue(r.procedures.isEmpty());
-                    assertEquals(a[2].equals("UNRESOLVED") || a[0].equals("b18") ? 0 : a[0].equals("b05") || a[0].equals("b15") ? 2 : 1, r.evidence.size());
+                    assertEquals(a[2].equals("UNRESOLVED") || a[0].equals("b18") ? 0 : a[0].equals("b05") || a[0].equals("b15") || a[0].equals("b08") ? 2 : 1, r.evidence.size());
+                    if (a[0].equals("b08")) {
+                        Set<String> sql = new TreeSet<>();
+                        r.evidence.forEach(e -> sql.add(e.parsed.originalSql));
+                        assertEquals(new TreeSet<>(Arrays.asList("SELECT * FROM builder_branch_a", "SELECT * FROM builder_branch_b")), sql);
+                    }
                     if (a[0].equals("b15")) {
                         assertEquals("SELECT * FROM builder_snapshot", r.evidence.get(0).parsed.originalSql);
                         assertEquals("SELECT * FROM builder_snapshot UNION SELECT * FROM builder_later", r.evidence.get(1).parsed.originalSql);
