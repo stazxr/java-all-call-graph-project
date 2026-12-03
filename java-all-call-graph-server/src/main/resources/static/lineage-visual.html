@@ -196,8 +196,34 @@ small {
     cursor: pointer;
     color: #185eaa;
     font-weight: 600
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px
+}
+
+.toolbar button {
+    padding: 6px 9px
+}
+
+#graphPanel:fullscreen {
+    overflow: auto;
+    background: white;
+    padding: 20px
+}
+
+#graphPanel:fullscreen #viewport {
+    height: calc(100vh - 180px)
+}
+
+#viewport.dragging {
+    cursor: grabbing;
+    user-select: none
 }</style>
-<header>全链路血缘分析 <small>V0.6.5 · 静态变更影响</small></header>
+<header>全链路血缘分析 <small>V0.6.5.1 · 静态变更影响</small></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
@@ -252,13 +278,24 @@ small {
     <p class="help">统计说明：上游 API、数据库表和存储过程为当前查询的汇总资源；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace">
-        <section><h2>有效上下游血缘</h2><small>蓝色：上游
+        <section id="graphPanel"><h2>有效上下游血缘</h2><small>蓝色：上游
             API　橙色：目标方法　绿色：数据库资源　灰色：有效路径上的中间方法。无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。</small>
             <div>
                 <button id="minus">−</button>
                 <button id="plus">＋</button>
                 <button id="reset">原始比例</button>
+                <button id="fit">适应画布</button>
+                <button id="full">全屏</button>
+                <select id="direction">
+                    <option value="all">完整链路</option>
+                    <option value="up">仅上游</option>
+                    <option value="down">仅下游</option>
+                </select><label><input type="checkbox" id="simple">简洁视图</label>
+                <button id="svgExport">保存 SVG</button>
+                <button id="pngExport">保存 PNG</button>
+                <button id="unfocus">取消高亮</button>
             </div>
+            <small>拖动空白处平移，Ctrl + 滚轮缩放；点击节点高亮关联路径。</small>
             <div id="viewport">
                 <svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg>
             </div>
@@ -268,7 +305,15 @@ small {
     </div>
     <section><h2>资源影响汇总</h2>
         <p class="help">汇总当前方法可能关联的业务入口、数据库表及操作类型、存储过程名称。点击图中节点可查看具体证据。</p>
+        <div class="toolbar">
+            <button id="csvExport">导出资源 CSV</button>
+            <button id="evidenceExport">导出 SQL 证据 CSV</button>
+            <button id="jsonExport">导出原始查询 JSON</button>
+        </div>
         <div id="resources"></div>
+    </section>
+    <section><h2>SQL 资源扫描概况</h2>
+        <div id="scanStats"></div>
     </section>
     <section><h2>分析边界与未解析诊断</h2>
         <p class="help">动态 SQL
@@ -301,7 +346,14 @@ small {
         return r.json()
     }
 
+    let current = null, meta = null;
+
     function clear() {
+        current = null;
+        meta = null;
+        $("scanStats").replaceChildren();
+        baseW = baseH = 0;
+        exportState();
         for (const id of ['metrics', 'graph', 'resources', 'warnings', 'detail']) $(id).replaceChildren()
     }
 
@@ -446,6 +498,21 @@ small {
     };
 
     function render(r) {
+        current = r;
+        meta = {
+            projectId: r.projectId,
+            projectName: $("projectSelect").selectedOptions[0]?.textContent,
+            analysisExecId: r.analysisExecId,
+            targetMethod: $("candidate").value,
+            depth: $("depth").value,
+            queryTime: new Date().toISOString()
+        };
+        exportState();
+        draw(r);
+    }
+
+    function draw(r) {
+        for (const id of ["metrics", "graph", "resources", "warnings", "detail", "scanStats"]) $(id).replaceChildren();
         const s = r.impactSummary || {}, nodes = new Map();
         let edges = [];
         const root = 'root';
@@ -493,6 +560,26 @@ small {
             }
         }
         edges = prune(nodes, edges, root);
+        const direction = $('direction').value;
+        for (const [id, n] of nodes) if (direction === 'up' && n.row > 0 || direction === 'down' && n.row < 0) nodes.delete(id);
+        edges = edges.filter(e => nodes.has(e.a) && nodes.has(e.b));
+        if ($('simple').checked) {
+            const keep = new Set([...nodes.values()].filter(n => n.id === root || n.resource || n.types?.includes('API')).map(n => n.id));
+            const next = [];
+            for (const id of keep) {
+                const seen = new Set([id]), q = [id];
+                for (let i = 0; i < q.length; i++) for (const e of edges) {
+                    if (e.a !== q[i] || seen.has(e.b)) continue;
+                    seen.add(e.b);
+                    if (keep.has(e.b)) {
+                        next.push({a: id, b: e.b, resource: true});
+                    } else q.push(e.b)
+                }
+            }
+            for (const id of nodes.keys()) if (!keep.has(id)) nodes.delete(id);
+            edges = next;
+            for (const n of nodes.values()) n.row = n.id === root ? 0 : n.row < 0 ? -1 : 1;
+        }
         for (const n of nodes.values()) {
             const seen = new Set();
             n.details = n.details.filter(d => {
@@ -541,6 +628,8 @@ small {
             if (!a || !b) continue;
             const y1 = a.y + 28, y2 = b.y - 29, mid = (y1 + y2) / 2;
             svg('path', {
+                'data-a': e.a,
+                'data-b': e.b,
                 d: `M${a.x} ${y1} C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${y2}`,
                 fill: 'none',
                 stroke: '#8295aa',
@@ -551,7 +640,7 @@ small {
         }
         for (const n of nodes.values()) {
             const color = n.id === root ? '#b7791f' : n.resource || n.types?.includes('MYBATIS') || n.details?.some(d => d.type === 'JDBC') ? '#087f73' : n.types?.includes('API') ? '#2563eb' : '#64748b';
-            const a = svg('g', {role: 'button', tabindex: 0}, g);
+            const a = svg('g', {role: 'button', tabindex: 0, 'data-node': n.id}, g);
             svg('rect', {
                 x: n.x - 108,
                 y: n.y - 28,
@@ -579,15 +668,30 @@ small {
                 'font-size': 11
             }, a).textContent = n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
             svg('title', {}, a).textContent = method;
-            a.onclick = () => detail(n);
+            a.onclick = () => {
+                detail(n);
+                highlight(n.id)
+            };
             a.onkeydown = e => {
-                if (e.key === 'Enter') detail(n)
+                if (e.key === 'Enter') {
+                    detail(n);
+                    highlight(n.id)
+                }
             }
         }
         if (nodes.has(root)) detail(nodes.get(root));
         if (nodes.size === 1) el('p', '当前查询范围内未发现可展示的上游 API 或下游数据库资源。', $('detail'));
         $('viewport').scrollTop = 0;
         $('viewport').scrollLeft = 0;
+        const scan = r.sqlScan || {};
+        for (const [k, label] of Object.entries({
+            archives: '扫描归档',
+            xmlFiles: 'XML 文件',
+            mapperFiles: 'Mapper XML',
+            statementCount: 'SQL Statement',
+            sqlVariantCount: 'SQL 变体'
+        })) el('p', label + '：' + (scan[k] === undefined ? '未提供' : Array.isArray(scan[k]) ? scan[k].length : scan[k]), $('scanStats'));
+        for (const w of scan.warnings || []) el('p', w, $('scanStats'));
         const table = el('table', '', $('resources'));
         for (const [type, items] of [['API', s.apis || []], ['数据库表', s.tables || []], ['存储过程', s.procedures || []]]) for (const item of items) {
             const tr = el('tr', '', table);
@@ -669,6 +773,179 @@ small {
             $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
         }
     };
+
+    function exportState() {
+        for (const id of ['svgExport', 'pngExport', 'csvExport', 'evidenceExport', 'jsonExport']) $(id).disabled = !current
+    }
+
+    function highlight(id) {
+        const g = $('graph'), paths = [...g.querySelectorAll('path[data-a]')], keep = new Set([id]), chosen = new Set();
+        if (id) {
+            for (const reverse of [true, false]) {
+                const seen = new Set([id]), q = [id];
+                for (let i = 0; i < q.length; i++) for (const p of paths) {
+                    const a = p.getAttribute('data-a'), b = p.getAttribute('data-b');
+                    if ((reverse ? b : a) !== q[i]) continue;
+                    chosen.add(p);
+                    const n = reverse ? a : b;
+                    keep.add(n);
+                    if (!seen.has(n)) {
+                        seen.add(n);
+                        q.push(n)
+                    }
+                }
+            }
+        }
+        for (const p of paths) p.setAttribute('opacity', !id || chosen.has(p) ? 1 : .13);
+        for (const n of g.querySelectorAll('[data-node]')) n.setAttribute('opacity', !id || keep.has(n.getAttribute('data-node')) ? 1 : .2)
+    }
+
+    $('unfocus').onclick = () => highlight('');
+    for (const id of ['direction', 'simple']) $(id).onchange = () => {
+        if (current) draw(current)
+    };
+    $('fit').onclick = () => {
+        if (baseW && baseH) {
+            zoom = Math.min(1, $('viewport').clientWidth / baseW, $('viewport').clientHeight / baseH);
+            resize()
+        }
+    };
+    $('full').onclick = async () => {
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen(); else await $('graphPanel').requestFullscreen()
+        } catch (e) {
+            alert('全屏不可用：' + e.message)
+        }
+    };
+    const vp = $('viewport');
+    vp.addEventListener('wheel', e => {
+        if (!e.ctrlKey || !baseW) return;
+        e.preventDefault();
+        zoom = Math.max(.05, Math.min(3, zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+        resize()
+    }, {passive: false});
+    let drag = null;
+    vp.addEventListener('pointerdown', e => {
+        if (e.button !== 0 || e.target.closest('[data-node]')) return;
+        drag = {x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop};
+        vp.setPointerCapture(e.pointerId);
+        vp.classList.add('dragging')
+    });
+    vp.addEventListener('pointermove', e => {
+        if (drag) {
+            vp.scrollLeft = drag.l + drag.x - e.clientX;
+            vp.scrollTop = drag.t + drag.y - e.clientY
+        }
+    });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) vp.addEventListener(event, () => {
+        drag = null;
+        vp.classList.remove('dragging')
+    });
+
+    function filename(ext) {
+        return ('lineage-' + (meta.projectName || meta.projectId) + '-' + meta.targetMethod).replace(/[^\p{L}\p{N}._-]/gu, '_').slice(0, 130) + ext
+    }
+
+    function download(blob, name) {
+        const u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u;
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 30000)
+    }
+
+    function picture() {
+        const g = $('graph').cloneNode(true);
+        g.setAttribute('width', baseW);
+        g.setAttribute('height', baseH + 90);
+        g.setAttribute('viewBox', `0 -90 ${baseW} ${baseH + 90}`);
+        g.setAttribute('font-family', 'Arial, sans-serif');
+        const bg = svg('rect', {x: 0, y: -90, width: baseW, height: baseH + 90, fill: '#fff'}, g);
+        g.insertBefore(bg, g.firstChild);
+        for (const [i, t] of [meta.projectName + ' | ' + meta.targetMethod, '深度 ' + meta.depth + ' | ' + meta.queryTime + ' | ' + $('direction').selectedOptions[0].textContent + ($('simple').checked ? ' / 简洁视图' : ''), '蓝：API  橙：目标方法  绿：数据库资源  灰：中间方法  虚线：资源或间接关联'].entries()) svg('text', {
+            x: 16,
+            y: -65 + i * 22,
+            fill: '#172b43',
+            'font-size': i === 0 ? 14 : 12
+        }, g).textContent = t;
+        return new Blob([new XMLSerializer().serializeToString(g)], {type: 'image/svg+xml;charset=utf-8'})
+    }
+
+    $('svgExport').onclick = () => {
+        if (current) download(picture(), filename('.svg'))
+    };
+    $('pngExport').onclick = () => {
+        if (!current) return;
+        const w = baseW, h = baseH + 90, name = filename('.png'),
+            scale = Math.min(2, 8192 / w, 8192 / h, Math.sqrt(16000000 / (w * h)));
+        if (scale < .75) {
+            alert('图形过大，请使用 SVG 矢量导出');
+            return
+        }
+        const u = URL.createObjectURL(picture()), img = new Image();
+        img.onload = () => {
+            try {
+                const c = document.createElement('canvas');
+                c.width = Math.ceil(w * scale);
+                c.height = Math.ceil(h * scale);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                c.toBlob(b => {
+                    if (b) download(b, name); else alert('PNG 生成失败，请使用 SVG')
+                }, 'image/png')
+            } catch (e) {
+                alert(e.message)
+            } finally {
+                URL.revokeObjectURL(u)
+            }
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(u);
+            alert('PNG 生成失败，请使用 SVG')
+        };
+        img.src = u
+    };
+
+    function csv(rows, suffix) {
+        const cell = v => {
+            let s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+            if (/^[\s]*[=+\-@]|^[\t\r\n]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"'
+        };
+        download(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}), filename(suffix))
+    }
+
+    function prefixRow() {
+        return [meta.projectId, meta.projectName, meta.analysisExecId, meta.targetMethod, meta.depth, meta.queryTime]
+    }
+
+    const header = ['项目ID', '项目名称', '分析批次', '目标方法', '查询深度', '查询时间'];
+    $('csvExport').onclick = () => {
+        if (!current) return;
+        const s = current.impactSummary || {}, rows = [[...header, '方向', '资源类型', '资源名称', '操作']];
+        for (const a of s.apis || []) rows.push([...prefixRow(), '上游', 'API', a, '']);
+        for (const t of s.tables || []) for (const op of t.operations || []) rows.push([...prefixRow(), '下游', 'TABLE', t.tableName, op]);
+        for (const p of s.procedures || []) rows.push([...prefixRow(), '下游', 'PROCEDURE', p, 'CALL']);
+        csv(rows, '-resources.csv')
+    };
+    $('evidenceExport').onclick = () => {
+        if (!current) return;
+        const rows = [[...header, '节点ID', '类型', '来源', '执行调用ID', '调用路径', '解析状态', 'SQL', '表', '存储过程', '原始证据']];
+        for (const e of current.impactSummary?.sqlEvidence || []) {
+            const d = e.detail || {};
+            rows.push([...prefixRow(), e.nodeId, d.type, d.source, d.executionCallId, d.callPath, d.parseStatus, d.sql, d.tables, d.procedures, d])
+        }
+        csv(rows, '-evidence.csv')
+    };
+    $('jsonExport').onclick = () => {
+        if (current) download(new Blob([JSON.stringify({
+            metadata: meta,
+            result: current
+        }, null, 2)], {type: 'application/json;charset=utf-8'}), filename('.json'))
+    };
+    exportState();
+
     loadProjects();
 </script>
 </html>
