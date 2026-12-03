@@ -13,6 +13,11 @@ public final class JdbcSqlSourceResolver {
     private final MethodCallHandler calls;
     private final MethodCallInfoHandler info;
     private final MethodArgReturnHandler returns;
+    private JdbcBuilderResolver builder;
+    public JdbcSqlSourceResolver(MethodCallHandler c, MethodCallInfoHandler i, MethodArgReturnHandler r, JdbcBuilderResolver b) {
+        this(c, i, r);
+        builder = b;
+    }
 
     public JdbcSqlSourceResolver(MethodCallHandler c, MethodCallInfoHandler i, MethodArgReturnHandler r) {
         calls = c;
@@ -106,6 +111,21 @@ public final class JdbcSqlSourceResolver {
             return;
         }
         r.sourceCallIds.add(id);
+        if (builder != null && (c.getCalleeFullMethod().equals("java.lang.StringBuilder:toString()") || c.getCalleeFullMethod().equals("java.lang.StringBuffer:toString()"))) {
+            try {
+                String value = builder.resolve(c, n -> {
+                    if (f.parent == null) return null;
+                    Resolution p = new Resolution();
+                    arg(f.parent, f.entry.getCallId(), n, p, depth + 1, active);
+                    r.sourceCallIds.addAll(p.sourceCallIds);
+                    return p.warnings.isEmpty() && p.sql.size() == 1 ? p.sql.iterator().next() : null;
+                }, r.sourceCallIds);
+                add(r, value);
+            } catch (Exception | LinkageError e) {
+                r.warnings.add("BUILDER_UNRESOLVED:" + e.getMessage());
+            }
+            return;
+        }
         String h = c.getCalleeMethodHash();
         if (!active.add(h)) {
             r.warnings.add("RETURN_CYCLE:" + h);
