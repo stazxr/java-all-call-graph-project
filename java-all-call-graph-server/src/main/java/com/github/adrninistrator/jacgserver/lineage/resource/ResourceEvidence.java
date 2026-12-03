@@ -8,7 +8,13 @@ public final class ResourceEvidence {
     public final ResolveStatus resourceResolveStatus;
     public final ResourceCall evidence;
     public final List<String> warnings;
+    public final FeignMetadata feignMetadata;
     public ResourceEvidence(ResourceType type, String name, String operation, String originalOperation, String ruleId, ResolveStatus status, ResourceCall call, List<String> warnings) {
+        this(type, name, operation, originalOperation, ruleId, status, call, warnings, null);
+    }
+
+    public ResourceEvidence(ResourceType type, String name, String operation, String originalOperation, String ruleId, ResolveStatus status, ResourceCall call, List<String> warnings, FeignMetadata metadata) {
+        this.feignMetadata = metadata;
         this.resourceType = Objects.requireNonNull(type);
         this.resourceResolveStatus = Objects.requireNonNull(status);
         if ((status == ResolveStatus.RESOLVED) != (name != null && !name.trim().isEmpty()) || (status != ResolveStatus.RESOLVED && name != null))

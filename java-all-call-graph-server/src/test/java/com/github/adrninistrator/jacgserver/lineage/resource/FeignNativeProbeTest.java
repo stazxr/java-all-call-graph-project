@@ -14,6 +14,10 @@ import org.junit.jupiter.api.Test;
 import java.nio.file.*;
 import java.util.*;
 
+/*
+-Dlineage.feign.jacgDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
+-Dlineage.feign.probe.result=target/feign-native-probe.json
+*/
 public class FeignNativeProbeTest {
     private static final String OWNER = "demo.lineage.FeignProbeService";
     private static final String FEIGN = "org.springframework.cloud.openfeign.FeignClient";
