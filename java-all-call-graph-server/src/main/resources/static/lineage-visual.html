@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全链路血缘分析</title>
+<style>* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    color: #172b43;
+    font: 14px system-ui
+}
+
+header {
+    background: #142b45;
+    color: white;
+    padding: 22px 32px;
+    font-size: 24px
+}
+
+header small {
+    font-size: 13px;
+    color: #b7cbe0
+}
+
+main {
+    padding: 20px;
+    max-width: 1800px;
+    margin: auto
+}
+
+section {
+    background: white;
+    border: 1px solid #dce4ee;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px
+}
+
+input, select, button {
+    font: inherit;
+    padding: 9px;
+    border: 1px solid #b9c8d8;
+    border-radius: 5px;
+    margin: 4px
+}
+
+input.wide {
+    width: min(650px, 95%)
+}
+
+button {
+    background: #185eaa;
+    color: white;
+    cursor: pointer
+}
+
+button:disabled {
+    opacity: .5
+}
+
+#metrics {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap
+}
+
+.metric {
+    flex: 1;
+    min-width: 120px;
+    background: white;
+    padding: 14px;
+    border: 1px solid #dce4ee;
+    border-radius: 8px
+}
+
+.metric strong {
+    display: block;
+    font-size: 28px
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns:minmax(0, 3fr) minmax(260px, 1fr);
+    gap: 14px;
+    margin-top: 14px
+}
+
+#viewport {
+    height: 540px;
+    overflow: auto;
+    background: #f8fafc;
+    border: 1px solid #dce4ee;
+    cursor: grab
+}
+
+#detail {
+    max-height: 620px;
+    overflow: auto;
+    overflow-wrap: anywhere
+}
+
+#detail h2 {
+    font-size: 16px
+}
+
+#detail h3 {
+    font-size: 14px;
+    margin: 14px 0 6px
+}
+
+#detail p {
+    margin: 6px 0
+}
+
+#detail pre {
+    background: #f3f6fa;
+    padding: 10px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+    word-break: break-word
+}
+
+#detail details {
+    margin: 10px 0
+}
+
+#detail summary {
+    cursor: pointer;
+    color: #185eaa
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 12px monospace
+}
+
+h2 {
+    font-size: 18px;
+    margin: 0 0 12px
+}
+
+#status {
+    color: #8b4b15;
+    white-space: pre-wrap
+}
+
+svg text {
+    pointer-events: none
+}
+
+svg g[role=button] {
+    cursor: pointer
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%
+}
+
+td, th {
+    text-align: left;
+    padding: 9px;
+    border-bottom: 1px solid #e4eaf0
+}
+
+small {
+    color: #64748b
+}
+
+@media (max-width: 850px) {
+    .workspace {
+        grid-template-columns:1fr
+    }
+}
+
+.help {
+    background: #f5f8fc;
+    border: 1px solid #dce4ee;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    color: #42566c;
+    line-height: 1.7
+}
+
+.help p {
+    margin: 5px 0
+}
+
+.help summary {
+    cursor: pointer;
+    color: #185eaa;
+    font-weight: 600
+}</style>
+<header>全链路血缘分析 <small>V0.6.4.2 · 静态变更影响</small></header>
+<main>
+    <section>
+        <div id="project">正在连接分析工程…</div>
+        <details class="help">
+            <summary>使用说明与分析边界</summary>
+            <p>本工具基于预先生成的 JACG
+                静态分析数据，查询代码变更可能影响的上游业务入口和下游数据库资源，不代表运行时必然执行。</p>
+            <p>方法查询适用于已知类名和方法名；变更行查询适用于已知 Java 源文件和变更行号。源码、JAR
+                与分析数据应来自同一次构建。</p>
+            <p>查询深度限制调用链层数（1–50），不是资源数量。未发现资源不等于不存在影响。</p></details>
+        <label>查询方式 <select id="mode">
+            <option value="method">方法查询</option>
+            <option value="line">变更行查询</option>
+        </select></label><label>深度 <input id="depth" type="number" min="1" max="50" value="15"
+                                            style="width:80px"></label>
+        <div id="methodBox"><p class="help">
+            输入完整类名:方法名，定位候选方法；若存在重载，选择具体签名后点击「分析所选方法」。</p><input class="wide"
+                                                                                                    id="method"
+                                                                                                    placeholder="完整类名:方法名，例如 demo.lineage.MixedLineageService:mixed">
+        </div>
+        <div id="lineBox" hidden>
+            <div class="help"><p>输入相对于配置源码根目录的 Java 文件路径及变更后的行号（从 1 开始）。工具先定位所在方法，再匹配
+                JACG 方法。</p>
+                <p><b>精确签名（FULL_SIGNATURE）</b>：按类名、方法名及参数类型匹配，无法确定时不自动降级。</p>
+                <p><b>类名+方法名（CLASS_METHOD）</b>：查找同类同名的全部重载候选，范围更宽；本页面仍需选择具体候选进行单方法查询。
+                </p>
+                <p>空行、注释及 import 变更行不单独触发分析。</p></div>
+            <input class="wide" id="file"
+                   placeholder="源码根目录相对路径，例如 src/main/java/demo/lineage/MixedLineageService.java"><input
+                id="line" type="number" min="1" placeholder="行号" style="width:90px"><select id="match">
+            <option value="FULL_SIGNATURE">精确签名（FULL_SIGNATURE）</option>
+            <option value="CLASS_METHOD">类名+方法名（CLASS_METHOD）</option>
+        </select></div>
+        <button id="locate">定位并分析</button>
+        <select id="candidate" style="max-width:95%"></select>
+        <button id="query">分析所选方法</button>
+        <div id="status" role="status"></div>
+    </section>
+    <div id="metrics"></div>
+    <p class="help">统计说明：上游 API、数据库表和存储过程为当前查询的汇总资源；SQL 证据为调用及 SQL
+        来源记录数，同一资源可能对应多条证据。</p>
+    <div class="workspace">
+        <section><h2>有效上下游血缘</h2><small>蓝色：上游
+            API　橙色：目标方法　绿色：数据库资源　灰色：有效路径上的中间方法。无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。</small>
+            <div>
+                <button id="minus">−</button>
+                <button id="plus">＋</button>
+                <button id="reset">原始比例</button>
+            </div>
+            <div id="viewport">
+                <svg id="graph" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+        </section>
+        <section id="detail"><h2>节点详情</h2>
+            <p>点击图中节点查看调用证据。</p></section>
+    </div>
+    <section><h2>资源影响汇总</h2>
+        <p class="help">汇总当前方法可能关联的业务入口、数据库表及操作类型、存储过程名称。点击图中节点可查看具体证据。</p>
+        <div id="resources"></div>
+    </section>
+    <section><h2>分析边界与未解析诊断</h2>
+        <p class="help">动态 SQL
+            等无法确定的内容保留诊断；存储过程仅识别名称，不分析内部逻辑。普通无效分支仅在页面隐藏，原始分析数据仍保留。</p>
+        <div id="warnings"></div>
+    </section>
+</main>
+<script>
+    const $ = id => document.getElementById(id), api = 'api/v1/lineage-visual/';
+    let zoom = 1, baseW = 0, baseH = 0;
+
+    function el(tag, text, parent) {
+        const e = document.createElement(tag);
+        e.textContent = text;
+        parent.append(e);
+        return e
+    }
+
+    async function req(path, p = {}) {
+        const r = await fetch(api + path + '?' + new URLSearchParams(p));
+        if (!r.ok) {
+            let msg = 'HTTP ' + r.status;
+            try {
+                msg = (await r.json()).message || msg
+            } catch (e) {
+            }
+            throw Error(msg)
+        }
+        return r.json()
+    }
+
+    function clear() {
+        for (const id of ['metrics', 'graph', 'resources', 'warnings', 'detail']) $(id).replaceChildren()
+    }
+
+    async function work(fn) {
+        $('locate').disabled = $('query').disabled = true;
+        $('status').textContent = '正在查询静态分析数据…';
+        clear();
+        try {
+            await fn();
+            $('status').textContent = '完成'
+        } catch (e) {
+            $('status').textContent = e.message
+        } finally {
+            $('locate').disabled = $('query').disabled = false
+        }
+    }
+
+    function options(rows) {
+        $('candidate').replaceChildren();
+        for (const r of rows) {
+            const o = el('option', r.signature || r.fullMethod, $('candidate'));
+            o.value = r.signature || r.fullMethod
+        }
+    }
+
+    function invalidate() {
+        $('candidate').replaceChildren();
+        clear();
+        $('status').textContent = '请重新定位'
+    }
+
+    $('mode').onchange = () => {
+        $('methodBox').hidden = $('mode').value !== 'method';
+        $('lineBox').hidden = !$('methodBox').hidden;
+        invalidate()
+    };
+    for (const id of ['method', 'file', 'line', 'match']) $(id).oninput = invalidate;
+    $('locate').onclick = () => work(async () => {
+        options([]);
+        let rows;
+        if ($('mode').value === 'method') rows = await req('methods', {method: $('method').value.trim()}); else {
+            const r = await req('locate', {
+                file: $('file').value.trim(),
+                line: $('line').value,
+                mode: $('match').value
+            });
+            rows = r.queryTargets || [];
+            if (!rows.length) throw Error('未定位到可查询方法：' + JSON.stringify({
+                changedMethods: r.changedMethods,
+                unresolved: r.unresolvedChanges,
+                skipped: r.skippedChanges
+            }));
+        }
+        options(rows);
+        if (!rows.length) throw Error('未找到方法，请输入完整类名');
+        if (rows.length === 1) await query(); else el('p', '存在多个候选，请选择方法后点击分析。', $('detail'))
+    });
+    $('query').onclick = () => work(query);
+
+    async function query() {
+        if (!$('candidate').value) throw Error('请先定位方法');
+        render(await req('query', {method: $('candidate').value, depth: $('depth').value}))
+    }
+
+    function svg(tag, attrs, parent) {
+        const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+        parent.append(e);
+        return e
+    }
+
+    function detail(n) {
+        const p = $('detail');
+        p.replaceChildren();
+        el('h2', n.method || n.label, p);
+        if (n.incoming?.length) {
+            el('h3', '调用位置', p);
+            for (const e of n.incoming) el('p', '调用编号 ' + e.callId + ' · 行 ' + e.lineNumber, p)
+        }
+        for (const d of n.details || []) {
+            el('h3', d.type || '资源证据', p);
+            if (d.source) el('p', '来源：' + d.source, p);
+            if (d.parseStatus) el('p', '解析状态：' + d.parseStatus, p);
+            for (const [name, ops] of Object.entries(d.tables || {})) el('p', '表：' + name + ' · ' + ops.join(' / '), p);
+            for (const name of d.procedures || []) el('p', '存储过程：' + name, p);
+            if (d.sql) el('pre', d.sql, p);
+            if (d.executionCallId != null) el('p', '执行调用编号：' + d.executionCallId, p);
+            if (d.callPath?.length) el('p', '调用路径：' + d.callPath.join(' → '), p);
+            for (const w of d.warnings || []) el('p', '诊断：' + w, p);
+            const more = el('details', '', p);
+            el('summary', '原始证据（展开查看）', more);
+            el('pre', JSON.stringify(d, null, 2), more)
+        }
+        if (!n.details?.length) el('p', n.id === 'root' ? '目标方法' : '有效调用路径节点', p)
+    }
+
+    function prune(nodes, edges, root) {
+        const keep = new Set([root]);
+        const walk = (start, reverse) => {
+            const seen = new Set([start]), queue = [start];
+            for (let i = 0; i < queue.length; i++) {
+                const id = queue[i];
+                keep.add(id);
+                if (id === root) continue;
+                for (const e of edges) {
+                    const next = reverse ? (e.b === id ? e.a : null) : (e.a === id ? e.b : null);
+                    if (next != null && !seen.has(next)) {
+                        seen.add(next);
+                        queue.push(next)
+                    }
+                }
+            }
+        };
+        for (const n of nodes.values()) {
+            if (n.row < 0 && n.types?.includes('API')) walk(n.id, false);
+            if (n.resource) walk(n.id, true)
+        }
+        for (const id of nodes.keys()) if (!keep.has(id)) nodes.delete(id);
+        return edges.filter(e => keep.has(e.a) && keep.has(e.b))
+    }
+
+    function resize() {
+        const g = $('graph');
+        g.setAttribute('width', baseW * zoom);
+        g.setAttribute('height', baseH * zoom)
+    }
+
+    $('plus').onclick = () => {
+        zoom = Math.min(2, zoom * 1.2);
+        resize()
+    };
+    $('minus').onclick = () => {
+        zoom = Math.max(.2, zoom / 1.2);
+        resize()
+    };
+    $('reset').onclick = () => {
+        zoom = 1;
+        resize()
+    };
+
+    function render(r) {
+        const s = r.impactSummary || {}, nodes = new Map();
+        let edges = [];
+        const root = 'root';
+        for (const [k, sign] of [['upstream', -1], ['downstream', 1]]) {
+            const g = r[k];
+            const ids = new Map();
+            for (const n of g.nodes) {
+                const id = n.level === 0 ? root : k + ':' + n.id;
+                ids.set(n.id, id);
+                if (!nodes.has(id)) nodes.set(id, {
+                    ...n,
+                    id,
+                    row: sign * n.level,
+                    details: [...(n.details || [])],
+                    incoming: []
+                }); else if (id === root) nodes.get(id).details.push(...(n.details || []))
+            }
+            for (const e of g.edges) {
+                const a = ids.get(e.source), b = ids.get(e.target);
+                if (a && b) {
+                    edges.push({...e, a, b});
+                    nodes.get(b).incoming.push(e)
+                }
+            }
+        }
+        let max = Math.max(0, ...Array.from(nodes.values(), n => n.row));
+        for (const ev of s.sqlEvidence || []) {
+            const n = nodes.get('downstream:' + ev.nodeId) || ((r.downstream.nodes.find(x => x.id === ev.nodeId)?.level === 0) ? nodes.get(root) : null);
+            if (!n) continue;
+            const d = ev.detail;
+            if (!n.details.some(x => JSON.stringify(x) === JSON.stringify(d))) n.details.push(d);
+            for (const [type, items] of [['表', Object.keys(d.tables || {})], ['过程', d.procedures || []]]) for (const name of items) {
+                const id = 'resource:' + type + ':' + name;
+                if (!nodes.has(id)) nodes.set(id, {
+                    id,
+                    row: max + 1,
+                    label: name,
+                    method: name,
+                    resource: true,
+                    details: [],
+                    incoming: []
+                });
+                nodes.get(id).details.push(d);
+                if (!edges.some(e => e.a === n.id && e.b === id)) edges.push({a: n.id, b: id, resource: true})
+            }
+        }
+        edges = prune(nodes, edges, root);
+        for (const n of nodes.values()) {
+            const seen = new Set();
+            n.details = n.details.filter(d => {
+                const key = JSON.stringify(d);
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true
+            })
+        }
+        for (const [label, v] of [['上游 API', (s.apis || []).length], ['数据库表', (s.tables || []).length], ['存储过程', (s.procedures || []).length], ['SQL 证据', (s.sqlEvidence || []).length]]) {
+            const m = el('div', '', $('metrics'));
+            m.className = 'metric';
+            el('span', label, m);
+            el('strong', v, m)
+        }
+        const groups = new Map();
+        for (const n of nodes.values()) {
+            if (!groups.has(n.row)) groups.set(n.row, []);
+            groups.get(n.row).push(n)
+        }
+        const rows = [...groups.keys()].sort((a, b) => a - b);
+        baseW = Math.max(760, ...[...groups.values()].map(a => a.length * 250 + 40));
+        baseH = rows.length * 115 + 40;
+        rows.forEach((row, i) => {
+            const list = groups.get(row);
+            list.forEach((n, j) => {
+                n.x = baseW / 2 + (j - (list.length - 1) / 2) * 250;
+                n.y = 65 + i * 115
+            })
+        });
+        const g = $('graph');
+        g.setAttribute('viewBox', `0 0 ${baseW} ${baseH}`);
+        zoom = Math.min(1, Math.max(.3, $('viewport').clientWidth / baseW));
+        resize();
+        const defs = svg('defs', {}, g), marker = svg('marker', {
+            id: 'arr',
+            markerWidth: 8,
+            markerHeight: 8,
+            refX: 7,
+            refY: 3,
+            orient: 'auto'
+        }, defs);
+        svg('path', {d: 'M0 0 L7 3 L0 6Z', fill: '#8295aa'}, marker);
+        for (const e of edges) {
+            const a = nodes.get(e.a), b = nodes.get(e.b);
+            if (!a || !b) continue;
+            const y1 = a.y + 28, y2 = b.y - 29, mid = (y1 + y2) / 2;
+            svg('path', {
+                d: `M${a.x} ${y1} C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${y2}`,
+                fill: 'none',
+                stroke: '#8295aa',
+                'stroke-width': 1.5,
+                'stroke-dasharray': e.resource ? '5 4' : 'none',
+                'marker-end': 'url(#arr)'
+            }, g)
+        }
+        for (const n of nodes.values()) {
+            const color = n.id === root ? '#b7791f' : n.resource || n.types?.includes('MYBATIS') || n.details?.some(d => d.type === 'JDBC') ? '#087f73' : n.types?.includes('API') ? '#2563eb' : '#64748b';
+            const a = svg('g', {role: 'button', tabindex: 0}, g);
+            svg('rect', {
+                x: n.x - 108,
+                y: n.y - 28,
+                width: 216,
+                height: 56,
+                rx: 7,
+                fill: '#fff',
+                stroke: color,
+                'stroke-width': n.id === root ? 3 : 1.5
+            }, a);
+            const method = n.method || '', short = method.includes(':') ? method.split(':')[1].split('(')[0] : method;
+            svg('text', {
+                x: n.x,
+                y: n.y - 4,
+                'text-anchor': 'middle',
+                fill: color,
+                'font-size': 13,
+                'font-weight': 600
+            }, a).textContent = short.length > 27 ? short.slice(0, 26) + '…' : short;
+            svg('text', {
+                x: n.x,
+                y: n.y + 15,
+                'text-anchor': 'middle',
+                fill: '#64748b',
+                'font-size': 11
+            }, a).textContent = n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
+            svg('title', {}, a).textContent = method;
+            a.onclick = () => detail(n);
+            a.onkeydown = e => {
+                if (e.key === 'Enter') detail(n)
+            }
+        }
+        if (nodes.has(root)) detail(nodes.get(root));
+        if (nodes.size === 1) el('p', '当前查询范围内未发现可展示的上游 API 或下游数据库资源。', $('detail'));
+        $('viewport').scrollTop = 0;
+        $('viewport').scrollLeft = 0;
+        const table = el('table', '', $('resources'));
+        for (const [type, items] of [['API', s.apis || []], ['数据库表', s.tables || []], ['存储过程', s.procedures || []]]) for (const item of items) {
+            const tr = el('tr', '', table);
+            el('td', type, tr);
+            el('td', typeof item === 'string' ? item : item.tableName || JSON.stringify(item), tr);
+            el('td', (item.operations || []).join(' / '), tr)
+        }
+        for (const w of r.warnings || []) el('p', w, $('warnings'));
+        for (const u of s.unresolvedResources || []) el('pre', JSON.stringify(u, null, 2), $('warnings'));
+        if (!(s.unresolvedResources || []).length) el('p', '当前查询未报告未解析资源（不代表完整覆盖）。', $('warnings'))
+    }
+
+    req('config').then(c => $('project').textContent = '分析工程：' + c.name + ' · ' + c.dialect).catch(e => $('project').textContent = '接口未启用或连接失败：' + e.message);
+</script>
+</html>

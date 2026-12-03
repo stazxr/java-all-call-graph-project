@@ -89,6 +89,11 @@ public final class ChangeAnalysisService {
         if (!Files.isDirectory(root)) throw new IOException("Not a source directory: " + root);
         Path input = outputBase.resolve(type).resolve(branch + "_" + version + "_" + ds + ".log");
         JsonNode changes = json.readTree(input.toFile());
+        return analyzeChanges(root, changes, type, branch, version, ds, input.toString());
+    }
+
+    public Map<String, Object> analyzeChanges(Path root, JsonNode changes, String type, String branch, String version, String ds, String input) throws IOException {
+        root = root.toRealPath();
         if (changes == null || !changes.isObject()) throw new IOException("Expected JSON object");
         List<Map<String, Object>> unresolved = new ArrayList<>(), skipped = new ArrayList<>();
         Map<String, Map<String, Object>> methods = new LinkedHashMap<>();
@@ -141,6 +146,10 @@ public final class ChangeAnalysisService {
                         issue(skipped, file, row, "COMMENT_OR_BLANK");
                         continue;
                     }
+                    if (cu.getImports().stream().anyMatch(i -> contains(i, line))) {
+                        issue(skipped, file, row, "IMPORT_CHANGE");
+                        continue;
+                    }
                     List<CallableDeclaration<?>> candidates = new ArrayList<>();
                     for (MethodDeclaration m : cu.findAll(MethodDeclaration.class))
                         if (contains(m, line)) candidates.add(m);
@@ -178,7 +187,7 @@ public final class ChangeAnalysisService {
                 unresolved.add(map("filePath", file, "reason", "SOURCE_READ_FAILED", "message", ex.getMessage(), "added", added));
             }
         }
-        return map("type", type, "branch", branch, "version", version, "date", ds, "sourceRoot", root.toString(), "changeFile", input.toString(), "status", unresolved.isEmpty() ? "SUCCESS" : "PARTIAL", "changedMethods", new ArrayList<>(methods.values()), "unresolvedChanges", unresolved, "skippedChanges", skipped, "statistics", map("files", changes.size(), "methods", methods.size(), "unresolvedRecords", unresolved.size(), "skippedRecords", skipped.size()));
+        return map("type", type, "branch", branch, "version", version, "date", ds, "sourceRoot", root.toString(), "changeFile", input, "status", unresolved.isEmpty() ? "SUCCESS" : "PARTIAL", "changedMethods", new ArrayList<>(methods.values()), "unresolvedChanges", unresolved, "skippedChanges", skipped, "statistics", map("files", changes.size(), "methods", methods.size(), "unresolvedRecords", unresolved.size(), "skippedRecords", skipped.size()));
     }
 
     public void write(Path output, Map<String, Object> result) throws IOException {

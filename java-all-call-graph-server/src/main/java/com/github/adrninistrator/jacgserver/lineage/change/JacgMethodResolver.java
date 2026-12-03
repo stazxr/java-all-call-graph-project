@@ -47,7 +47,10 @@ public final class JacgMethodResolver {
     }
 
     public ObjectNode resolve(Path input, String directory, MethodMatcher.Mode mode) throws IOException {
-        JsonNode raw = json.readTree(input.toFile());
+        return resolve(json.readTree(input.toFile()), directory, mode);
+    }
+
+    public ObjectNode resolve(JsonNode raw, String directory, MethodMatcher.Mode mode) throws IOException {
         if (raw == null || !raw.isObject() || !raw.path("changedMethods").isArray())
             throw new IOException("Invalid changed-methods.json");
         ObjectNode result = ((ObjectNode) raw).deepCopy();
