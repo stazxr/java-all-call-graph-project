@@ -30,34 +30,49 @@ public final class JdbcExtractor {
         return c.method.contains("(java.lang.String,") || c.method.endsWith("(java.lang.String)");
     }
 
-    private void emit(Result r, Call e, Call s) {
+    private void emit(Result r, Call e, Call s, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver) {
+        if (resolver != null) {
+            JdbcSqlSourceResolver.Resolution x = resolver.apply(s.id);
+            for (String w : x.warnings) r.warn(e, w);
+            r.sourceResolutions.put(s.id, x);
+            for (String sql : x.sql) parse(r, e, s, sql);
+            return;
+        }
         if (!s.arg.complete()) {
             r.warn(e, "SQL_SOURCE_UNRESOLVED:" + s.id);
             return;
         }
         for (String sql : new LinkedHashSet<>(s.arg.constants)) {
-            if (sql == null || sql.trim().isEmpty()) {
-                r.warn(e, "EMPTY_SQL:" + s.id);
-                continue;
-            }
-            SqlLineageResult p = new DruidSqlDialectParser().parse(sql, dialect);
-            r.evidence.add(new Evidence(e, s, p));
-            r.pairs.addAll(p.pairs());
-            r.procedures.addAll(p.procedures);
-            if (p.status != SqlParseStatus.SUCCESS) r.warn(e, "SQL_PARSE_" + p.status + ":" + s.id);
+            parse(r, e, s, sql);
         }
     }
 
-    private void prepared(Result r, Call e, Map<Integer, Call> seen) {
+    private void parse(Result r, Call e, Call s, String sql) {
+        if (sql == null || sql.trim().isEmpty()) {
+            r.warn(e, "EMPTY_SQL:" + s.id);
+            return;
+        }
+        SqlLineageResult p = new DruidSqlDialectParser().parse(sql, dialect);
+        r.evidence.add(new Evidence(e, s, p));
+        r.pairs.addAll(p.pairs());
+        r.procedures.addAll(p.procedures);
+        if (p.status != SqlParseStatus.SUCCESS) r.warn(e, "SQL_PARSE_" + p.status + ":" + s.id);
+    }
+
+    private void prepared(Result r, Call e, Map<Integer, Call> seen, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver) {
         if (e.receiver.returns.isEmpty() || !e.receiver.args.isEmpty()) r.warn(e, "PREPARED_RECEIVER_UNRESOLVED");
         for (Integer id : e.receiver.returns) {
             Call s = seen.get(id);
             if (s == null || !prepare(s)) r.warn(e, "PREPARE_SOURCE_UNRESOLVED:" + id);
-            else emit(r, e, s);
+            else emit(r, e, s, resolver);
         }
     }
 
     public Result extract(List<Call> input) {
+        return extract(input, null);
+    }
+
+    public Result extract(List<Call> input, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver) {
         Result r = new Result();
         List<Call> calls = new ArrayList<>(input);
         calls.sort(Comparator.comparingInt(c -> c.id));
@@ -91,16 +106,16 @@ public final class JdbcExtractor {
                 }
                 boolean preparedBatch = false;
                 for (Call a : batch.remove(key)) {
-                    if (stringArg(a)) emit(r, c, a);
+                    if (stringArg(a)) emit(r, c, a, resolver);
                     else preparedBatch = true;
                 }
-                if (preparedBatch) prepared(r, c, seen);
+                if (preparedBatch) prepared(r, c, seen, resolver);
                 uncertain.add(key);
                 continue;
             }
             if (Arrays.asList("execute", "executeQuery", "executeUpdate", "executeLargeUpdate").contains(n)) {
-                if (stringArg(c)) emit(r, c, c);
-                else if (c.method.endsWith("()")) prepared(r, c, seen);
+                if (stringArg(c)) emit(r, c, c, resolver);
+                else if (c.method.endsWith("()")) prepared(r, c, seen, resolver);
                 else r.warn(c, "JDBC_OVERLOAD_UNSUPPORTED");
             }
         }
@@ -161,6 +176,7 @@ public final class JdbcExtractor {
     }
 
     public static final class Result {
+        public final Map<Integer, JdbcSqlSourceResolver.Resolution> sourceResolutions = new TreeMap<>();
         public final List<Evidence> evidence = new ArrayList<>();
         public final Map<Integer, Set<String>> unresolved = new TreeMap<>();
         public final Set<String> pairs = new TreeSet<>(), procedures = new TreeSet<>();
