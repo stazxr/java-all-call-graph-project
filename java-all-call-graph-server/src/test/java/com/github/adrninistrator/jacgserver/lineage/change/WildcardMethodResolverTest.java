@@ -29,4 +29,19 @@ public class WildcardMethodResolverTest {
         CompilationUnit generic = StaticJavaParser.parse("class Service<T> {}");
         assertThrows(IllegalArgumentException.class, () -> JacgMethodResolver.qualify("T", generic, q -> true));
     }
+
+    @Test
+    public void nestedExplicitImport() {
+        CompilationUnit cu = StaticJavaParser.parse("package demo; import demo.Outer.Inner; class Service {}");
+        Set<String> index = new HashSet<>(Arrays.asList("demo.Outer$Inner"));
+        assertEquals("demo.Outer$Inner", JacgMethodResolver.qualify("Inner", cu, index::contains));
+        assertEquals("demo.Outer$Inner[]", JacgMethodResolver.qualify("Inner...", cu, index::contains));
+        String sig = "demo.Service:run(demo.Outer$Inner)";
+        assertEquals(Collections.singletonList(sig), MethodMatcher.select(MethodMatcher.Mode.FULL_SIGNATURE, "demo.Service", "run", Collections.singletonList(JacgMethodResolver.qualify("Inner", cu, index::contains)), Collections.singletonList(sig)));
+        index.add("demo.Outer.Inner");
+        assertThrows(IllegalArgumentException.class, () -> JacgMethodResolver.qualify("Inner", cu, index::contains));
+        assertEquals("demo.Outer.Inner", JacgMethodResolver.qualify("Inner", cu, q -> false));
+        CompilationUnit ordinary = StaticJavaParser.parse("import java.sql.Statement; class Service {}");
+        assertEquals("java.sql.Statement", JacgMethodResolver.qualify("Statement", ordinary, q -> false));
+    }
 }

@@ -84,13 +84,16 @@ public class LineageService {
     }
 
     public Map<String, Object> queryDirectories(String up, String down, String signature, int depth) {
-        return queryInternal(up, down, signature, depth, null);
+        Map<String, Object> result = queryInternal(up, down, signature, depth, null);
+        ResourceLineageIntegration.attach(result, down, engine);
+        return result;
     }
 
     public synchronized Map<String, Object> query(ServiceLineageContext context, String signature, int depth) {
         Map<String, Object> result = queryInternal(context.upDir, context.downDir, signature, depth, context.sqlService);
         JdbcLineageIntegration.attach(result, context, engine);
         LineageImpactAssembler.assemble(result, context);
+        ResourceLineageIntegration.attach(result, context.downDir, engine);
         return result;
     }
 
@@ -120,8 +123,7 @@ public class LineageService {
             Map<String, List<String>> apis = new HashMap<>();
             if (up) for (SpringControllerInfo c : spring.queryAllControllerInfo())
                 apis.computeIfAbsent(c.getFullMethod() + ":" + c.getReturnType(), k -> new ArrayList<>()).add(c.getShowUri());
-            List<String> clients = up ? Collections.emptyList() : annotations.queryClassesWithAnnotation(false, "org.springframework.cloud.openfeign.FeignClient");
-            Set<String> feign = clients == null ? Collections.emptySet() : new HashSet<>(clients);
+            Set<String> feign = Collections.emptySet(); // Feign is classified by call-site integration.
             for (List<? extends MethodCallLineData> lines : graphs.values()) {
                 List<Map<String, Object>> stack = new ArrayList<>();
                 for (MethodCallLineData line : lines) {
