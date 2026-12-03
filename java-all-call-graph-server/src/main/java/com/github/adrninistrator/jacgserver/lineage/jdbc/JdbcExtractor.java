@@ -47,7 +47,7 @@ public final class JdbcExtractor {
         }
     }
 
-    private void parse(Result r, Call e, Call s, String sql) {
+    void parse(Result r, Call e, Call s, String sql) {
         if (sql == null || sql.trim().isEmpty()) {
             r.warn(e, "EMPTY_SQL:" + s.id);
             return;
@@ -73,6 +73,10 @@ public final class JdbcExtractor {
     }
 
     public Result extract(List<Call> input, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver) {
+        return extract(input, resolver, null);
+    }
+
+    public Result extract(List<Call> input, java.util.function.IntFunction<JdbcSqlSourceResolver.Resolution> resolver, java.util.function.BiConsumer<Call, Result> receiverResolver) {
         Result r = new Result();
         List<Call> calls = new ArrayList<>(input);
         calls.sort(Comparator.comparingInt(c -> c.id));
@@ -115,8 +119,10 @@ public final class JdbcExtractor {
             }
             if (Arrays.asList("execute", "executeQuery", "executeUpdate", "executeLargeUpdate").contains(n)) {
                 if (stringArg(c)) emit(r, c, c, resolver);
-                else if (c.method.endsWith("()")) prepared(r, c, seen, resolver);
-                else r.warn(c, "JDBC_OVERLOAD_UNSUPPORTED");
+                else if (c.method.endsWith("()")) {
+                    if (receiverResolver != null) receiverResolver.accept(c, r);
+                    else prepared(r, c, seen, resolver);
+                } else r.warn(c, "JDBC_OVERLOAD_UNSUPPORTED");
             }
         }
         return r;
@@ -176,6 +182,7 @@ public final class JdbcExtractor {
     }
 
     public static final class Result {
+        public final Map<Integer, JdbcSqlSourceResolver.Resolution> receiverResolutions = new TreeMap<>();
         public final Map<Integer, JdbcSqlSourceResolver.Resolution> sourceResolutions = new TreeMap<>();
         public final List<Evidence> evidence = new ArrayList<>();
         public final Map<Integer, Set<String>> unresolved = new TreeMap<>();

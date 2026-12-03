@@ -137,9 +137,110 @@ public final class JdbcSqlSourceResolver {
         }
     }
 
+    /**
+     * Receiver resolution is separate from string resolution; each creation retains its frame.
+     */
+    private void objectArg(Frame f, int id, int seq, Resolution out, Set<String> active, int depth, JdbcExtractor.Call execution, JdbcExtractor.Result result, JdbcExtractor extractor) {
+        if (limit(out, depth)) return;
+        if (call(f, id) == null) {
+            out.warnings.add("INVALID_OBJECT_CALL:" + id);
+            return;
+        }
+        out.sourceCallIds.add(id);
+        Map<Integer, List<WriteDbData4MethodCallInfo>> groups = new TreeMap<>();
+        List<WriteDbData4MethodCallInfo> rows = info.queryMethodCallInfo(id);
+        if (rows != null) for (WriteDbData4MethodCallInfo x : rows)
+            if (x.getObjArgsSeq() == seq) groups.computeIfAbsent(x.getSeq(), k -> new ArrayList<>()).add(x);
+        if (groups.isEmpty()) out.warnings.add("OBJECT_SOURCE_MISSING:" + id + ":" + seq);
+        for (List<WriteDbData4MethodCallInfo> group : groups.values()) {
+            boolean found = false;
+            for (WriteDbData4MethodCallInfo x : group) {
+                String t = x.getType();
+                if ("mas".equals(t)) {
+                    found = true;
+                    int n = Integer.parseInt(x.getTheValue());
+                    if (f.parent == null) out.warnings.add("ROOT_OBJECT_ARG_UNRESOLVED:" + n);
+                    else
+                        objectArg(f.parent, f.entry.getCallId(), n, out, active, depth + 1, execution, result, extractor);
+                } else if ("mcrci".equals(t)) {
+                    found = true;
+                    objectReturn(f, Integer.parseInt(x.getTheValue()), out, active, depth + 1, execution, result, extractor);
+                } else if (!"nov".equals(t)) out.warnings.add("UNSUPPORTED_OBJECT_TYPE:" + t);
+            }
+            if (!found) out.warnings.add("OBJECT_SOURCE_UNRESOLVED:" + id + ":" + seq);
+        }
+    }
+
+    private void objectReturn(Frame f, int id, Resolution out, Set<String> active, int depth, JdbcExtractor.Call execution, JdbcExtractor.Result result, JdbcExtractor extractor) {
+        if (limit(out, depth)) return;
+        WriteDbData4MethodCall c = call(f, id);
+        if (c == null) {
+            out.warnings.add("INVALID_OBJECT_RETURN:" + id);
+            return;
+        }
+        out.sourceCallIds.add(id);
+        String m = c.getCalleeFullMethod();
+        if (m.startsWith("java.sql.Connection:prepareStatement(java.lang.String,") || m.equals("java.sql.Connection:prepareStatement(java.lang.String)") || m.startsWith("java.sql.Connection:prepareCall(java.lang.String,") || m.equals("java.sql.Connection:prepareCall(java.lang.String)")) {
+            Resolution sql = new Resolution();
+            arg(f, id, 1, sql, 0, new HashSet<String>());
+            out.sourceCallIds.addAll(sql.sourceCallIds);
+            out.warnings.addAll(sql.warnings);
+            JdbcExtractor.Call source = new JdbcExtractor.Call(id, c.getCallerLineNumber(), m, null, null);
+            // Do not merge different creation contexts before parsing; deduplicate identical evidence only.
+            for (String value : sql.sql) {
+                if (out.sql.size() >= 64 && !out.sql.contains(value)) {
+                    out.warnings.add("CANDIDATE_LIMIT");
+                    continue;
+                }
+                out.sql.add(value);
+                boolean duplicate = false;
+                for (JdbcExtractor.Evidence ev : result.evidence)
+                    if (ev.executionCallId == execution.id && ev.sqlCallId == id && value.equals(ev.parsed.originalSql)) {
+                        duplicate = true;
+                        break;
+                    }
+                if (!duplicate) extractor.parse(result, execution, source, value);
+            }
+            return;
+        }
+        String h = c.getCalleeMethodHash();
+        if (!active.add(h)) {
+            out.warnings.add("OBJECT_RETURN_CYCLE:" + h);
+            return;
+        }
+        try {
+            Frame child = new Frame(h, f, c);
+            boolean found = false;
+            for (WriteDbData4MethodReturnArgSeq a : returns.queryMethodReturnArgSeq(m, c.getRawReturnType())) {
+                found = true;
+                if (a.getEquivalentConversion() != 0) out.warnings.add("OBJECT_RETURN_CONVERSION_UNSUPPORTED");
+                else objectArg(f, id, a.getReturnArgSeq(), out, active, depth + 1, execution, result, extractor);
+            }
+            for (WriteDbData4MethodReturnCallId a : returns.queryMethodReturnCallId(h)) {
+                found = true;
+                if (a.getEquivalentConversion() != 0) out.warnings.add("OBJECT_RETURN_CONVERSION_UNSUPPORTED");
+                else objectReturn(child, a.getReturnCallId(), out, active, depth + 1, execution, result, extractor);
+            }
+            if (!returns.queryMethodReturnConstValue(h).isEmpty())
+                out.warnings.add("OBJECT_RETURN_CONSTANT_UNSUPPORTED");
+            if (!returns.queryMethodReturnFieldInfo(m, c.getRawReturnType()).isEmpty())
+                out.warnings.add("OBJECT_RETURN_FIELD_UNSUPPORTED");
+            if (!found) out.warnings.add("OBJECT_RETURN_UNRESOLVED:" + id);
+        } finally {
+            active.remove(h);
+        }
+    }
+
     public JdbcExtractor.Result extract(String root, List<Integer> path, JacgJdbcReader reader, com.github.adrninistrator.jacgserver.lineage.sql.SqlDialect dialect) {
         Frame f = frame(root, path);
-        return new JdbcExtractor(dialect).extract(reader.read(f.hash), id -> resolve(root, path, id));
+        JdbcExtractor extractor = new JdbcExtractor(dialect);
+        return extractor.extract(reader.read(f.hash), id -> resolve(root, path, id), (execution, result) -> {
+            Resolution out = new Resolution();
+            objectArg(f, execution.id, 0, out, new HashSet<String>(), 0, execution, result, extractor);
+            result.receiverResolutions.put(execution.id, out);
+            for (String w : out.warnings) result.warn(execution, w);
+            if (out.sql.isEmpty()) result.warn(execution, "PREPARED_RECEIVER_UNRESOLVED");
+        });
     }
 
     static final class Frame {
