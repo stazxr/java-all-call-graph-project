@@ -16,6 +16,10 @@ import static org.junit.jupiter.api.Assertions.*;
 public class JdbcBatchAcceptanceTest {
     @Test
     public void acceptance() throws Exception {
+        run(Paths.get(System.getProperty("lineage.jdbc.batch.acceptance.result", "target/jdbc-batch-acceptance.json")));
+    }
+
+    public void run(Path out) throws Exception {
         String dir = System.getProperty("lineage.jdbc.jacgDir");
         assertNotNull(dir);
         String[][] cases = {
@@ -33,7 +37,7 @@ public class JdbcBatchAcceptanceTest {
         report.put("failures", failures);
         try (MethodInfoHandler mh = new MethodInfoHandler(new ConfigureWrapper(false, dir)); MethodCallHandler ch = new MethodCallHandler(new ConfigureWrapper(false, dir)); MethodCallInfoHandler ih = new MethodCallInfoHandler(new ConfigureWrapper(false, dir)); MethodArgReturnHandler rh = new MethodArgReturnHandler(new ConfigureWrapper(false, dir))) {
             JdbcBytecodeReader bytecode = new JdbcBytecodeReader(Paths.get(System.getProperty("lineage.jdbc.demoJar")), mh, ch, ih);
-            JdbcSqlSourceResolver resolver = new JdbcSqlSourceResolver(ch, ih, rh, new JdbcBuilderResolver(bytecode), new JdbcBatchResolver(bytecode, ch, ih));
+            JdbcSqlSourceResolver resolver = JdbcAcceptanceSupport.resolver(mh, ch, ih, rh);
             JacgJdbcReader reader = new JacgJdbcReader(ch, ih);
             for (String[] a : cases) {
                 try {
@@ -68,7 +72,6 @@ public class JdbcBatchAcceptanceTest {
                 }
             }
         }
-        Path out = Paths.get(System.getProperty("lineage.jdbc.batch.acceptance.result", "target/jdbc-batch-acceptance.json"));
         Files.createDirectories(out.toAbsolutePath().getParent());
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out.toFile(), report);
         assertTrue(failures.isEmpty(), failures.toString());

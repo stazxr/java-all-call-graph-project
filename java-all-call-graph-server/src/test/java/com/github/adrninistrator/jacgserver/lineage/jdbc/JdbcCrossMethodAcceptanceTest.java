@@ -13,13 +13,13 @@ import java.nio.file.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/*
--Dlineage.jdbc.jacgDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
--Dlineage.jdbc.cross.result=target/jdbc-cross-method-acceptance.json
-*/
 public class JdbcCrossMethodAcceptanceTest {
     @Test
     public void acceptance() throws Exception {
+        run(Paths.get(System.getProperty("lineage.jdbc.cross.result", "target/jdbc-cross-method-acceptance.json")));
+    }
+
+    public void run(Path out) throws Exception {
         String dir = System.getProperty("lineage.jdbc.jacgDir");
         assertNotNull(dir);
         Map<String, Object> report = new LinkedHashMap<>();
@@ -27,7 +27,7 @@ public class JdbcCrossMethodAcceptanceTest {
         report.put("failures", failures);
         String[][] cases = {{"p09", "executeArg", "SUCCESS", "probe_arg"}, {"p10", "", "SUCCESS", "probe_return"}, {"r01", "", "SUCCESS", "return_const"}, {"r02", "", "SUCCESS", "return_arg"}, {"r03", "", "SUCCESS", "return_const"}, {"r04", "", "SUCCESS", "return_a,return_b"}, {"r05", "relay,sink", "SUCCESS", "return_relay"}, {"r06a", "sink", "SUCCESS", "return_caller_a"}, {"r06b", "sink", "SUCCESS", "return_caller_b"}, {"r07", "", "PARTIAL", "return_recursive"}, {"r08", "runPrepared", "SUCCESS", "return_prepared"}, {"r09", "sink", "UNRESOLVED", ""}};
         try (MethodInfoHandler mh = new MethodInfoHandler(new ConfigureWrapper(false, dir)); MethodCallHandler ch = new MethodCallHandler(new ConfigureWrapper(false, dir)); MethodCallInfoHandler ih = new MethodCallInfoHandler(new ConfigureWrapper(false, dir)); MethodArgReturnHandler rh = new MethodArgReturnHandler(new ConfigureWrapper(false, dir))) {
-            JdbcSqlSourceResolver resolver = new JdbcSqlSourceResolver(ch, ih, rh);
+            JdbcSqlSourceResolver resolver = JdbcAcceptanceSupport.resolver(mh, ch, ih, rh);
             JacgJdbcReader reader = new JacgJdbcReader(ch, ih);
             for (String[] a : cases) {
                 try {
@@ -63,7 +63,6 @@ public class JdbcCrossMethodAcceptanceTest {
                 }
             }
         }
-        Path out = Paths.get(System.getProperty("lineage.jdbc.cross.result", "target/jdbc-cross-method-acceptance.json"));
         Files.createDirectories(out.toAbsolutePath().getParent());
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out.toFile(), report);
         assertTrue(failures.isEmpty(), failures.toString());

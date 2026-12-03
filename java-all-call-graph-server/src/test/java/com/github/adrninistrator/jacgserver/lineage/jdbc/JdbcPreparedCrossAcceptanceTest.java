@@ -13,13 +13,13 @@ import java.nio.file.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/*
--Dlineage.jdbc.jacgDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
--Dlineage.jdbc.prepared.result=target/jdbc-prepared-cross-acceptance.json
-*/
 public class JdbcPreparedCrossAcceptanceTest {
     @Test
     public void acceptance() throws Exception {
+        run(Paths.get(System.getProperty("lineage.jdbc.prepared.result", "target/jdbc-prepared-cross-acceptance.json")));
+    }
+
+    public void run(Path out) throws Exception {
         String dir = System.getProperty("lineage.jdbc.jacgDir");
         assertNotNull(dir);
         Map<String, Object> report = new LinkedHashMap<>();
@@ -27,7 +27,7 @@ public class JdbcPreparedCrossAcceptanceTest {
         report.put("failures", failures);
         String[][] cases = {{"r08", "runPrepared", "SUCCESS", "UPDATE:return_prepared"}, {"s02", "relay,run", "SUCCESS", "UPDATE:prepared_relay"}, {"s03", "", "SUCCESS", "DELETE:prepared_return"}, {"s04a", "run", "SUCCESS", "UPDATE:prepared_a"}, {"s04b", "run", "SUCCESS", "DELETE:prepared_b"}, {"s05", "run", "SUCCESS", "UPDATE:prepared_alias"}, {"s06", "run", "UNRESOLVED", ""}, {"s07", "runCall", "SUCCESS", ""}, {"s08", "", "SUCCESS", ""}};
         try (MethodInfoHandler mh = new MethodInfoHandler(new ConfigureWrapper(false, dir)); MethodCallHandler ch = new MethodCallHandler(new ConfigureWrapper(false, dir)); MethodCallInfoHandler ih = new MethodCallInfoHandler(new ConfigureWrapper(false, dir)); MethodArgReturnHandler rh = new MethodArgReturnHandler(new ConfigureWrapper(false, dir))) {
-            JdbcSqlSourceResolver resolver = new JdbcSqlSourceResolver(ch, ih, rh);
+            JdbcSqlSourceResolver resolver = JdbcAcceptanceSupport.resolver(mh, ch, ih, rh);
             JacgJdbcReader reader = new JacgJdbcReader(ch, ih);
             for (String[] a : cases) {
                 try {
@@ -67,7 +67,6 @@ public class JdbcPreparedCrossAcceptanceTest {
                 }
             }
         }
-        Path out = Paths.get(System.getProperty("lineage.jdbc.prepared.result", "target/jdbc-prepared-cross-acceptance.json"));
         Files.createDirectories(out.toAbsolutePath().getParent());
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out.toFile(), report);
         assertTrue(failures.isEmpty(), failures.toString());
