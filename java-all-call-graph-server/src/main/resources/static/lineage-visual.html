@@ -381,7 +381,7 @@ select {
         <div id="status" role="status"></div>
     </section>
     <div id="metrics"></div>
-    <p class="help">统计说明：上游 API、数据库表和存储过程为当前查询的汇总资源；SQL 证据为调用及 SQL
+    <p class="help">统计说明：上游 API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace">
         <section id="graphPanel"><h2>有效上下游血缘</h2><small>蓝色：上游
@@ -410,7 +410,7 @@ select {
             <p>点击图中节点查看调用证据。</p></section>
     </div>
     <section><h2>资源影响汇总</h2>
-        <p class="help">汇总当前方法可能关联的业务入口、数据库表及操作类型、存储过程名称。点击图中节点可查看具体证据。</p>
+        <p class="help">汇总当前方法可能关联的业务入口、数据库表、存储过程，以及 Feign、TDMQ、JVM 缓存、CRS 资源及操作类型。点击图中节点可查看具体证据。</p>
         <div class="toolbar">
             <button id="csvExport">导出资源 CSV</button>
             <button id="evidenceExport">导出 SQL 证据 CSV</button>
@@ -587,14 +587,39 @@ select {
         }
         for (const d of n.details || []) {
             el('h3', d.type || '资源证据', p);
-            if (d.source) el('p', '来源：' + d.source, p);
-            if (d.parseStatus) el('p', '解析状态：' + d.parseStatus, p);
-            for (const [name, ops] of Object.entries(d.tables || {})) el('p', '表：' + name + ' · ' + ops.join(' / '), p);
-            for (const name of d.procedures || []) el('p', '存储过程：' + name, p);
-            if (d.sql) el('pre', d.sql, p);
-            if (d.executionCallId != null) el('p', '执行调用编号：' + d.executionCallId, p);
-            if (d.callPath?.length) el('p', '调用路径：' + d.callPath.join(' → '), p);
-            for (const w of d.warnings || []) el('p', '诊断：' + w, p);
+            if (d.resourceEvidence) {
+                const ev = d.resourceEvidence, call = ev.evidence || {}, fm = ev.feignMetadata || {};
+                el('p', '资源类型：' + (ev.resourceType || d.type || '未知'), p);
+                el('p', '资源名称：' + (ev.resourceName || '静态分析未解析'), p);
+                el('p', '操作类型：' + (ev.operation || '未知'), p);
+                el('p', '资源解析：' + (ev.resourceResolveStatus || '未知'), p);
+                if (ev.ruleId) el('p', '匹配规则：' + ev.ruleId, p);
+                if (call.callerMethod) el('p', '调用方：' + call.callerMethod, p);
+                if (call.calleeMethod) el('p', '目标方法：' + call.calleeMethod, p);
+                if (call.callId != null) el('p', '调用编号：' + call.callId + ' · 行：' + (call.lineNumber ?? '未知'), p);
+                if (ev.resourceType === 'FEIGN') {
+                    if (fm.rawServiceName) el('p', 'Feign 服务名：' + fm.rawServiceName, p);
+                    if (fm.url) el('p', '服务 URL：' + fm.url, p);
+                    if (fm.contextId) el('p', 'Context ID：' + fm.contextId, p);
+                    if (fm.httpMethods?.length) el('p', 'HTTP 方法：' + fm.httpMethods.join(' / '), p);
+                    if (fm.paths?.length) el('p', '接口路径：' + fm.paths.join(' / '), p);
+                    const enterprise = fm.enterprise || {};
+                    if (enterprise.resolvedServiceName) el('p', '解析服务名：' + enterprise.resolvedServiceName, p);
+                    if (enterprise.resolvedPaths?.length) el('p', '解析接口路径：' + enterprise.resolvedPaths.join(' / '), p);
+                }
+                if (ev.resourceType === 'JVM_CACHE')
+                    el('p', '缓存 Key：当前静态证据无法确认运行时真实值', p);
+                for (const w of ev.warnings || []) el('p', '诊断：' + w, p);
+            } else {
+                if (d.source) el('p', '来源：' + d.source, p);
+                if (d.parseStatus) el('p', '解析状态：' + d.parseStatus, p);
+                for (const [name, ops] of Object.entries(d.tables || {})) el('p', '表：' + name + ' · ' + ops.join(' / '), p);
+                for (const name of d.procedures || []) el('p', '存储过程：' + name, p);
+                if (d.sql) el('pre', d.sql, p);
+                if (d.executionCallId != null) el('p', '执行调用编号：' + d.executionCallId, p);
+                if (d.callPath?.length) el('p', '调用路径：' + d.callPath.join(' → '), p);
+                for (const w of d.warnings || []) el('p', '诊断：' + w, p);
+            }
             const more = el('details', '', p);
             el('summary', '原始证据（展开查看）', more);
             el('pre', JSON.stringify(d, null, 2), more)
@@ -708,6 +733,58 @@ select {
                 if (!edges.some(e => e.a === n.id && e.b === id)) edges.push({a: n.id, b: id, resource: true})
             }
         }
+        // Render middleware evidence (Feign, TDMQ, JVM cache and CRS) as
+        // explicit resource nodes attached to the verified business call node.
+        // The backend evidence is static: do not infer runtime routes or cache keys.
+        const middleware = r.middleware || r.impactSummary?.middleware || {};
+        const middlewareEvidence = Array.isArray(middleware.evidence) ? middleware.evidence : [];
+        const middlewareTypes = new Set(['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS']);
+        const middlewareLabels = {
+            FEIGN: 'FEIGN',
+            TDMQ: 'TDMQ',
+            JVM_CACHE: 'JVM CACHE',
+            CRS: 'CRS'
+        };
+        const middlewareColors = {
+            FEIGN: '#7c3aed',
+            TDMQ: '#c2410c',
+            JVM_CACHE: '#6d28d9',
+            CRS: '#0f766e'
+        };
+        const middlewareCounts = new Map();
+        for (const item of middlewareEvidence) {
+            const ev = item?.detail || item;
+            const type = ev?.resourceType;
+            if (!middlewareTypes.has(type)) continue;
+            const anchorId = item?.nodeId;
+            const anchor = nodes.get('downstream:' + anchorId) || (String(anchorId) === '0' ? nodes.get(root) : null);
+            if (!anchor) continue;
+            const index = middlewareCounts.get(type) || 0;
+            middlewareCounts.set(type, index + 1);
+            const meta = ev.feignMetadata || {};
+            const resourceName = ev.resourceName || (type === 'FEIGN' ? (meta.rawServiceName || meta.enterprise?.resolvedServiceName) : null);
+            const operation = ev.operation || '';
+            const fallback = type === 'JVM_CACHE' ? (operation || '缓存资源未解析') : '资源名称未解析';
+            const displayName = resourceName || fallback;
+            const id = 'middleware:' + type + ':' + String(anchorId) + ':' + index;
+            const nodeDetails = [{
+                type,
+                method: ev.evidence?.calleeMethod || anchor.method,
+                resourceEvidence: ev
+            }];
+            nodes.set(id, {
+                id,
+                row: max + 1,
+                label: displayName,
+                method: displayName,
+                resource: true,
+                resourceType: type,
+                details: nodeDetails,
+                incoming: []
+            });
+            edges.push({a: anchor.id, b: id, resource: true});
+        }
+
         edges = prune(nodes, edges, root);
         const direction = $('direction').value;
         for (const [id, n] of nodes) if (direction === 'up' && n.row > 0 || direction === 'down' && n.row < 0) nodes.delete(id);
@@ -738,7 +815,22 @@ select {
                 return true
             })
         }
-        for (const [label, v] of [['上游 API', (s.apis || []).length], ['数据库表', (s.tables || []).length], ['存储过程', (s.procedures || []).length], ['SQL 证据', (s.sqlEvidence || []).length]]) {
+        const metricMiddleware = r.middleware || s.middleware || {};
+        const metricMiddlewareEvidence = Array.isArray(metricMiddleware.evidence) ? metricMiddleware.evidence : [];
+        const countMiddleware = type => metricMiddlewareEvidence.filter(item => {
+            const ev = item?.detail || item || {};
+            return ev.resourceType === type;
+        }).length;
+        for (const [label, v] of [
+            ['上游 API', (s.apis || []).length],
+            ['数据库表', (s.tables || []).length],
+            ['存储过程', (s.procedures || []).length],
+            ['SQL 证据', (s.sqlEvidence || []).length],
+            ['FEIGN', countMiddleware('FEIGN')],
+            ['TDMQ', countMiddleware('TDMQ')],
+            ['JVM_CACHE', countMiddleware('JVM_CACHE')],
+            ['CRS', countMiddleware('CRS')]
+        ]) {
             const m = el('div', '', $('metrics'));
             m.className = 'metric';
             el('span', label, m);
@@ -788,7 +880,7 @@ select {
             }, g)
         }
         for (const n of nodes.values()) {
-            const color = n.id === root ? '#b7791f' : n.resource || n.types?.includes('MYBATIS') || n.details?.some(d => d.type === 'JDBC') ? '#087f73' : n.types?.includes('API') ? '#2563eb' : '#64748b';
+            const color = n.id === root ? '#b7791f' : n.resourceType ? (middlewareColors[n.resourceType] || '#64748b') : n.resource || n.types?.includes('MYBATIS') || n.details?.some(d => d.type === 'JDBC') ? '#087f73' : n.types?.includes('API') ? '#2563eb' : '#64748b';
             const a = svg('g', {role: 'button', tabindex: 0, 'data-node': n.id}, g);
             svg('rect', {
                 x: n.x - 108,
@@ -815,7 +907,7 @@ select {
                 'text-anchor': 'middle',
                 fill: '#64748b',
                 'font-size': 11
-            }, a).textContent = n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
+            }, a).textContent = n.resourceType ? (middlewareLabels[n.resourceType] || n.resourceType) : n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
             svg('title', {}, a).textContent = method;
             a.onclick = () => {
                 detail(n);
@@ -875,11 +967,40 @@ select {
         })) el('p', label + '：' + (scan[k] === undefined ? '未提供' : Array.isArray(scan[k]) ? scan[k].length : scan[k]), $('scanStats'));
         for (const w of scan.warnings || []) el('p', w, $('scanStats'));
         const table = el('table', '', $('resources'));
+        const head = el('tr', '', table);
+        for (const label of ['资源类型', '资源名称', '操作 / 状态']) {
+            const th = el('th', label, head);
+            th.style.textAlign = 'left';
+        }
         for (const [type, items] of [['API', s.apis || []], ['数据库表', s.tables || []], ['存储过程', s.procedures || []]]) for (const item of items) {
             const tr = el('tr', '', table);
             el('td', type, tr);
             el('td', typeof item === 'string' ? item : item.tableName || JSON.stringify(item), tr);
             el('td', (item.operations || []).join(' / '), tr)
+        }
+        // Middleware resources are part of the same impact summary as SQL/table resources.
+        // Prefer impactSummary.middleware (the canonical summary), with top-level fallback.
+        const summaryMiddleware = s.middleware || r.middleware || {};
+        const summaryMiddlewareEvidence = Array.isArray(summaryMiddleware.evidence) ? summaryMiddleware.evidence : [];
+        for (const item of summaryMiddlewareEvidence) {
+            const ev = item?.detail || item || {};
+            const type = ev.resourceType;
+            if (!['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'].includes(type)) continue;
+            const fm = ev.feignMetadata || {};
+            const name = ev.resourceName ||
+                (type === 'FEIGN' ? (fm.rawServiceName || fm.enterprise?.resolvedServiceName || fm.url) : '') ||
+                (type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+            const operation = ev.operation || '操作未解析';
+            const status = ev.resourceResolveStatus || '解析状态未知';
+            const tr = el('tr', '', table);
+            el('td', type === 'JVM_CACHE' ? 'JVM 缓存' : type, tr);
+            el('td', name, tr);
+            el('td', operation + ' / ' + status, tr);
+        }
+        if (!table.querySelector('tr:nth-child(2)')) {
+            const tr = el('tr', '', table);
+            const td = el('td', '当前方法没有汇总到资源', tr);
+            td.colSpan = 3;
         }
         for (const w of r.warnings || []) el('p', w, $('warnings'));
         for (const u of s.unresolvedResources || []) el('pre', JSON.stringify(u, null, 2), $('warnings'));
@@ -1074,7 +1195,7 @@ select {
         g.setAttribute('font-family', 'Arial, sans-serif');
         const bg = svg('rect', {x: 0, y: -90, width: baseW, height: baseH + 90, fill: '#fff'}, g);
         g.insertBefore(bg, g.firstChild);
-        for (const [i, t] of [meta.projectName + ' | ' + meta.targetMethod, '深度 ' + meta.depth + ' | ' + meta.queryTime + ' | ' + $('direction').selectedOptions[0].textContent + ($('simple').checked ? ' / 简洁视图' : ''), '蓝：API  橙：目标方法  绿：数据库资源  灰：中间方法  虚线：资源或间接关联'].entries()) svg('text', {
+        for (const [i, t] of [meta.projectName + ' | ' + meta.targetMethod, '深度 ' + meta.depth + ' | ' + meta.queryTime + ' | ' + $('direction').selectedOptions[0].textContent + ($('simple').checked ? ' / 简洁视图' : ''), '蓝：API  橙：目标方法  绿：数据库资源  紫：Feign/JVM 缓存  棕：TDMQ  青：CRS  灰：中间方法  虚线：资源关联'].entries()) svg('text', {
             x: 16,
             y: -65 + i * 22,
             fill: '#172b43',
@@ -1133,18 +1254,35 @@ select {
     const header = ['项目ID', '项目名称', '分析批次', '目标方法', '查询深度', '查询时间'];
     $('csvExport').onclick = () => {
         if (!current) return;
-        const s = current.impactSummary || {}, rows = [[...header, '方向', '资源类型', '资源名称', '操作']];
-        for (const a of s.apis || []) rows.push([...prefixRow(), '上游', 'API', a, '']);
-        for (const t of s.tables || []) for (const op of t.operations || []) rows.push([...prefixRow(), '下游', 'TABLE', t.tableName, op]);
-        for (const p of s.procedures || []) rows.push([...prefixRow(), '下游', 'PROCEDURE', p, 'CALL']);
+        const s = current.impactSummary || {}, rows = [[...header, '方向', '资源类型', '资源名称', '操作', '解析状态', '规则ID', '调用方', '目标方法', '调用编号', '行号', '诊断']];
+        for (const a of s.apis || []) rows.push([...prefixRow(), '上游', 'API', a, '', '', '', '', '', '', '', '']);
+        for (const t of s.tables || []) for (const op of t.operations || []) rows.push([...prefixRow(), '下游', 'TABLE', t.tableName, op, '', '', '', '', '', '', '']);
+        for (const p of s.procedures || []) rows.push([...prefixRow(), '下游', 'PROCEDURE', p, 'CALL', '', '', '', '', '', '', '']);
+        const middleware = s.middleware || current.middleware || {};
+        for (const item of middleware.evidence || []) {
+            const ev = item?.detail || item || {}, call = ev.evidence || {};
+            const fm = ev.feignMetadata || {};
+            const name = ev.resourceName || (ev.resourceType === 'FEIGN' ? (fm.rawServiceName || fm.enterprise?.resolvedServiceName || fm.url) : '') || '';
+            rows.push([...prefixRow(), '下游', ev.resourceType || 'MIDDLEWARE', name || '资源名称未解析',
+                ev.operation || '', ev.resourceResolveStatus || '', ev.ruleId || '',
+                call.callerMethod || '', call.calleeMethod || '', call.callId ?? item.nodeId ?? '',
+                call.lineNumber ?? '', (ev.warnings || []).join(' | ')]);
+        }
         csv(rows, '-resources.csv')
     };
     $('evidenceExport').onclick = () => {
         if (!current) return;
-        const rows = [[...header, '节点ID', '类型', '来源', '执行调用ID', '调用路径', '解析状态', 'SQL', '表', '存储过程', '原始证据']];
+        const rows = [[...header, '节点ID', '类型', '来源', '执行调用ID', '调用路径', '解析状态', 'SQL', '表', '存储过程', '资源名称', '操作', '规则ID', '调用方', '目标方法', '行号', '诊断', '原始证据']];
         for (const e of current.impactSummary?.sqlEvidence || []) {
             const d = e.detail || {};
-            rows.push([...prefixRow(), e.nodeId, d.type, d.source, d.executionCallId, d.callPath, d.parseStatus, d.sql, d.tables, d.procedures, d])
+            rows.push([...prefixRow(), e.nodeId, d.type, d.source, d.executionCallId, d.callPath, d.parseStatus, d.sql, d.tables, d.procedures, '', '', '', '', '', '', (d.warnings || []).join(' | '), d])
+        }
+        const middleware = current.impactSummary?.middleware || current.middleware || {};
+        for (const item of middleware.evidence || []) {
+            const d = item?.detail || item || {}, call = d.evidence || {};
+            rows.push([...prefixRow(), item.nodeId ?? '', d.resourceType, d.source || '', call.callId ?? '', d.callPath || '',
+                d.resourceResolveStatus || '', '', '', '', d.resourceName || '', d.operation || '', d.ruleId || '',
+                call.callerMethod || '', call.calleeMethod || '', call.lineNumber ?? '', (d.warnings || []).join(' | '), d])
         }
         csv(rows, '-evidence.csv')
     };
