@@ -7,6 +7,8 @@ import com.github.adrninistrator.jacgserver.lineage.resource.*;
 
 import java.util.*;
 
+import com.github.adrninistrator.jacgserver.lineage.config.StaticPropertyResolver;
+
 import static com.github.adrninistrator.jacgserver.lineage.LineageService.map;
 
 /**
@@ -15,6 +17,11 @@ import static com.github.adrninistrator.jacgserver.lineage.LineageService.map;
 final class ResourceLineageIntegration {
     @SuppressWarnings("unchecked")
     static void attach(Map<String, Object> result, String dir, LineageEngineAdapter engine) {
+        attach(result, dir, engine, null);
+    }
+
+    @SuppressWarnings("unchecked")
+    static void attach(Map<String, Object> result, String dir, LineageEngineAdapter engine, StaticPropertyResolver properties) {
         Map<String, Object> down = (Map<String, Object>) result.get("downstream");
         List<Map<String, Object>> nodes = LineageImpactAssembler.rows(down, "nodes"), edges = LineageImpactAssembler.rows(down, "edges");
         List<String> diagnostics = new ArrayList<>();
@@ -63,7 +70,7 @@ final class ResourceLineageIntegration {
                     diagnostics.add("CALL_UNVERIFIED:" + id + ":" + edge.get("callId") + ":" + ex.getClass().getSimpleName());
                 }
             }
-            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Collections.singletonList(new FeignDetector(new FeignAnnotationReader(a, c))));
+            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Collections.singletonList(new FeignDetector(new FeignAnnotationReader(a, c), properties)));
             ResourceDetectorRegistry.Result detected = registry.detect(calls, complete);
             states.putAll(detected.involvement);
             diagnostics.addAll(detected.diagnostics);

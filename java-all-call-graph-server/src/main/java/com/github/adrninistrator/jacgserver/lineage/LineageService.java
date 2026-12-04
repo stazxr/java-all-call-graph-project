@@ -93,7 +93,7 @@ public class LineageService {
         Map<String, Object> result = queryInternal(context.upDir, context.downDir, signature, depth, context.sqlService);
         JdbcLineageIntegration.attach(result, context, engine);
         LineageImpactAssembler.assemble(result, context);
-        ResourceLineageIntegration.attach(result, context.downDir, engine);
+        ResourceLineageIntegration.attach(result, context.downDir, engine, context.properties);
         return result;
     }
 

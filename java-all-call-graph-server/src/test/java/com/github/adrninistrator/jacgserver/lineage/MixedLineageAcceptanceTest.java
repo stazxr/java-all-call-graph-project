@@ -9,6 +9,12 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/*
+-Dlineage.upDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
+-Dlineage.downDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4er"
+-Dlineage.jdbc.demoJar="D:/jacg/lineage-test-demo-1.0.0.jar"
+-Dlineage.mixed.result=target/lineage-mixed-acceptance.json
+ */
 public class MixedLineageAcceptanceTest {
     private static final String PREFIX = "demo.lineage.MixedLineageService:";
     private final ObjectMapper json = new ObjectMapper();

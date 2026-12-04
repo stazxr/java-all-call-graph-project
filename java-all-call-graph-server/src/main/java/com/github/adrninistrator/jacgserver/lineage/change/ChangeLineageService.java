@@ -26,6 +26,12 @@ public final class ChangeLineageService {
     public Map<String, Object> run(Path sourceRoot, Path outputRoot, String type, String branch, String version, LocalDate date,
                                    String serviceName, Path jar, SqlDialect dialect, String upDir, String downDir, Predicate<String> nestedFilter,
                                    MethodMatcher.Mode mode, int depth, Path resultDir) throws IOException {
+        return runWithResources(sourceRoot, outputRoot, type, branch, version, date, serviceName, jar, dialect, upDir, downDir, nestedFilter, mode, depth, resultDir, sourceRoot.resolve(type).resolve(branch).resolve("src/main/resources"));
+    }
+
+    public Map<String, Object> runWithResources(Path sourceRoot, Path outputRoot, String type, String branch, String version, LocalDate date,
+                                                String serviceName, Path jar, SqlDialect dialect, String upDir, String downDir, Predicate<String> nestedFilter,
+                                                MethodMatcher.Mode mode, int depth, Path resultDir, Path resources) throws IOException {
         if (depth < 1 || depth > 50) throw new IllegalArgumentException("Depth must be 1-50");
         Objects.requireNonNull(mode);
         Objects.requireNonNull(nestedFilter);
@@ -45,7 +51,7 @@ public final class ChangeLineageService {
         ObjectNode resolved = resolver.resolve(changedFile, upDir, mode);
         resolver.write(resultDir.resolve("resolved-methods.json"), resolved);
         @SuppressWarnings("unchecked") Map<String, Object> input = json.convertValue(resolved, Map.class);
-        final ServiceLineageContext ctx = resolved.path("queryTargets").size() == 0 ? null : ServiceLineageContext.scan(serviceName, jar, dialect, upDir, downDir, nestedFilter);
+        final ServiceLineageContext ctx = resolved.path("queryTargets").size() == 0 ? null : ServiceLineageContext.scanWithResources(serviceName, jar, dialect, upDir, downDir, nestedFilter, resources);
         LineageService engine = new LineageService(null, null, null);
         Map<String, Object> result = ChangeLineageBatch.execute(input, t -> {
             String sig = ChangeLineageBatch.required(t, "fullMethod");

@@ -2,6 +2,7 @@ package com.github.adrninistrator.jacgserver.lineage.resource;
 
 import java.util.*;
 
+import com.github.adrninistrator.jacgserver.lineage.config.StaticPropertyResolver;
 import com.adrninistrator.jacg.dto.annotation.*;
 
 /**
@@ -11,9 +12,15 @@ public final class FeignDetector implements ResourceDetector {
     public static final String FEIGN = "org.springframework.cloud.openfeign.FeignClient";
     private static final String WEB = "org.springframework.web.bind.annotation.";
     private final FeignAnnotationReader reader;
+    private final StaticPropertyResolver properties;
 
     public FeignDetector(FeignAnnotationReader reader) {
+        this(reader, null);
+    }
+
+    public FeignDetector(FeignAnnotationReader reader, StaticPropertyResolver properties) {
         this.reader = Objects.requireNonNull(reader);
+        this.properties = properties == null ? new StaticPropertyResolver(null) : properties;
     }
 
     private static boolean dynamic(String s) {
@@ -69,11 +76,14 @@ public final class FeignDetector implements ResourceDetector {
         Set<String> verbs = new LinkedHashSet<>(), paths = new LinkedHashSet<>();
         Map<String, Map<String, BaseAnnotationAttribute>> annotations = reader.method(c);
         int count = 0;
+        String mappingName = "";
+        List<String> methodPaths = new ArrayList<>();
         for (String mapping : Arrays.asList("Get", "Post", "Put", "Delete", "Patch", "Request")) {
             String key = WEB + mapping + "Mapping";
             if (!annotations.containsKey(key)) continue;
             count++;
             Map<String, BaseAnnotationAttribute> m = annotations.get(key);
+            mappingName = scalar(m, "name");
             if (mapping.equals("Request")) verbs.addAll(values(m, "method"));
             else verbs.add(mapping.toUpperCase(Locale.ROOT));
             List<String> p = values(m, "path"), v = values(m, "value");
@@ -83,6 +93,7 @@ public final class FeignDetector implements ResourceDetector {
             }
             List<String> selected = p.isEmpty() ? v : p;
             if (selected.isEmpty()) selected = Collections.singletonList("");
+            methodPaths.addAll(selected);
             for (String x : selected) paths.add(join(base, x));
         }
         if (count == 0) warnings.add("MAPPING_NOT_FOUND");
@@ -90,10 +101,16 @@ public final class FeignDetector implements ResourceDetector {
             warnings.add("MULTIPLE_MAPPING_ANNOTATIONS");
             verbs.clear();
             paths.clear();
+            mappingName = "";
+            methodPaths.clear();
         }
-        if (warnings.contains("MAPPING_ALIAS_CONFLICT")) paths.clear();
+        if (warnings.contains("MAPPING_ALIAS_CONFLICT")) {
+            paths.clear();
+            methodPaths.clear();
+        }
         if (verbs.isEmpty()) warnings.add("HTTP_METHOD_UNRESOLVED");
         if (paths.stream().anyMatch(FeignDetector::dynamic)) warnings.add("PATH_UNRESOLVED");
-        return Collections.singletonList(new ResourceEvidence(ResourceType.FEIGN, resolved, "HTTP_CALL", c.calleeMethod, "feign-client-annotation", resolved == null ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.RESOLVED, c, warnings, new FeignMetadata(name, url, base, context, verbs, paths)));
+        EnterpriseFeignMetadata enterprise = new EnterpriseFeignMetadata(properties, name, mappingName, base, methodPaths, url, context);
+        return Collections.singletonList(new ResourceEvidence(ResourceType.FEIGN, resolved, "HTTP_CALL", c.calleeMethod, "feign-client-annotation", resolved == null ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.RESOLVED, c, warnings, new FeignMetadata(name, url, base, context, verbs, paths, enterprise)));
     }
 }
