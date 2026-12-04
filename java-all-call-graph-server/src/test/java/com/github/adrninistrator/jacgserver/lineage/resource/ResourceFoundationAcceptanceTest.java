@@ -36,6 +36,19 @@ public class ResourceFoundationAcceptanceTest {
             }
         };
         assertEquals(ResourceDetectorRegistry.Involvement.UNKNOWN, new ResourceDetectorRegistry(Collections.singletonList(broken)).detect(Collections.singletonList(a), true).involvement.get(ResourceType.CRS));
+
+        // A matched rule must remain L1=INVOLVED even when best-effort L2 resolution throws.
+        RuleResourceDetector resolverFailure = new RuleResourceDetector(ResourceType.TDMQ,
+                Collections.singletonList(rule), (call, position) -> { throw new IllegalStateException("resolver failure"); });
+        ResourceDetectorRegistry.Result resolverFailureResult = new ResourceDetectorRegistry(
+                Collections.singletonList(resolverFailure)).detect(Collections.singletonList(a), true);
+        assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
+                resolverFailureResult.involvement.get(ResourceType.TDMQ));
+        assertEquals(1, resolverFailureResult.evidence.size());
+        assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED,
+                resolverFailureResult.evidence.get(0).resourceResolveStatus);
+        assertTrue(resolverFailureResult.evidence.get(0).warnings.stream()
+                .anyMatch(w -> w.startsWith("RESOURCE_RESOLUTION_FAILED:")));
     }
 
     @Test

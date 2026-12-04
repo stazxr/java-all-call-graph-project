@@ -10,6 +10,7 @@ public final class ResourceCall {
     public final String callerMethod, calleeMethod;
     public final int callId, lineNumber;
     public final List<Integer> callPath;
+
     public ResourceCall(Direction direction, String callerMethod, String calleeMethod, int callId, int lineNumber, List<Integer> path) {
         this.direction = Objects.requireNonNull(direction);
         this.callerMethod = Objects.requireNonNull(callerMethod);

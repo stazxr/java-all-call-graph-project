@@ -41,9 +41,19 @@ public final class RuleResourceDetector implements ResourceDetector {
                 if (r.resourceArg == null) warnings.add("RESOURCE_ARGUMENT_NOT_CONFIGURED");
                 else if (resolver == null) warnings.add("RESOURCE_RESOLVER_NOT_CONFIGURED");
                 else {
-                    ResourceArgumentResolver.Resolution resolved = resolver.resolve(c, r.resourceArg);
-                    names.addAll(resolved.values);
-                    warnings.addAll(resolved.warnings);
+                    // L1 is established by the rule match above. L2 is best-effort:
+                    // resolver failures must never erase the resource involvement evidence.
+                    try {
+                        ResourceArgumentResolver.Resolution resolved = resolver.resolve(c, r.resourceArg);
+                        if (resolved == null) {
+                            warnings.add("RESOURCE_RESOLUTION_RETURNED_NULL");
+                        } else {
+                            if (resolved.values != null) names.addAll(resolved.values);
+                            if (resolved.warnings != null) warnings.addAll(resolved.warnings);
+                        }
+                    } catch (RuntimeException ex) {
+                        warnings.add("RESOURCE_RESOLUTION_FAILED:" + ex.getClass().getSimpleName());
+                    }
                 }
                 if (names.size() == 1 && warnings.isEmpty()) {
                     String name = names.iterator().next();
