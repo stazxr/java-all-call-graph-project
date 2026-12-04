@@ -1013,7 +1013,7 @@ public class ExecuteServiceImpl implements ExecuteService {
      * @param methodCallGraphFilePathMap 方法调用链文件路径Map
      */
     private void saveCallGraphFileInfoList(Long recordId, Map<String, MethodCallGraphFilePathInfo> methodCallGraphFilePathMap) {
-        java.util.List<CallGraphFileInfo> fileInfoList = new java.util.ArrayList<>();
+        List<CallGraphFileInfo> fileInfoList = new ArrayList<>();
         for (Map.Entry<String, MethodCallGraphFilePathInfo> entry : methodCallGraphFilePathMap.entrySet()) {
             CallGraphFileInfo fileInfo = new CallGraphFileInfo();
             fileInfo.setRecordId(recordId);

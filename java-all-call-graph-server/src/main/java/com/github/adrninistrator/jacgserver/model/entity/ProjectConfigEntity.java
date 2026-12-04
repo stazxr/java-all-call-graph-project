@@ -1,0 +1,1 @@
+package com.github.adrninistrator.jacgserver.model.entity;

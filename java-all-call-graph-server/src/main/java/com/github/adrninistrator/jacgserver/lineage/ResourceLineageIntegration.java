@@ -78,7 +78,10 @@ final class ResourceLineageIntegration {
                     path.add(callId);
                     ResourceCall call = new ResourceCall(ResourceCall.Direction.DOWNSTREAM, nativeCall.getCallerFullMethod(), nativeCall.getCalleeFullMethod(), callId, nativeCall.getCallerLineNumber(), path);
                     paths.put(id, path);
-                    if (path.size() <= maxDepth && seenPaths.add(path)) {
+                    // _ITF rows are synthetic interface-dispatch links, not bytecode
+                    // invocations. Keep them in the verified graph path for descendants,
+                    // but never treat the implementation hop as a second resource call.
+                    if (path.size() <= maxDepth && !isSyntheticInterfaceDispatch(nativeCall) && seenPaths.add(path)) {
                         calls.add(call);
                         endpoints.put(call, n);
                     }
@@ -114,7 +117,8 @@ final class ResourceLineageIntegration {
                         continue;
                     }
                     for (WriteDbData4MethodCall nativeCall : outgoing) {
-                        if (nativeCall == null || nativeCall.getEnabled() != 1 || nativeCall.getCallId() <= 0) {
+                        if (nativeCall == null || nativeCall.getEnabled() != 1 || nativeCall.getCallId() <= 0 ||
+                                isSyntheticInterfaceDispatch(nativeCall)) {
                             continue;
                         }
                         if (!Objects.equals(hashValue, nativeCall.getCallerMethodHash()) ||
@@ -202,9 +206,37 @@ final class ResourceLineageIntegration {
                     return false;
                 }
             };
-            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(
+            ResourceArgumentResolver resourceArguments = new ResourceArgumentResolver(c, ci, ar);
+            String rootMethodHash = null;
+            for (Map<String, Object> node : nodes) {
+                if (Objects.equals(node.get("level"), 0) && node.get("methodHash") instanceof String) {
+                    if (rootMethodHash != null && !rootMethodHash.equals(node.get("methodHash"))) {
+                        rootMethodHash = null;
+                        diagnostics.add("RESOURCE_ROOT_AMBIGUOUS");
+                        break;
+                    }
+                    rootMethodHash = (String) node.get("methodHash");
+                }
+            }
+            ResourceRuleConfig ruleConfig = loadProjectRules(dir, diagnostics);
+            List<ResourceDetector> configuredDetectors = new ArrayList<>(Arrays.asList(
                     new FeignDetector(new FeignAnnotationReader(a, c), properties),
                     new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider)));
+            for (ResourceType type : Arrays.asList(ResourceType.TDMQ, ResourceType.CRS)) {
+                List<ResourceRule> rules = ruleConfig.rules(type);
+                if (!rules.isEmpty()) {
+                    final String rootHash = rootMethodHash;
+                    configuredDetectors.add(new RuleResourceDetector(type, rules, (call, position) -> {
+                        if (rootHash == null) {
+                            ResourceArgumentResolver.Resolution unresolved = new ResourceArgumentResolver.Resolution();
+                            unresolved.warnings.add("RESOURCE_ROOT_UNRESOLVED");
+                            return unresolved;
+                        }
+                        return resourceArguments.resolve(rootHash, call.callPath, position);
+                    }));
+                }
+            }
+            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(configuredDetectors);
             ResourceDetectorRegistry.Result detected = registry.detect(calls, complete);
             states.putAll(detected.involvement);
             diagnostics.addAll(detected.diagnostics);
@@ -245,6 +277,25 @@ final class ResourceLineageIntegration {
         result.put("middleware", resources);
         Object summary = result.get("impactSummary");
         if (summary instanceof Map) ((Map<String, Object>) summary).put("middleware", resources);
+    }
+
+    // Invalid custom rules must not disable the existing built-in detectors.
+    static ResourceRuleConfig loadProjectRules(String dir, List<String> diagnostics) {
+        try {
+            java.nio.file.Path file = ResourceRuleConfigPath.resolve(dir);
+            diagnostics.add("RESOURCE_RULE_CONFIG_PATH:" + file);
+            ResourceRuleConfig config = new ResourceRuleConfigLoader().load(dir);
+            diagnostics.add("RESOURCE_RULE_CONFIG_COUNT:" + config.rules.size());
+            if (java.nio.file.Files.notExists(file)) diagnostics.add("RESOURCE_RULE_CONFIG_MISSING:" + file);
+            return config;
+        } catch (RuntimeException ex) {
+            diagnostics.add("RESOURCE_RULE_CONFIG_ERROR:" + ex.getClass().getSimpleName() + ":" + ex.getMessage());
+            return new ResourceRuleConfig("1", Collections.emptyList());
+        }
+    }
+
+    private static boolean isSyntheticInterfaceDispatch(WriteDbData4MethodCall call) {
+        return call != null && "_ITF".equals(call.getCallType());
     }
 
     static boolean canAppendDirectCall(List<Integer> prefix, int maxDepth) {

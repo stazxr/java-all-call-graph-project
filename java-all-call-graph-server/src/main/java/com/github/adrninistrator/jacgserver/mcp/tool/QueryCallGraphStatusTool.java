@@ -134,9 +134,9 @@ public class QueryCallGraphStatusTool implements McpToolHandler {
         // 从call_graph_file_info表查询并返回调用链文件路径Map
         java.util.List<CallGraphFileInfo> fileInfoList = templateExecutionRecordService.getCallGraphFileInfoByRecordId(record.getId());
         if (fileInfoList != null && !fileInfoList.isEmpty()) {
-            com.fasterxml.jackson.databind.node.ObjectNode filesNode = objectMapper.createObjectNode();
+            ObjectNode filesNode = objectMapper.createObjectNode();
             for (CallGraphFileInfo fileInfo : fileInfoList) {
-                com.fasterxml.jackson.databind.node.ObjectNode infoNode = objectMapper.createObjectNode();
+                ObjectNode infoNode = objectMapper.createObjectNode();
                 infoNode.put("origText", fileInfo.getOrigText());
                 infoNode.put("filePath", fileInfo.getFilePath());
                 filesNode.set(fileInfo.getEntryMethod(), infoNode);

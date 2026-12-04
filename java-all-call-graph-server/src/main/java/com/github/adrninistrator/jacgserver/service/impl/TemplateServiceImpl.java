@@ -723,7 +723,7 @@ public class TemplateServiceImpl implements TemplateService {
             templateDTO.setJacgConfig(jacgConfig);
         }
         if (jacgConfig.getSetConfig() == null) {
-            jacgConfig.setSetConfig(new java.util.HashMap<>());
+            jacgConfig.setSetConfig(new HashMap<>());
         }
         String entryPointsKey = Constants.DIRECTION_CALLER.equals(direction)
                 ? OtherConfigFileUseSetEnum.OCFUSE_METHOD_CLASS_4CALLER.name() : OtherConfigFileUseSetEnum.OCFUSE_METHOD_CLASS_4CALLEE.name();
