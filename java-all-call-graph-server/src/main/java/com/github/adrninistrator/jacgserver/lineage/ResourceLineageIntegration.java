@@ -42,12 +42,19 @@ final class ResourceLineageIntegration {
         Map<ResourceCall, Map<String, Object>> endpoints = new IdentityHashMap<>();
         List<ResourceCall> calls = new ArrayList<>();
         boolean complete = !nodes.isEmpty();
-        try (AnnotationHandler a = new AnnotationHandler(engine.configuration(dir)); MethodCallHandler c = new MethodCallHandler(engine.configuration(dir)); MethodCallInfoHandler ci = new MethodCallInfoHandler(engine.configuration(dir)); MethodArgReturnHandler ar = new MethodArgReturnHandler(engine.configuration(dir)); SpringHandler sh = new SpringHandler(engine.configuration(dir))) {
+        try (AnnotationHandler a = new AnnotationHandler(engine.configuration(dir)); MethodCallHandler c = new MethodCallHandler(engine.configuration(dir));
+             MethodCallInfoHandler ci = new MethodCallInfoHandler(engine.configuration(dir));
+             MethodArgReturnHandler ar = new MethodArgReturnHandler(engine.configuration(dir)); SpringHandler sh = new SpringHandler(engine.configuration(dir))) {
             for (Map<String, Object> n : nodes) byId.put(n.get("id"), n);
             for (Map<String, Object> e : edges)
                 if (incoming.put(e.get("target"), e) != null)
                     throw new IllegalStateException("Multiple incoming edges");
             Map<Integer, WriteDbData4MethodCall> cache = new HashMap<>();
+            Set<List<Integer>> seenPaths = new HashSet<>();
+            Object depthValue = result.get("maxDepth");
+            if (!(depthValue instanceof Integer) || (Integer) depthValue < 1)
+                throw new IllegalStateException("Missing or invalid maxDepth");
+            int maxDepth = (Integer) depthValue;
             for (Map<String, Object> n : nodes) {
                 Object id = n.get("id");
                 Map<String, Object> edge = incoming.get(id);
@@ -71,11 +78,61 @@ final class ResourceLineageIntegration {
                     path.add(callId);
                     ResourceCall call = new ResourceCall(ResourceCall.Direction.DOWNSTREAM, nativeCall.getCallerFullMethod(), nativeCall.getCalleeFullMethod(), callId, nativeCall.getCallerLineNumber(), path);
                     paths.put(id, path);
-                    calls.add(call);
-                    endpoints.put(call, n);
+                    if (path.size() <= maxDepth && seenPaths.add(path)) {
+                        calls.add(call);
+                        endpoints.put(call, n);
+                    }
                 } catch (RuntimeException ex) {
                     complete = false;
                     diagnostics.add("CALL_UNVERIFIED:" + id + ":" + edge.get("callId") + ":" + ex.getClass().getSimpleName());
+                }
+            }
+            // Resource APIs are frequently library methods and are intentionally omitted
+            // from the rendered business call graph. Query the native outgoing call rows
+            // for returned business nodes strictly inside maxDepth so detection is not limited to
+            // graph edges that have a visible callee node.
+            for (Map<String, Object> n : nodes) {
+                List<Integer> prefix = paths.get(n.get("id"));
+                if (prefix == null) {
+                    complete = false;
+                    diagnostics.add("DIRECT_CALL_PATH_UNVERIFIED:" + n.get("id"));
+                    continue;
+                }
+                if (!canAppendDirectCall(prefix, maxDepth)) continue;
+                Object hashValue = n.get("methodHash");
+                Object methodValue = n.get("method");
+                if (!(hashValue instanceof String) || !(methodValue instanceof String)) {
+                    complete = false;
+                    diagnostics.add("DIRECT_CALL_QUERY_SKIPPED:" + n.get("id") + ":MISSING_METHOD_IDENTITY");
+                    continue;
+                }
+                try {
+                    List<WriteDbData4MethodCall> outgoing = c.queryMethodCallByCallerHash((String) hashValue);
+                    if (outgoing == null) {
+                        complete = false;
+                        diagnostics.add("DIRECT_CALL_QUERY_NULL:" + n.get("id"));
+                        continue;
+                    }
+                    for (WriteDbData4MethodCall nativeCall : outgoing) {
+                        if (nativeCall == null || nativeCall.getEnabled() != 1 || nativeCall.getCallId() <= 0) {
+                            continue;
+                        }
+                        if (!Objects.equals(hashValue, nativeCall.getCallerMethodHash()) ||
+                                !Objects.equals(methodValue, nativeCall.getCallerFullMethod())) {
+                            complete = false;
+                            diagnostics.add("DIRECT_CALL_IDENTITY_MISMATCH:" + n.get("id") + ":" + nativeCall.getCallId());
+                            continue;
+                        }
+                        ResourceCall call = createDirectResourceCall(nativeCall, prefix);
+                        if (!seenPaths.add(call.callPath)) continue;
+                        calls.add(call);
+                        // A library API may not have a rendered graph node. Anchor its
+                        // resource evidence to the business method that made the call.
+                        endpoints.put(call, n);
+                    }
+                } catch (RuntimeException ex) {
+                    complete = false;
+                    diagnostics.add("DIRECT_CALL_QUERY_FAILED:" + n.get("id") + ":" + ex.getClass().getSimpleName());
                 }
             }
             JvmCacheCallInfoProvider cacheInfo = callId -> {
@@ -93,8 +150,8 @@ final class ResourceLineageIntegration {
                                 List<WriteDbData4MethodReturnFieldInfo> fields = ar.queryMethodReturnFieldInfo(getter.getCalleeFullMethod(), getter.getRawReturnType());
                                 if (fields != null) for (WriteDbData4MethodReturnFieldInfo field : fields) {
                                     String type = field.getStaticField() == 1 ? "sf" : field.getFieldOfThis() == 1 ? "nsf" : null;
-                                    if (type != null)
-                                        resultInfo.add(new JvmCacheCallInfoProvider.ObjectInfo(type, field.getFieldInClassName() + ":" + field.getFieldName(), field.getFieldTypeNad()));
+                                    if (type != null) resultInfo.add(new JvmCacheCallInfoProvider.ObjectInfo(type,
+                                            field.getFieldInClassName() + ":" + field.getFieldName(), field.getFieldTypeNad()));
                                 }
                             }
                         } catch (RuntimeException ignored) {
@@ -119,8 +176,10 @@ final class ResourceLineageIntegration {
                     WriteDbData4MethodCall targetCall = c.queryMethodCallByCallId(call.callId);
                     if (targetCall == null) return false;
                     Map<String, Map<String, BaseAnnotationAttribute>> methodAnn = a.queryAnnotationMap4MethodWithReturnType(full, targetCall.getRawReturnType());
-                    if (methodAnn == null || !(methodAnn.containsKey("org.springframework.cache.annotation.Cacheable") || methodAnn.containsKey("org.springframework.cache.annotation.CachePut") || methodAnn.containsKey("org.springframework.cache.annotation.CacheEvict") || methodAnn.containsKey("org.springframework.cache.annotation.Caching")))
-                        return false;
+                    if (methodAnn == null || !(methodAnn.containsKey("org.springframework.cache.annotation.Cacheable") ||
+                            methodAnn.containsKey("org.springframework.cache.annotation.CachePut") ||
+                            methodAnn.containsKey("org.springframework.cache.annotation.CacheEvict") ||
+                            methodAnn.containsKey("org.springframework.cache.annotation.Caching"))) return false;
                     String manager = annotationString(methodAnn, "org.springframework.cache.annotation.Cacheable", "cacheManager");
                     if (manager.isEmpty())
                         manager = annotationString(methodAnn, "org.springframework.cache.annotation.CachePut", "cacheManager");
@@ -136,18 +195,26 @@ final class ResourceLineageIntegration {
                     if (beans == null) return false;
                     for (WriteDbData4SpringBean bean : beans) {
                         String type = bean.getClassName();
-                        if (type != null && (type.equals("org.springframework.cache.concurrent.ConcurrentMapCacheManager") || type.equals("org.springframework.cache.caffeine.CaffeineCacheManager") || type.equals("org.springframework.cache.guava.GuavaCacheManager")))
-                            return true;
+                        if (type != null && (type.equals("org.springframework.cache.concurrent.ConcurrentMapCacheManager") ||
+                                type.equals("org.springframework.cache.caffeine.CaffeineCacheManager") ||
+                                type.equals("org.springframework.cache.guava.GuavaCacheManager"))) return true;
                     }
                     return false;
                 }
             };
-            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(new FeignDetector(new FeignAnnotationReader(a, c), properties), new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider)));
+            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(
+                    new FeignDetector(new FeignAnnotationReader(a, c), properties),
+                    new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider)));
             ResourceDetectorRegistry.Result detected = registry.detect(calls, complete);
             states.putAll(detected.involvement);
             diagnostics.addAll(detected.diagnostics);
             for (ResourceEvidence ev : detected.evidence) {
                 Map<String, Object> n = endpoints.get(ev.evidence);
+                if (n == null) {
+                    complete = false;
+                    diagnostics.add("RESOURCE_EVIDENCE_WITHOUT_GRAPH_ANCHOR:" + ev.evidence.callId);
+                    continue;
+                }
                 Object id = n.get("id");
                 Map<String, Object> detail = map("type", ev.resourceType.name(), "method", ev.evidence.calleeMethod, "resourceEvidence", ev);
                 List<Object> details = new ArrayList<>((List<Object>) n.get("details"));
@@ -178,6 +245,19 @@ final class ResourceLineageIntegration {
         result.put("middleware", resources);
         Object summary = result.get("impactSummary");
         if (summary instanceof Map) ((Map<String, Object>) summary).put("middleware", resources);
+    }
+
+    static boolean canAppendDirectCall(List<Integer> prefix, int maxDepth) {
+        return prefix != null && prefix.size() < maxDepth;
+    }
+
+    static ResourceCall createDirectResourceCall(WriteDbData4MethodCall nativeCall, List<Integer> prefix) {
+        if (nativeCall == null || prefix == null) throw new IllegalArgumentException("Missing direct call data");
+        List<Integer> path = new ArrayList<>(prefix);
+        path.add(nativeCall.getCallId());
+        return new ResourceCall(ResourceCall.Direction.DOWNSTREAM,
+                nativeCall.getCallerFullMethod(), nativeCall.getCalleeFullMethod(),
+                nativeCall.getCallId(), nativeCall.getCallerLineNumber(), path);
     }
 
     private static String annotationString(Map<String, Map<String, BaseAnnotationAttribute>> annotations, String annotation, String key) {
