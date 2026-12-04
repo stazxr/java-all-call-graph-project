@@ -13,6 +13,13 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/*
+-Dlineage.upDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
+-Dlineage.downDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4er"
+-Dlineage.jdbc.demoJar="D:/jacg/lineage-test-demo-1.0.0.jar"
+-Dlineage.overload.demoRoot="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/lineage-test-demo"
+-Dlineage.feign.integration.result=target/feign-integration-acceptance.json
+ */
 public class ServiceResourcesIntegrationAcceptanceTest {
     private static final String E = "demo.lineage.FeignEnterpriseProbeService";
     private static final String OWNER = "demo.lineage.FeignProbeService", MIX = "demo.lineage.FeignMixedService:mixed(demo.lineage.MysqlMapper,demo.lineage.AnnotationMapper,java.sql.Statement,demo.lineage.FeignProbeService$UserClient)";

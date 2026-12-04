@@ -2,6 +2,14 @@ package com.github.adrninistrator.jacgserver.lineage;
 
 import com.adrninistrator.jacg.handler.annotation.AnnotationHandler;
 import com.adrninistrator.jacg.handler.methodcall.MethodCallHandler;
+import com.adrninistrator.jacg.handler.methodcall.MethodCallInfoHandler;
+import com.adrninistrator.jacg.handler.method.MethodArgReturnHandler;
+import com.adrninistrator.jacg.handler.spring.SpringHandler;
+import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodCallInfo;
+import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodReturnFieldInfo;
+import com.adrninistrator.jacg.dto.writedb.WriteDbData4SpringBean;
+import com.adrninistrator.jacg.dto.annotation.BaseAnnotationAttribute;
+import com.adrninistrator.jacg.dto.annotation.StringAnnotationAttribute;
 import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodCall;
 import com.github.adrninistrator.jacgserver.lineage.resource.*;
 
@@ -34,7 +42,7 @@ final class ResourceLineageIntegration {
         Map<ResourceCall, Map<String, Object>> endpoints = new IdentityHashMap<>();
         List<ResourceCall> calls = new ArrayList<>();
         boolean complete = !nodes.isEmpty();
-        try (AnnotationHandler a = new AnnotationHandler(engine.configuration(dir)); MethodCallHandler c = new MethodCallHandler(engine.configuration(dir))) {
+        try (AnnotationHandler a = new AnnotationHandler(engine.configuration(dir)); MethodCallHandler c = new MethodCallHandler(engine.configuration(dir)); MethodCallInfoHandler ci = new MethodCallInfoHandler(engine.configuration(dir)); MethodArgReturnHandler ar = new MethodArgReturnHandler(engine.configuration(dir)); SpringHandler sh = new SpringHandler(engine.configuration(dir))) {
             for (Map<String, Object> n : nodes) byId.put(n.get("id"), n);
             for (Map<String, Object> e : edges)
                 if (incoming.put(e.get("target"), e) != null)
@@ -70,7 +78,71 @@ final class ResourceLineageIntegration {
                     diagnostics.add("CALL_UNVERIFIED:" + id + ":" + edge.get("callId") + ":" + ex.getClass().getSimpleName());
                 }
             }
-            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Collections.singletonList(new FeignDetector(new FeignAnnotationReader(a, c), properties)));
+            JvmCacheCallInfoProvider cacheInfo = callId -> {
+                List<JvmCacheCallInfoProvider.ObjectInfo> resultInfo = new ArrayList<>();
+                List<WriteDbData4MethodCallInfo> raw = ci.queryMethodCallInfo(callId);
+                if (raw == null) return resultInfo;
+                for (WriteDbData4MethodCallInfo info : raw) {
+                    if ("nsf".equals(info.getType()) || "sf".equals(info.getType())) {
+                        resultInfo.add(new JvmCacheCallInfoProvider.ObjectInfo(info.getType(), info.getTheValue(), info.getValueType()));
+                    } else if ("mcrci".equals(info.getType())) {
+                        try {
+                            int getterCallId = Integer.parseInt(info.getTheValue());
+                            WriteDbData4MethodCall getter = c.queryMethodCallByCallId(getterCallId);
+                            if (getter != null) {
+                                List<WriteDbData4MethodReturnFieldInfo> fields = ar.queryMethodReturnFieldInfo(getter.getCalleeFullMethod(), getter.getRawReturnType());
+                                if (fields != null) for (WriteDbData4MethodReturnFieldInfo field : fields) {
+                                    String type = field.getStaticField() == 1 ? "sf" : field.getFieldOfThis() == 1 ? "nsf" : null;
+                                    if (type != null)
+                                        resultInfo.add(new JvmCacheCallInfoProvider.ObjectInfo(type, field.getFieldInClassName() + ":" + field.getFieldName(), field.getFieldTypeNad()));
+                                }
+                            }
+                        } catch (RuntimeException ignored) {
+                            // Missing return-field evidence remains unresolved; do not guess.
+                        }
+                    }
+                }
+                return resultInfo;
+            };
+            JvmCacheCallInfoProvider cacheProvider = new JvmCacheCallInfoProvider() {
+                @Override
+                public List<ObjectInfo> queryObjectInfo(int callId) {
+                    return cacheInfo.queryObjectInfo(callId);
+                }
+
+                @Override
+                public boolean isSpringLocalCache(ResourceCall call) {
+                    String full = call.calleeMethod;
+                    int colon = full.indexOf(':');
+                    if (colon <= 0) return false;
+                    String owner = full.substring(0, colon);
+                    WriteDbData4MethodCall targetCall = c.queryMethodCallByCallId(call.callId);
+                    if (targetCall == null) return false;
+                    Map<String, Map<String, BaseAnnotationAttribute>> methodAnn = a.queryAnnotationMap4MethodWithReturnType(full, targetCall.getRawReturnType());
+                    if (methodAnn == null || !(methodAnn.containsKey("org.springframework.cache.annotation.Cacheable") || methodAnn.containsKey("org.springframework.cache.annotation.CachePut") || methodAnn.containsKey("org.springframework.cache.annotation.CacheEvict") || methodAnn.containsKey("org.springframework.cache.annotation.Caching")))
+                        return false;
+                    String manager = annotationString(methodAnn, "org.springframework.cache.annotation.Cacheable", "cacheManager");
+                    if (manager.isEmpty())
+                        manager = annotationString(methodAnn, "org.springframework.cache.annotation.CachePut", "cacheManager");
+                    if (manager.isEmpty())
+                        manager = annotationString(methodAnn, "org.springframework.cache.annotation.CacheEvict", "cacheManager");
+                    if (manager.isEmpty()) {
+                        Map<String, Map<String, BaseAnnotationAttribute>> classAnn = a.queryAnnotationMap4Class(owner);
+                        manager = annotationString(classAnn, "org.springframework.cache.annotation.CacheConfig", "cacheManager");
+                    }
+                    if (manager.isEmpty())
+                        return false; // default manager is not proven from this call's static evidence
+                    List<WriteDbData4SpringBean> beans = sh.querySpringBeanByBeanName(manager);
+                    if (beans == null) return false;
+                    for (WriteDbData4SpringBean bean : beans) {
+                        String type = bean.getClassName();
+                        if (type != null && (type.equals("org.springframework.cache.concurrent.ConcurrentMapCacheManager") || type.equals("org.springframework.cache.caffeine.CaffeineCacheManager") || type.equals("org.springframework.cache.guava.GuavaCacheManager")))
+                            return true;
+                    }
+                    return false;
+                }
+            };
+            ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(new FeignDetector(new FeignAnnotationReader(a, c), properties), new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider)));
             ResourceDetectorRegistry.Result detected = registry.detect(calls, complete);
             states.putAll(detected.involvement);
             diagnostics.addAll(detected.diagnostics);
@@ -107,4 +179,14 @@ final class ResourceLineageIntegration {
         Object summary = result.get("impactSummary");
         if (summary instanceof Map) ((Map<String, Object>) summary).put("middleware", resources);
     }
+
+    private static String annotationString(Map<String, Map<String, BaseAnnotationAttribute>> annotations, String annotation, String key) {
+        if (annotations == null) return "";
+        Map<String, BaseAnnotationAttribute> attrs = annotations.get(annotation);
+        if (attrs == null) return "";
+        BaseAnnotationAttribute value = attrs.get(key);
+        if (value instanceof StringAnnotationAttribute) return ((StringAnnotationAttribute) value).getAttributeString();
+        return "";
+    }
+
 }
