@@ -19,6 +19,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.io.IOException;
 
+import com.github.adrninistrator.jacgserver.lineage.config.ServiceResourcesLocator;
+
 @RestController
 @RequestMapping("/api/v1/lineage-visual")
 @ConditionalOnProperty(name = "lineage.visual.enabled", havingValue = "true", matchIfMissing = true)
@@ -43,6 +45,22 @@ public class LineageVisualController {
         if (!Arrays.asList("AUTO", "CUSTOM", "ALL").contains(mode))
             throw new IllegalArgumentException("Invalid scan mode");
         return mode;
+    }
+
+    private static String resourcesMode(ObjectNode cfg) {
+        String mode = cfg.path("resourcesMode").asText("AUTO");
+        if (!Arrays.asList("AUTO", "CUSTOM").contains(mode))
+            throw new IllegalArgumentException("Invalid resources mode");
+        return mode;
+    }
+
+    private static ServiceResourcesLocator.Result resources(String source, String mode, String custom) {
+        Path root = null;
+        try {
+            if (source != null && !source.trim().isEmpty()) root = Paths.get(source);
+        } catch (InvalidPathException ignored) {
+        }
+        return ServiceResourcesLocator.locate(root, "CUSTOM".equals(mode) ? custom : null);
     }
 
     private ProjectVO project(String id) {
@@ -104,6 +122,9 @@ public class LineageVisualController {
         p.dialect = SqlDialect.valueOf(cfg.path("dialect").asText("MYSQL")).name();
         p.prefix = cfg.path("nestedJarPrefix").asText("");
         p.scanMode = scanMode(cfg);
+        p.resourcesMode = resourcesMode(cfg);
+        p.resourcesCustom = cfg.path("resourcesCustom").asText("");
+        p.resourcesLocation = resources(p.source, p.resourcesMode, p.resourcesCustom);
         p.up = directory(id, Constants.DIRECTION_CALLEE);
         p.down = directory(id, Constants.DIRECTION_CALLER);
         return p;
@@ -111,7 +132,7 @@ public class LineageVisualController {
 
     private void verify(Snapshot p) throws IOException {
         Snapshot n = snapshot(p.id);
-        if (!Objects.equals(p.execId, n.execId) || !p.jar.equals(n.jar) || p.modified != n.modified || p.size != n.size || !p.up.equals(n.up) || !p.down.equals(n.down) || !Objects.equals(p.source, n.source) || !p.dialect.equals(n.dialect) || !p.prefix.equals(n.prefix) || !p.scanMode.equals(n.scanMode))
+        if (!Objects.equals(p.execId, n.execId) || !p.jar.equals(n.jar) || p.modified != n.modified || p.size != n.size || !p.up.equals(n.up) || !p.down.equals(n.down) || !Objects.equals(p.source, n.source) || !p.dialect.equals(n.dialect) || !p.prefix.equals(n.prefix) || !p.scanMode.equals(n.scanMode) || !p.resourcesMode.equals(n.resourcesMode) || !p.resourcesCustom.equals(n.resourcesCustom) || p.resourcesLocation.status != n.resourcesLocation.status || !Objects.equals(p.resourcesLocation.resourcesPath, n.resourcesLocation.resourcesPath) || !p.resourcesLocation.candidates.equals(n.resourcesLocation.candidates))
             throw new IllegalStateException("分析数据或配置已变化，请重新查询");
     }
 
@@ -134,6 +155,9 @@ public class LineageVisualController {
         ProjectVO v = project(id);
         ObjectNode cfg = settingsRead(id);
         Map<String, Object> r = LineageService.map("name", v.getDescription(), "projectId", id, "sourceRoot", v.getProjectRootDir(), "dialect", cfg.path("dialect").asText("MYSQL"), "nestedJarPrefix", cfg.path("nestedJarPrefix").asText(""), "scanMode", scanMode(cfg), "ready", false);
+        r.put("resourcesMode", resourcesMode(cfg));
+        r.put("resourcesCustom", cfg.path("resourcesCustom").asText(""));
+        r.put("resourcesLocation", resources(v.getProjectRootDir(), resourcesMode(cfg), cfg.path("resourcesCustom").asText("")));
         try {
             Snapshot p = snapshot(id);
             r.put("ready", true);
@@ -156,6 +180,9 @@ public class LineageVisualController {
         if ("CUSTOM".equals(mode) && Arrays.stream(prefix.split(",")).noneMatch(s -> !s.trim().isEmpty()))
             throw new IllegalArgumentException("请填写至少一个模块前缀");
         ObjectNode cfg = json.createObjectNode().put("dialect", dialect).put("nestedJarPrefix", prefix).put("scanMode", mode);
+        String rm = resourcesMode(input), rc = input.path("resourcesCustom").asText("").trim();
+        if (rc.length() > 2048) throw new IllegalArgumentException("配置目录过长");
+        cfg.put("resourcesMode", rm).put("resourcesCustom", rc);
         Path f = settings(id);
         Path tmp = Files.createTempFile(f.getParent(), "lineage-", ".tmp");
         try {
@@ -217,13 +244,13 @@ public class LineageVisualController {
                 }
             }
         }
-        ServiceLineageContext context = ServiceLineageContext.scan(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, s -> {
+        ServiceLineageContext context = ServiceLineageContext.scanLocated(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, s -> {
             if ("ALL".equals(p.scanMode)) return true;
             String entry = s.replace('\\', '/');
             if ("AUTO".equals(p.scanMode)) return paths.contains(entry);
             String name = entry.substring(entry.lastIndexOf('/') + 1);
             return Arrays.stream(p.prefix.split(",")).map(String::trim).filter(x -> !x.isEmpty()).anyMatch(name::startsWith);
-        });
+        }, p.resourcesLocation);
         Map<String, Object> result = service.query(context, (String) a.get(0).get("signature"), depth);
         verify(p);
         result.put("scanMode", p.scanMode);
@@ -243,5 +270,7 @@ public class LineageVisualController {
         String id, name, source, up, down, execId, dialect, prefix, scanMode;
         Path jar;
         long size, modified;
+        String resourcesMode, resourcesCustom;
+        ServiceResourcesLocator.Result resourcesLocation;
     }
 }

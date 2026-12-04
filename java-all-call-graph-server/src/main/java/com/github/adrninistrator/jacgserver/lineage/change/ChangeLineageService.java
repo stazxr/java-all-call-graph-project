@@ -6,6 +6,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+
+import com.github.adrninistrator.jacgserver.lineage.config.ServiceResourcesLocator;
+
 import java.nio.file.*;
 import java.time.LocalDate;
 import java.util.*;
@@ -26,12 +29,18 @@ public final class ChangeLineageService {
     public Map<String, Object> run(Path sourceRoot, Path outputRoot, String type, String branch, String version, LocalDate date,
                                    String serviceName, Path jar, SqlDialect dialect, String upDir, String downDir, Predicate<String> nestedFilter,
                                    MethodMatcher.Mode mode, int depth, Path resultDir) throws IOException {
-        return runWithResources(sourceRoot, outputRoot, type, branch, version, date, serviceName, jar, dialect, upDir, downDir, nestedFilter, mode, depth, resultDir, sourceRoot.resolve(type).resolve(branch).resolve("src/main/resources"));
+        return runLocated(sourceRoot, outputRoot, type, branch, version, date, serviceName, jar, dialect, upDir, downDir, nestedFilter, mode, depth, resultDir, ServiceResourcesLocator.locate(sourceRoot.resolve(type).resolve(branch), null));
     }
 
     public Map<String, Object> runWithResources(Path sourceRoot, Path outputRoot, String type, String branch, String version, LocalDate date,
                                                 String serviceName, Path jar, SqlDialect dialect, String upDir, String downDir, Predicate<String> nestedFilter,
                                                 MethodMatcher.Mode mode, int depth, Path resultDir, Path resources) throws IOException {
+        return runLocated(sourceRoot, outputRoot, type, branch, version, date, serviceName, jar, dialect, upDir, downDir, nestedFilter, mode, depth, resultDir, ServiceResourcesLocator.explicit(resources));
+    }
+
+    public Map<String, Object> runLocated(Path sourceRoot, Path outputRoot, String type, String branch, String version, LocalDate date,
+                                          String serviceName, Path jar, SqlDialect dialect, String upDir, String downDir, Predicate<String> nestedFilter,
+                                          MethodMatcher.Mode mode, int depth, Path resultDir, ServiceResourcesLocator.Result location) throws IOException {
         if (depth < 1 || depth > 50) throw new IllegalArgumentException("Depth must be 1-50");
         Objects.requireNonNull(mode);
         Objects.requireNonNull(nestedFilter);
@@ -51,7 +60,7 @@ public final class ChangeLineageService {
         ObjectNode resolved = resolver.resolve(changedFile, upDir, mode);
         resolver.write(resultDir.resolve("resolved-methods.json"), resolved);
         @SuppressWarnings("unchecked") Map<String, Object> input = json.convertValue(resolved, Map.class);
-        final ServiceLineageContext ctx = resolved.path("queryTargets").size() == 0 ? null : ServiceLineageContext.scanWithResources(serviceName, jar, dialect, upDir, downDir, nestedFilter, resources);
+        final ServiceLineageContext ctx = resolved.path("queryTargets").size() == 0 ? null : ServiceLineageContext.scanLocated(serviceName, jar, dialect, upDir, downDir, nestedFilter, location);
         LineageService engine = new LineageService(null, null, null);
         Map<String, Object> result = ChangeLineageBatch.execute(input, t -> {
             String sig = ChangeLineageBatch.required(t, "fullMethod");
@@ -66,6 +75,8 @@ public final class ChangeLineageService {
         result.put("downDir", downDir);
         result.put("maxDepth", depth);
         result.put("contextInitializations", ctx == null ? 0 : 1);
+        result.put("resourcesLocation", location);
+        result.put("propertyResolverInitializations", ctx == null ? 0 : 1);
         Path tmp = Files.createTempFile(resultDir, "change-lineage-", ".tmp");
         try {
             json.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), result);

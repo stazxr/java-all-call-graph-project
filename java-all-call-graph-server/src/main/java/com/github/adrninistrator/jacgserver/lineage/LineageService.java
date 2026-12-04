@@ -94,6 +94,7 @@ public class LineageService {
         JdbcLineageIntegration.attach(result, context, engine);
         LineageImpactAssembler.assemble(result, context);
         ResourceLineageIntegration.attach(result, context.downDir, engine, context.properties);
+        result.put("resourcesLocation", context.resourcesLocation);
         return result;
     }
 

@@ -7,6 +7,9 @@ import java.nio.file.Path;
 import com.github.adrninistrator.jacgserver.lineage.config.StaticPropertyResolver;
 
 import java.util.Objects;
+
+import com.github.adrninistrator.jacgserver.lineage.config.ServiceResourcesLocator;
+
 import java.util.function.Predicate;
 
 /**
@@ -18,13 +21,19 @@ public final class ServiceLineageContext {
     public final SqlDialect dialect;
     public final SqlLineageService sqlService;
     public final StaticPropertyResolver properties;
+    public final ServiceResourcesLocator.Result resourcesLocation;
 
     public ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan) {
-        this(name, jar, dialect, up, down, scan, null);
+        this(name, jar, dialect, up, down, scan, (Path) null);
     }
 
     public ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan, Path resources) {
-        this.properties = new StaticPropertyResolver(resources);
+        this(name, jar, dialect, up, down, scan, ServiceResourcesLocator.explicit(resources));
+    }
+
+    private ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan, ServiceResourcesLocator.Result location) {
+        this.resourcesLocation = Objects.requireNonNull(location);
+        this.properties = new StaticPropertyResolver(location.path());
         this.serviceName = Objects.requireNonNull(name);
         this.jarPath = Objects.requireNonNull(jar);
         this.dialect = Objects.requireNonNull(dialect);
@@ -39,6 +48,10 @@ public final class ServiceLineageContext {
 
     public static ServiceLineageContext scanWithResources(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter, Path resources) throws java.io.IOException {
         return new ServiceLineageContext(name, jar, dialect, up, down, new MapperXmlScanner(filter).scan(jar, dialect), resources);
+    }
+
+    public static ServiceLineageContext scanLocated(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter, ServiceResourcesLocator.Result location) throws java.io.IOException {
+        return new ServiceLineageContext(name, jar, dialect, up, down, new MapperXmlScanner(filter).scan(jar, dialect), location);
     }
 
     public static ServiceLineageContext scan(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter, MapperXmlScanner.XmlReader reader) throws java.io.IOException {
