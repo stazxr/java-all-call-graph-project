@@ -48,6 +48,7 @@ public class ExecuteControllerTest extends BaseTest {
         // 创建测试项目，使用class目录路径
         Map<String, Object> projectBody = new LinkedHashMap<>();
         projectBody.put("description", "执行测试项目_" + System.currentTimeMillis());
+        projectBody.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 
         // JavaCG2配置 - 指定class目录路径
         Map<String, Object> javacg2Config = new LinkedHashMap<>();
@@ -278,6 +279,7 @@ public class ExecuteControllerTest extends BaseTest {
         String classDir = getClassDirPath();
         Map<String, Object> projectBody = new LinkedHashMap<>();
         projectBody.put("description", "未分析项目_" + System.currentTimeMillis());
+        projectBody.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 
         Map<String, Object> javacg2Config = new LinkedHashMap<>();
         Map<String, List<String>> listConfig = new LinkedHashMap<>();

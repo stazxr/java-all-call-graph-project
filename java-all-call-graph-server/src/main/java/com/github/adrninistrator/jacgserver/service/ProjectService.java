@@ -74,7 +74,7 @@ public interface ProjectService {
      * @param description 新项目描述
      * @return 新项目
      */
-    ProjectVO copyProject(String projectId, String description);
+    ProjectVO copyProject(String projectId, String description, String appName);
 
     /**
      * 根据项目根目录查询项目ID

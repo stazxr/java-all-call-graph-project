@@ -82,6 +82,7 @@ function showCreateProjectModal() {
     document.getElementById('createProjectForm').classList.remove('hidden');
     // 清空表单
     document.getElementById('createProjectDescription').value = '';
+    document.getElementById('createProjectAppName').value = '';
     document.getElementById('createProjectRootDir').value = '';
     document.getElementById('createJarPaths').value = '';
     document.getElementById('modalConfirm').onclick = createProject;
@@ -93,6 +94,8 @@ function showCreateProjectModal() {
  */
 async function createProject() {
     const description = document.getElementById('createProjectDescription').value;
+    const appName = document.getElementById('createProjectAppName').value;
+    if (!/^[A-Za-z][A-Za-z0-9_]{0,24}$/.test(appName)) { showToast('app.name 须以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符', 'warning'); return; }
     const projectRootDir = document.getElementById('createProjectRootDir').value;
     const jarPathsText = document.getElementById('createJarPaths').value;
     const jarPaths = jarPathsText.split('\n').map(p => p.trim()).filter(p => p);
@@ -113,6 +116,7 @@ async function createProject() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 description: description,
+                appName: appName,
                 projectRootDir: projectRootDir || null,
                 javacg2Config: {
                     mainConfig: {},
@@ -162,6 +166,7 @@ function editProject() {
     document.getElementById('editProjectForm').classList.remove('hidden');
     // 填充数据
     document.getElementById('editProjectDescription').value = currentProject.description || '';
+    document.getElementById('editProjectAppName').value = currentProject.jacgConfig?.mainConfig?.CKE_APP_NAME || '';
     document.getElementById('editProjectRootDir').value = currentProject.projectRootDir || '';
    document.getElementById('editJarPaths').value = jarPathsText;
     document.getElementById('modalConfirm').onclick = updateProject;
@@ -321,6 +326,7 @@ function copyProject() {
     document.getElementById('copyProjectForm').classList.remove('hidden');
     // 填充数据
     document.getElementById('copyProjectDescription').value = (currentProject.description || '') + '-副本';
+    document.getElementById('copyProjectAppName').value = '';
     document.getElementById('modalConfirm').onclick = doCopyProject;
     document.getElementById('modal').classList.remove('hidden');
 }
@@ -330,12 +336,14 @@ function copyProject() {
  */
 async function doCopyProject() {
     const description = document.getElementById('copyProjectDescription').value;
+    const appName = document.getElementById('copyProjectAppName').value;
+    if (!/^[A-Za-z][A-Za-z0-9_]{0,24}$/.test(appName)) { showToast('app.name 须以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符', 'warning'); return; }
 
     try {
         const response = await fetch(`${API_BASE}/projects/${currentProject.projectId}/copy`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ description: description })
+            body: JSON.stringify({ description: description, appName: appName })
         });
         const result = await response.json();
         if (result.code === 200) {

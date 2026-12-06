@@ -98,7 +98,7 @@ public class ProjectController {
     @PostMapping("/{projectId}/copy")
     public ResponseResult copyProject(@PathVariable String projectId, @RequestBody Map<String, String> request) {
         String description = request.get("description");
-        ProjectVO project = projectService.copyProject(projectId, description);
+        ProjectVO project = projectService.copyProject(projectId, description, request.get("appName"));
         return ResponseUtil.success(project);
     }
 

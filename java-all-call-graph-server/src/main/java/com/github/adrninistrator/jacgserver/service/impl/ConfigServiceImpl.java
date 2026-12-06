@@ -401,7 +401,8 @@ public class ConfigServiceImpl implements ConfigService {
      */
     private boolean isJacgMainConfigEditable(ConfigKeyEnum configKey) {
         // OUTPUT_ROOT_PATH等禁止编辑
-        return configKey != ConfigKeyEnum.CKE_OUTPUT_ROOT_PATH
+        return configKey != ConfigKeyEnum.CKE_APP_NAME
+                && configKey != ConfigKeyEnum.CKE_OUTPUT_ROOT_PATH
                 && configKey != ConfigKeyEnum.CKE_OUTPUT_DIR_FLAG
                 && configKey != ConfigKeyEnum.CKE_OUTPUT_DIR_NAME
                 && configKey != ConfigKeyEnum.CKE_CALL_GRAPH_WRITE_TO_FILE

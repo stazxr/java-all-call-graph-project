@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS demo_user (
+  id BIGINT PRIMARY KEY,
+  user_name VARCHAR(128)
+);
+CREATE TABLE IF NOT EXISTS demo_order (
+  id BIGINT PRIMARY KEY,
+  user_id BIGINT,
+  amount INTEGER
+);

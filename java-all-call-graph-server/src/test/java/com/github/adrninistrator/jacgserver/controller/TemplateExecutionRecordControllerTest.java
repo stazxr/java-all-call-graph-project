@@ -40,6 +40,7 @@ public class TemplateExecutionRecordControllerTest extends BaseTest {
         // 创建测试项目
         Map<String, Object> projectBody = new LinkedHashMap<>();
         projectBody.put("description", "模板执行记录测试项目_" + System.currentTimeMillis());
+        projectBody.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 
         Map<String, Object> javacg2Config = new LinkedHashMap<>();
         Map<String, List<String>> listConfig = new LinkedHashMap<>();

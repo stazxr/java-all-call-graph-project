@@ -37,6 +37,7 @@ public class ProjectControllerTest extends BaseTest {
     private String buildCreateProjectBody(String description) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("description", description);
+        body.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 
         // javacg2配置
         Map<String, Object> javacg2Config = new LinkedHashMap<>();
@@ -253,6 +254,7 @@ public class ProjectControllerTest extends BaseTest {
     void testCreateProjectEmptyDescription() throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("description", "");
+        body.put("appName", "empty_desc_test");
         mockMvc.perform(post("/api/v1/projects")
                         .contentType("application/json")
                         .content(toJson(body)))
@@ -276,6 +278,7 @@ public class ProjectControllerTest extends BaseTest {
     void testCreateProjectNoJarPaths() throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("description", "测试项目_无Jar_" + System.currentTimeMillis());
+        body.put("appName", "no_jar_test");
 
         Map<String, Object> javacg2Config = new LinkedHashMap<>();
         Map<String, List<String>> listConfig = new LinkedHashMap<>();
@@ -295,6 +298,7 @@ public class ProjectControllerTest extends BaseTest {
     void testCopyProject() throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("description", "复制的测试项目");
+        body.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 
         MvcResult result = mockMvc.perform(post("/api/v1/projects/{projectId}/copy", testProjectId)
                         .contentType("application/json")
@@ -328,6 +332,7 @@ public class ProjectControllerTest extends BaseTest {
         for (int i = 0; i < 2; i++) {
             Map<String, Object> body = new LinkedHashMap<>();
             body.put("description", "批量删除测试项目_" + i + "_" + System.currentTimeMillis());
+        body.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
             Map<String, Object> javacg2Config = new LinkedHashMap<>();
             Map<String, List<String>> listConfig = new LinkedHashMap<>();
             listConfig.put("OCFULE_JAR_DIR", Arrays.asList("/tmp/fake.jar"));

@@ -17,6 +17,11 @@ public class ProjectDTO implements Serializable {
      */
     private String description;
 
+    private String appName;
+
+    public String getAppName() { return appName; }
+    public void setAppName(String appName) { this.appName = appName; }
+
     /**
      * 项目根目录（被解析的代码对应项目的根目录，非必填）
      */

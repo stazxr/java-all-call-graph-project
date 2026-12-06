@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="demo.lineage.mapper.UserMapper">
+    <resultMap id="UserMap" type="demo.lineage.mapper.UserRecord">
+        <id column="id" property="id"/>
+        <result column="user_name" property="userName"/>
+    </resultMap>
+    <select id="selectById" parameterType="long" resultMap="UserMap">
+        SELECT id, user_name FROM demo_user WHERE id = #{id}
+    </select>
+    <select id="search" parameterType="map" resultMap="UserMap">
+        SELECT id, user_name FROM demo_user
+        <where>
+            <if test="userName != null and userName != ''">AND user_name LIKE CONCAT('%', #{userName}, '%')</if>
+            <if test="id != null">AND id = #{id}</if>
+        </where>
+    </select>
+    <insert id="insertUser" parameterType="demo.lineage.mapper.UserRecord">
+        INSERT INTO demo_user(id, user_name) VALUES(#{id}, #{userName})
+    </insert>
+    <update id="updateUser" parameterType="demo.lineage.mapper.UserRecord">
+        UPDATE demo_user SET user_name = #{userName} WHERE id = #{id}
+    </update>
+    <delete id="deleteUser" parameterType="long">
+        DELETE FROM demo_user WHERE id = #{id}
+    </delete>
+    <insert id="batchInsert">
+        INSERT INTO demo_user(id, user_name) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id}, #{item.userName})
+        </foreach>
+    </insert>
+    <update id="batchUpdate">
+        <foreach collection="list" item="item" separator=";">
+            UPDATE demo_user SET user_name = #{item.userName} WHERE id = #{item.id}
+        </foreach>
+    </update>
+</mapper>

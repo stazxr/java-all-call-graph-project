@@ -3,6 +3,7 @@ package com.github.adrninistrator.jacgserver.service.impl;
 import com.adrninistrator.jacg.conf.enums.ConfigDbKeyEnum;
 import com.adrninistrator.javacg2.conf.enums.JavaCG2OtherConfigFileUseListEnum;
 import com.github.adrninistrator.jacgserver.constant.Constants;
+import com.github.adrninistrator.jacgserver.lineage.database.ProjectAppName;
 import com.github.adrninistrator.jacgserver.exception.ConfigException;
 import com.github.adrninistrator.jacgserver.exception.ExecuteException;
 import com.github.adrninistrator.jacgserver.exception.ProjectNotFoundException;
@@ -131,7 +132,21 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectVO createProject(ProjectDTO projectDTO) {
+    public synchronized ProjectVO createProject(ProjectDTO projectDTO) {
+        String appName = projectDTO.getAppName();
+        if (!ProjectAppName.isValid(appName)) {
+            throw new ConfigException("app.name 必填，以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符");
+        }
+        for (ProjectVO existing : listProjects()) {
+            String dir = configService.getProjectConfDir() + File.separator + existing.getProjectId();
+            if (ProjectAppName.conflicts(appName, readAppName(dir))) {
+                throw new ConfigException("app.name 已存在: " + appName);
+            }
+        }
+        if (projectDTO.getJacgConfig() == null) {
+            projectDTO.setJacgConfig(new JACGConfigDTO());
+        }
+        setAppName(projectDTO.getJacgConfig(), appName);
         // 检查项目描述是否为空
         if (projectDTO.getDescription() == null || projectDTO.getDescription().trim().isEmpty()) {
             throw new ConfigException("项目描述不能为空");
@@ -220,7 +235,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void updateProject(String projectId, ProjectDTO projectDTO) {
+    public synchronized void updateProject(String projectId, ProjectDTO projectDTO) {
         // 检查项目是否正在执行
         if (executeService.isProjectExecuting(projectId)) {
             throw new ExecuteException("项目正在执行静态分析，请稍后再试");
@@ -284,6 +299,21 @@ public class ProjectServiceImpl implements ProjectService {
             }
         }
 
+        // 保护项目表组标识，缺省时保留原值，显式修改则拒绝。
+        String appName = readAppName(projectDir);
+        if (!ProjectAppName.isValid(appName)) {
+            throw new ConfigException("项目 app.name 无效，请重新创建项目");
+        }
+        if (projectDTO.getAppName() != null && !appName.equals(projectDTO.getAppName())) {
+            throw new ConfigException("app.name 创建后不可修改");
+        }
+        if (projectDTO.getJacgConfig() != null) {
+            Map<String, Object> main = projectDTO.getJacgConfig().getMainConfig();
+            if (main != null && main.containsKey(ProjectAppName.KEY) && !appName.equals(main.get(ProjectAppName.KEY))) {
+                throw new ConfigException("app.name 创建后不可修改");
+            }
+            setAppName(projectDTO.getJacgConfig(), appName);
+        }
         // 重新生成配置文件
         if (projectDTO.getJavacg2Config() != null) {
             ConfigWriterUtil.writeJavaCG2Config(projectDir, projectDTO.getJavacg2Config());
@@ -357,7 +387,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public void deleteProject(String projectId) {
+    public synchronized void deleteProject(String projectId) {
         // 检查项目是否正在执行
         if (executeService.isProjectExecuting(projectId)) {
             throw new ExecuteException("项目正在执行静态分析，请稍后再试");
@@ -423,7 +453,7 @@ public class ProjectServiceImpl implements ProjectService {
     }
 
     @Override
-    public ProjectVO copyProject(String projectId, String description) {
+    public ProjectVO copyProject(String projectId, String description, String appName) {
         // 检查项目是否正在执行
         if (executeService.isProjectExecuting(projectId)) {
             throw new ExecuteException("项目正在执行静态分析，请稍后再试");
@@ -432,6 +462,7 @@ public class ProjectServiceImpl implements ProjectService {
         ProjectVO sourceProject = getProject(projectId);
 
         ProjectDTO projectDTO = new ProjectDTO();
+        projectDTO.setAppName(appName);
         projectDTO.setDescription(description != null ? description : sourceProject.getDescription() + "-副本");
         projectDTO.setJavacg2Config(sourceProject.getJavacg2Config());
         projectDTO.setJacgConfig(sourceProject.getJacgConfig());
@@ -680,6 +711,18 @@ public class ProjectServiceImpl implements ProjectService {
      * @param projectId 项目ID
      * @return true-通过MCP创建，false-通过HTTP创建
      */
+    private String readAppName(String projectDir) {
+        Map<String, Object> main = ConfigReaderUtil.readJACGConfig(projectDir).getMainConfig();
+        Object value = main == null ? null : main.get(ProjectAppName.KEY);
+        return value == null ? null : value.toString();
+    }
+
+    private void setAppName(JACGConfigDTO config, String appName) {
+        Map<String, Object> main = config.getMainConfig() == null ? new HashMap<>() : new HashMap<>(config.getMainConfig());
+        main.put(ProjectAppName.KEY, appName);
+        config.setMainConfig(main);
+    }
+
     private boolean isProjectCreatedByMcp(String projectId) {
         ProjectListEntity projectListEntity = loadProjectListEntity();
         if (projectListEntity == null || projectListEntity.getProjects() == null) {

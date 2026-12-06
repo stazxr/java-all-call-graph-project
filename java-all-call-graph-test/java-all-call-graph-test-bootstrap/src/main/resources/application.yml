@@ -1,0 +1,37 @@
+server:
+  port: 18080
+
+spring:
+  application:
+    name: E00301JACGDE
+  datasource:
+    url: jdbc:h2:mem:lineage_demo;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  main:
+    allow-bean-definition-overriding: true
+
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: demo.lineage.mapper
+  configuration:
+    map-underscore-to-camel-case: true
+
+demo:
+  pulsar:
+    enabled: false
+
+lineage:
+  feignClient:
+    order:
+      name: E00301ORDER1
+      urlPrefix: /EOO301CTX
+    custom:
+      name: E00303GW0002
+      prefix: /E00303CTX
+      version: v2
+      url: http://127.0.0.1:19096

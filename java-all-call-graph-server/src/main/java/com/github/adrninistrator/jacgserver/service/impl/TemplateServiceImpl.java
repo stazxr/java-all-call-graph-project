@@ -257,6 +257,9 @@ public class TemplateServiceImpl implements TemplateService {
         // 读取项目的数据库配置并覆盖模板的数据库配置
         JACGConfigDTO projectJacgConfig = ConfigReaderUtil.readJACGConfig(projectDir);
         jacgConfig.setDbConfig(projectJacgConfig.getDbConfig());
+        Map<String, Object> main = jacgConfig.getMainConfig() == null ? new HashMap<>() : new HashMap<>(jacgConfig.getMainConfig());
+        main.put("CKE_APP_NAME", projectJacgConfig.getMainConfig().get("CKE_APP_NAME"));
+        jacgConfig.setMainConfig(main);
 
         // 生成配置文件（使用库的标准格式）
         ConfigWriterUtil.writeJACGConfig(templateDir, jacgConfig);
@@ -473,6 +476,9 @@ public class TemplateServiceImpl implements TemplateService {
         String projectDir = configService.getProjectConfDir() + File.separator + existingInfo.getProjectId();
         JACGConfigDTO projectJacgConfig = ConfigReaderUtil.readJACGConfig(projectDir);
         jacgConfig.setDbConfig(projectJacgConfig.getDbConfig());
+        Map<String, Object> main = jacgConfig.getMainConfig() == null ? new HashMap<>() : new HashMap<>(jacgConfig.getMainConfig());
+        main.put("CKE_APP_NAME", projectJacgConfig.getMainConfig().get("CKE_APP_NAME"));
+        jacgConfig.setMainConfig(main);
 
         // 重新生成配置文件
         ConfigWriterUtil.writeJACGConfig(templateDir, jacgConfig);

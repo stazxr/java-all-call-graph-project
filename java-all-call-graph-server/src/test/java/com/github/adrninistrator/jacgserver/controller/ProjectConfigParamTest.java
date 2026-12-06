@@ -41,6 +41,7 @@ public class ProjectConfigParamTest extends BaseTest {
 
         Map<String, Object> projectBody = new LinkedHashMap<>();
         projectBody.put("description", "项目配置参数专项测试_" + System.currentTimeMillis());
+        projectBody.put("appName", "t" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 
         Map<String, Object> javacg2Config = new LinkedHashMap<>();
         Map<String, List<String>> listConfig = new LinkedHashMap<>();

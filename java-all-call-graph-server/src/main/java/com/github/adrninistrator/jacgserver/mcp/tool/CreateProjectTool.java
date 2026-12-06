@@ -46,6 +46,7 @@ public class CreateProjectTool implements McpToolHandler {
                 "项目描述为必填参数，jar文件路径或目录路径为必填参数，项目根目录为必填参数。" +
                 "对请求参数中的项目根目录使用File.getCanonicalPath()规范化。" +
                 "项目根目录代表被解析的代码对应项目的根目录，在全局范围内唯一。")
+                .addProperty("app_name", "string", "应用名称，必填，创建后不可修改", true)
                 .addProperty("description", "string", "项目描述，不能为空且全局唯一", true)
                 .addArrayProperty("jar_paths", "string", "需要解析的jar文件路径或目录路径列表，每个元素为一个文件路径或目录路径", true)
                 .addProperty("project_root_dir", "string", "项目根目录，代表被解析的代码对应项目的根目录，保存时使用File.getCanonicalPath()规范化，在全局范围内唯一", true);
@@ -90,6 +91,7 @@ public class CreateProjectTool implements McpToolHandler {
         // 构造ProjectDTO
         ProjectDTO projectDTO = new ProjectDTO();
         projectDTO.setDescription(description.trim());
+        projectDTO.setAppName(arguments.path("app_name").asText(null));
         projectDTO.setProjectRootDir((projectRootDir != null && !projectRootDir.trim().isEmpty()) ? projectRootDir.trim() : null);
         // 标记项目通过MCP创建
         projectDTO.setCreatedByMcp(true);

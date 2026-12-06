@@ -141,6 +141,10 @@
                         <input type="text" id="createProjectDescription" class="form-control" placeholder="请输入项目描述">
                     </div>
                     <div class="form-group">
+                        <label>app.name（必填，创建后不可修改）</label>
+                        <input type="text" id="createProjectAppName" class="form-control" maxlength="25" placeholder="例如 E00301ORDER0" required>
+                    </div>
+                    <div class="form-group">
                         <label>项目根目录 <span class="text-muted">(非必填，被解析的代码对应项目的根目录)</span></label>
                         <input type="text" id="createProjectRootDir" class="form-control" placeholder="例如: D:\projects\my-project">
                     </div>
@@ -157,6 +161,10 @@
                         <input type="text" id="editProjectDescription" class="form-control">
                     </div>
                     <div class="form-group">
+                        <label>app.name（必填，创建后不可修改）</label>
+                        <input type="text" id="editProjectAppName" class="form-control" maxlength="25" placeholder="例如 E00301ORDER0" readonly>
+                    </div>
+                    <div class="form-group">
                         <label>项目根目录 <span class="text-muted">(非必填，被解析的代码对应项目的根目录)</span></label>
                         <input type="text" id="editProjectRootDir" class="form-control" placeholder="例如: D:\projects\my-project">
                     </div>
@@ -170,6 +178,10 @@
                     <div class="form-group">
                         <label>新项目描述</label>
                         <input type="text" id="copyProjectDescription" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>app.name（必填，创建后不可修改）</label>
+                        <input type="text" id="copyProjectAppName" class="form-control" maxlength="25" placeholder="例如 E00301ORDER0" required>
                     </div>
                 </div>
                 <!-- 复制模板表单 -->
@@ -427,7 +439,7 @@
     <script src="js/app-core.js"></script>
     <script src="js/app-el.js"></script>
     <script src="js/app-config.js"></script>
-    <script src="js/app-project.js"></script>
+    <script src="js/app-project.js?v=0.7.5-db01-fix2"></script>
     <script src="js/app-template.js"></script>
     <script src="js/app-modal.js"></script>
 

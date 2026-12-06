@@ -1,0 +1,649 @@
+{
+  "version": "1",
+  "rules": [
+    {
+      "id": "crs-mock-get",
+      "type": "CRS",
+      "owner": "demo.lineage.service.crs.MockCrsClient",
+      "method": "get",
+      "signature": "demo.lineage.service.crs.MockCrsClient:get(java.lang.String)",
+      "operation": "READ",
+      "resourceArg": 1
+    },
+    {
+      "id": "crs-mock-put",
+      "type": "CRS",
+      "owner": "demo.lineage.service.crs.MockCrsClient",
+      "method": "put",
+      "signature": "demo.lineage.service.crs.MockCrsClient:put(java.lang.String,java.lang.Object)",
+      "operation": "WRITE",
+      "resourceArg": 1
+    },
+    {
+      "id": "crs-mock-delete",
+      "type": "CRS",
+      "owner": "demo.lineage.service.crs.MockCrsClient",
+      "method": "delete",
+      "signature": "demo.lineage.service.crs.MockCrsClient:delete(java.lang.String)",
+      "operation": "DELETE",
+      "resourceArg": 1
+    },
+    {
+      "id": "pulsar-producer-topic",
+      "type": "TDMQ",
+      "owner": "org.apache.pulsar.client.api.ProducerBuilder",
+      "method": "topic",
+      "signature": "org.apache.pulsar.client.api.ProducerBuilder:topic(java.lang.String)",
+      "operation": "PRODUCER_TOPIC",
+      "resourceArg": 1
+    },
+    {
+      "id": "pulsar-consumer-topic",
+      "type": "TDMQ",
+      "owner": "org.apache.pulsar.client.api.ConsumerBuilder",
+      "method": "topic",
+      "signature": "org.apache.pulsar.client.api.ConsumerBuilder:topic(java.lang.String)",
+      "operation": "CONSUMER_TOPIC",
+      "resourceArg": 1
+    },
+    {
+      "id": "pulsar-consumer-subscription",
+      "type": "TDMQ",
+      "owner": "org.apache.pulsar.client.api.ConsumerBuilder",
+      "method": "subscriptionName",
+      "signature": "org.apache.pulsar.client.api.ConsumerBuilder:subscriptionName(java.lang.String)",
+      "operation": "SUBSCRIPTION",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ValueOperations-get",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "get",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.ValueOperations:get(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ValueOperations-set",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "set",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ValueOperations:set(java.lang.Object,java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ValueOperations-setIfAbsent",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "setIfAbsent",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ValueOperations:setIfAbsent(java.lang.Object,java.lang.Object,long,java.util.concurrent.TimeUnit)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ValueOperations-multiGet",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "multiGet",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.ValueOperations:multiGet(java.util.Collection)"
+    },
+    {
+      "id": "redis-ValueOperations-multiSet",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "multiSet",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ValueOperations:multiSet(java.util.Map)"
+    },
+    {
+      "id": "redis-ValueOperations-increment",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "increment",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ValueOperations:increment(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ValueOperations-decrement",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ValueOperations",
+      "method": "decrement",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ValueOperations:decrement(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-HashOperations-get",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.HashOperations",
+      "method": "get",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.HashOperations:get(java.lang.Object,java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-HashOperations-put",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.HashOperations",
+      "method": "put",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.HashOperations:put(java.lang.Object,java.lang.Object,java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-HashOperations-putAll",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.HashOperations",
+      "method": "putAll",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.HashOperations:putAll(java.lang.Object,java.util.Map)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-HashOperations-delete",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.HashOperations",
+      "method": "delete",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.HashOperations:delete(java.lang.Object,java.lang.Object[])",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ListOperations-leftPush",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ListOperations",
+      "method": "leftPush",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ListOperations:leftPush(java.lang.Object,java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ListOperations-rightPush",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ListOperations",
+      "method": "rightPush",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ListOperations:rightPush(java.lang.Object,java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ListOperations-range",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ListOperations",
+      "method": "range",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.ListOperations:range(java.lang.Object,long,long)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ListOperations-leftPop",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ListOperations",
+      "method": "leftPop",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ListOperations:leftPop(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ListOperations-rightPop",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ListOperations",
+      "method": "rightPop",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ListOperations:rightPop(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-SetOperations-add",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.SetOperations",
+      "method": "add",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.SetOperations:add(java.lang.Object,java.lang.Object[])",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-SetOperations-members",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.SetOperations",
+      "method": "members",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.SetOperations:members(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-SetOperations-remove",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.SetOperations",
+      "method": "remove",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.SetOperations:remove(java.lang.Object,java.lang.Object[])",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ZSetOperations-add",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ZSetOperations",
+      "method": "add",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.ZSetOperations:add(java.lang.Object,java.lang.Object,double)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ZSetOperations-range",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ZSetOperations",
+      "method": "range",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.ZSetOperations:range(java.lang.Object,long,long)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-ZSetOperations-remove",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.ZSetOperations",
+      "method": "remove",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.ZSetOperations:remove(java.lang.Object,java.lang.Object[])",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-BoundValueOperations-set",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.BoundValueOperations",
+      "method": "set",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.BoundValueOperations:set(java.lang.Object)"
+    },
+    {
+      "id": "redis-BoundValueOperations-get",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.BoundValueOperations",
+      "method": "get",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.BoundValueOperations:get()"
+    },
+    {
+      "id": "redis-RedisTemplate-delete",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisTemplate",
+      "method": "delete",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.RedisTemplate:delete(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisTemplate-unlink",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisTemplate",
+      "method": "unlink",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.RedisTemplate:unlink(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisTemplate-hasKey",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisTemplate",
+      "method": "hasKey",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.RedisTemplate:hasKey(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisTemplate-expire",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisTemplate",
+      "method": "expire",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.RedisTemplate:expire(java.lang.Object,long,java.util.concurrent.TimeUnit)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisTemplate-getExpire",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisTemplate",
+      "method": "getExpire",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.RedisTemplate:getExpire(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisTemplate-persist",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisTemplate",
+      "method": "persist",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.RedisTemplate:persist(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-StringRedisTemplate-delete",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.StringRedisTemplate",
+      "method": "delete",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.StringRedisTemplate:delete(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-StringRedisTemplate-unlink",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.StringRedisTemplate",
+      "method": "unlink",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.StringRedisTemplate:unlink(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-StringRedisTemplate-hasKey",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.StringRedisTemplate",
+      "method": "hasKey",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.StringRedisTemplate:hasKey(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-StringRedisTemplate-expire",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.StringRedisTemplate",
+      "method": "expire",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.StringRedisTemplate:expire(java.lang.Object,long,java.util.concurrent.TimeUnit)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-StringRedisTemplate-getExpire",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.StringRedisTemplate",
+      "method": "getExpire",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.StringRedisTemplate:getExpire(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-StringRedisTemplate-persist",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.StringRedisTemplate",
+      "method": "persist",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.StringRedisTemplate:persist(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisOperations-delete",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisOperations",
+      "method": "delete",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.RedisOperations:delete(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisOperations-unlink",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisOperations",
+      "method": "unlink",
+      "operation": "DELETE",
+      "signature": "org.springframework.data.redis.core.RedisOperations:unlink(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisOperations-hasKey",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisOperations",
+      "method": "hasKey",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.RedisOperations:hasKey(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisOperations-expire",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisOperations",
+      "method": "expire",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.RedisOperations:expire(java.lang.Object,long,java.util.concurrent.TimeUnit)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisOperations-getExpire",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisOperations",
+      "method": "getExpire",
+      "operation": "READ",
+      "signature": "org.springframework.data.redis.core.RedisOperations:getExpire(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "redis-RedisOperations-persist",
+      "type": "CRS",
+      "owner": "org.springframework.data.redis.core.RedisOperations",
+      "method": "persist",
+      "operation": "WRITE",
+      "signature": "org.springframework.data.redis.core.RedisOperations:persist(java.lang.Object)",
+      "resourceArg": 1
+    },
+    {
+      "id": "enterprise-tdmq-send01",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "syncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.util.function.Consumer,java.lang.String,java.lang.String)",
+      "operation": "SEND",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send02",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "syncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send03",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "syncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send04",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "syncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:syncSendMsg(byte[],java.util.function.Consumer,java.lang.String,java.lang.String)",
+      "operation": "SEND",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send05",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "syncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:syncSendMsg(byte[],java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send06",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "syncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:syncSendMsg(byte[],java.lang.String,java.lang.String)",
+      "operation": "SEND",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send07",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsg(java.lang.String,java.util.function.Consumer,java.lang.String,java.lang.String,demo.lineage.service.tdmq.TdmqSenderOnSuccess,demo.lineage.service.tdmq.TdmqSenderOnException)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send08",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsg(java.lang.String,java.lang.String,java.lang.String,java.lang.String,demo.lineage.service.tdmq.TdmqSenderOnSuccess,demo.lineage.service.tdmq.TdmqSenderOnException)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send09",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsg(java.lang.String,java.lang.String,java.lang.String,demo.lineage.service.tdmq.TdmqSenderOnSuccess,demo.lineage.service.tdmq.TdmqSenderOnException)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send10",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsg(byte[],java.util.function.Consumer,java.lang.String,java.lang.String,demo.lineage.service.tdmq.TdmqSenderOnSuccess,demo.lineage.service.tdmq.TdmqSenderOnException)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send11",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsg(byte[],java.lang.String,java.lang.String,java.lang.String,demo.lineage.service.tdmq.TdmqSenderOnSuccess,demo.lineage.service.tdmq.TdmqSenderOnException)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send12",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsg",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsg(byte[],java.lang.String,java.lang.String,demo.lineage.service.tdmq.TdmqSenderOnSuccess,demo.lineage.service.tdmq.TdmqSenderOnException)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send13",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithLogCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithLogCallback(java.lang.String,java.util.function.Consumer,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send14",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithLogCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithLogCallback(java.lang.String,java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send15",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithLogCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithLogCallback(java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send16",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithLogCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithLogCallback(byte[],java.util.function.Consumer,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send17",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithLogCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithLogCallback(byte[],java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send18",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithLogCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithLogCallback(byte[],java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send19",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithDbCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithDbCallback(java.lang.String,java.util.function.Consumer,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send20",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithDbCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithDbCallback(java.lang.String,java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send21",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithDbCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithDbCallback(java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 2
+    },
+    {
+      "id": "enterprise-tdmq-send22",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithDbCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithDbCallback(byte[],java.util.function.Consumer,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send23",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithDbCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithDbCallback(byte[],java.lang.String,java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 3
+    },
+    {
+      "id": "enterprise-tdmq-send24",
+      "type": "TDMQ",
+      "owner": "demo.lineage.service.tdmq.TdmqTransportSender",
+      "method": "asyncSendMsgWithDbCallback",
+      "signature": "demo.lineage.service.tdmq.TdmqTransportSender:asyncSendMsgWithDbCallback(byte[],java.lang.String,java.lang.String)",
+      "operation": "SEND_ASYNC",
+      "resourceArg": 2
+    }
+  ]
+}
