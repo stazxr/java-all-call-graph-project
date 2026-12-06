@@ -77,6 +77,9 @@ button:disabled {
     border-radius: 8px
 }
 
+.resource-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 7px; vertical-align: middle; }
+#graphLegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; }
+#graphLegend .resource-dot { margin-left: 0; margin-right: 5px; }
 .metric strong {
     display: block;
     font-size: 28px
@@ -315,7 +318,7 @@ select {
     max-width: 100%
 }
 </style>
-<header>全链路血缘分析 <small>Server V0.7.5.3 · JACG V4.1.2</small></header>
+<header>全链路血缘分析 <small>Server V0.7.5 · JACG V4.1.2</small></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
@@ -368,8 +371,7 @@ select {
     <p class="help">统计说明：上游 API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace">
-        <section id="graphPanel"><h2>有效上下游血缘</h2><small>蓝色：上游
-            API　橙色：目标方法　绿色：数据库资源　灰色：有效路径上的中间方法。无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。</small>
+        <section id="graphPanel"><h2>有效上下游血缘</h2><div id="graphLegend"></div><small>无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。SQL 证据仅为统计项。</small>
             <div>
                 <button id="minus">−</button>
                 <button id="plus">＋</button>
@@ -561,16 +563,50 @@ select {
         return e
     }
 
+    const palette = {
+        API: ['上游 API', '#2563eb', '#eff6ff'],
+        TABLE: ['数据库表', '#16a34a', '#f0fdf4'],
+        PROCEDURE: ['存储过程', '#0d9488', '#f0fdfa'],
+        SQL: ['SQL 证据', '#64748b', '#f1f5f9'],
+        FEIGN: ['FEIGN', '#7c3aed', '#f5f3ff'],
+        TDMQ: ['TDMQ', '#db2777', '#fdf2f8'],
+        JVM_CACHE: ['JVM_CACHE', '#ca8a04', '#fefce8'],
+        CRS: ['CRS', '#0891b2', '#ecfeff'],
+        ROOT: ['目标方法', '#ea580c', '#fff7ed'],
+        METHOD: ['中间方法', '#9ca3af', '#ffffff']
+    };
+    const legendKeys = ['API', 'ROOT', 'METHOD', 'TABLE', 'PROCEDURE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'];
+    function nodeKind(n) {
+        return n.id === 'root' ? 'ROOT' : n.resourceType && palette[n.resourceType] ? n.resourceType : n.types?.includes('API') ? 'API' : 'METHOD';
+    }
+    function dot(parent, key) {
+        const d = el('span', '', parent);
+        d.className = 'resource-dot';
+        d.style.backgroundColor = palette[key][1];
+        d.setAttribute('aria-hidden', 'true');
+    }
+    for (const key of legendKeys) {
+        const item = el('span', '', $('graphLegend'));
+        dot(item, key);
+        el('span', palette[key][0], item);
+    }
+
     function detail(n) {
         const p = $('detail');
         p.replaceChildren();
-        el('h2', n.method || n.label, p);
+        const heading = el('h2', n.method || n.label, p);
+        const kind = nodeKind(n);
+        heading.style.color = kind === 'METHOD' ? '#475569' : palette[kind][1];
+        const category = el('p', palette[kind][0], p);
+        dot(category, kind);
         if (n.incoming?.length) {
             el('h3', '调用位置', p);
             for (const e of n.incoming) el('p', '调用编号 ' + e.callId + ' · 行 ' + e.lineNumber, p)
         }
         for (const d of n.details || []) {
-            el('h3', d.type || '资源证据', p);
+            const evidenceHeading = el('h3', d.type || '资源证据', p);
+            const evidenceKind = d.resourceEvidence?.resourceType || (d.sql || d.tables || d.procedures ? 'SQL' : d.type);
+            if (palette[evidenceKind]) evidenceHeading.style.color = palette[evidenceKind][1];
             if (d.resourceEvidence) {
                 const ev = d.resourceEvidence, call = ev.evidence || {}, fm = ev.feignMetadata || {};
                 el('p', '资源类型：' + (ev.resourceType || d.type || '未知'), p);
@@ -710,6 +746,7 @@ select {
                     label: name,
                     method: name,
                     resource: true,
+                    resourceType: type === '表' ? 'TABLE' : 'PROCEDURE',
                     details: [],
                     incoming: []
                 });
@@ -723,18 +760,6 @@ select {
         const middleware = r.middleware || r.impactSummary?.middleware || {};
         const middlewareEvidence = Array.isArray(middleware.evidence) ? middleware.evidence : [];
         const middlewareTypes = new Set(['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS']);
-        const middlewareLabels = {
-            FEIGN: 'FEIGN',
-            TDMQ: 'TDMQ',
-            JVM_CACHE: 'JVM CACHE',
-            CRS: 'CRS'
-        };
-        const middlewareColors = {
-            FEIGN: '#7c3aed',
-            TDMQ: '#c2410c',
-            JVM_CACHE: '#6d28d9',
-            CRS: '#0f766e'
-        };
         const middlewareCounts = new Map();
         for (const item of middlewareEvidence) {
             const ev = item?.detail || item;
@@ -805,11 +830,11 @@ select {
             const ev = item?.detail || item || {};
             return ev.resourceType === type;
         }).length;
-        for (const [label, v] of [
-            ['上游 API', (s.apis || []).length],
-            ['数据库表', (s.tables || []).length],
-            ['存储过程', (s.procedures || []).length],
-            ['SQL 证据', (s.sqlEvidence || []).length],
+        for (const [key, v] of [
+            ['API', (s.apis || []).length],
+            ['TABLE', (s.tables || []).length],
+            ['PROCEDURE', (s.procedures || []).length],
+            ['SQL', (s.sqlEvidence || []).length],
             ['FEIGN', countMiddleware('FEIGN')],
             ['TDMQ', countMiddleware('TDMQ')],
             ['JVM_CACHE', countMiddleware('JVM_CACHE')],
@@ -817,7 +842,8 @@ select {
         ]) {
             const m = el('div', '', $('metrics'));
             m.className = 'metric';
-            el('span', label, m);
+            el('span', palette[key][0], m);
+            dot(m, key);
             el('strong', v, m)
         }
         const groups = new Map();
@@ -848,6 +874,10 @@ select {
             orient: 'auto'
         }, defs);
         svg('path', {d: 'M0 0 L7 3 L0 6Z', fill: '#8295aa'}, marker);
+        for (const key of legendKeys) {
+            const m = svg('marker', {id: 'arr-' + key, markerWidth: 8, markerHeight: 8, refX: 7, refY: 3, orient: 'auto'}, defs);
+            svg('path', {d: 'M0 0 L7 3 L0 6Z', fill: palette[key][1]}, m);
+        }
         for (const e of edges) {
             const a = nodes.get(e.a), b = nodes.get(e.b);
             if (!a || !b) continue;
@@ -857,14 +887,14 @@ select {
                 'data-b': e.b,
                 d: `M${a.x} ${y1} C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${y2}`,
                 fill: 'none',
-                stroke: '#8295aa',
+                stroke: e.resource && b.resource ? palette[nodeKind(b)][1] : '#8295aa',
                 'stroke-width': 1.5,
                 'stroke-dasharray': e.resource ? '5 4' : 'none',
-                'marker-end': 'url(#arr)'
+                'marker-end': e.resource && b.resource ? 'url(#arr-' + nodeKind(b) + ')' : 'url(#arr)'
             }, g)
         }
         for (const n of nodes.values()) {
-            const color = n.id === root ? '#b7791f' : n.resourceType ? (middlewareColors[n.resourceType] || '#64748b') : n.resource || n.types?.includes('MYBATIS') || n.details?.some(d => d.type === 'JDBC') ? '#087f73' : n.types?.includes('API') ? '#2563eb' : '#64748b';
+            const kind = nodeKind(n), [, color, background] = palette[kind];
             const a = svg('g', {role: 'button', tabindex: 0, 'data-node': n.id}, g);
             svg('rect', {
                 x: n.x - 108,
@@ -872,7 +902,7 @@ select {
                 width: 216,
                 height: 56,
                 rx: 7,
-                fill: '#fff',
+                fill: background,
                 stroke: color,
                 'stroke-width': n.id === root ? 3 : 1.5
             }, a);
@@ -881,7 +911,7 @@ select {
                 x: n.x,
                 y: n.y - 4,
                 'text-anchor': 'middle',
-                fill: color,
+                fill: kind === 'METHOD' ? '#475569' : color,
                 'font-size': 13,
                 'font-weight': 600
             }, a).textContent = short.length > 27 ? short.slice(0, 26) + '…' : short;
@@ -891,7 +921,7 @@ select {
                 'text-anchor': 'middle',
                 fill: '#64748b',
                 'font-size': 11
-            }, a).textContent = n.resourceType ? (middlewareLabels[n.resourceType] || n.resourceType) : n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
+            }, a).textContent = n.resourceType ? (palette[n.resourceType]?.[0] || n.resourceType) : n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
             svg('title', {}, a).textContent = method;
             a.onclick = () => {
                 detail(n);
@@ -1031,7 +1061,7 @@ select {
         try {
             const c = await req('config');
             const modes = {AUTO:'跟随 JACG 分析范围',CUSTOM:'自定义模块范围',ALL:'全部模块'};
-            $('visualSummary').textContent = '分析数据库：' + (c.analysisDatabase || '未知') + ' · SQL 方言：' + c.dialect + ' · SQL 扫描：' + (modes[c.scanMode] || c.scanMode) + (c.scanMode === 'CUSTOM' ? '（' + c.nestedJarPrefix + '）' : '') + ' · 源码配置：' + (c.resourcesMode === 'CUSTOM' ? '手动指定（' + c.resourcesCustom + '）' : '自动定位');
+            $('visualSummary').textContent = 'JACG 存储数据库：' + (c.analysisDatabase || '未知') + ' · 业务 SQL 方言：' + c.dialect + ' · SQL 扫描：' + (modes[c.scanMode] || c.scanMode) + (c.scanMode === 'CUSTOM' ? '（' + c.nestedJarPrefix + '）' : '') + ' · 源码配置：' + (c.resourcesMode === 'CUSTOM' ? '手动指定（' + c.resourcesCustom + '）' : '自动定位');
             const loc = c.resourcesLocation || {};
             renderResourceLocation(loc, c.sourceRoot);
             ready = c.ready;
@@ -1167,17 +1197,22 @@ select {
     function picture() {
         const g = $('graph').cloneNode(true);
         g.setAttribute('width', baseW);
-        g.setAttribute('height', baseH + 90);
-        g.setAttribute('viewBox', `0 -90 ${baseW} ${baseH + 90}`);
+        g.setAttribute('height', baseH + 135);
+        g.setAttribute('viewBox', `0 -135 ${baseW} ${baseH + 135}`);
         g.setAttribute('font-family', 'Arial, sans-serif');
-        const bg = svg('rect', {x: 0, y: -90, width: baseW, height: baseH + 90, fill: '#fff'}, g);
+        const bg = svg('rect', {x: 0, y: -135, width: baseW, height: baseH + 135, fill: '#fff'}, g);
         g.insertBefore(bg, g.firstChild);
-        for (const [i, t] of [meta.projectName + ' | ' + meta.targetMethod, '深度 ' + meta.depth + ' | ' + meta.queryTime + ' | ' + $('direction').selectedOptions[0].textContent + ($('simple').checked ? ' / 简洁视图' : ''), '蓝：API  橙：目标方法  绿：数据库资源  紫：Feign/JVM 缓存  棕：TDMQ  青：CRS  灰：中间方法  虚线：资源关联'].entries()) svg('text', {
+        for (const [i, t] of [meta.projectName + ' | ' + meta.targetMethod, '深度 ' + meta.depth + ' | ' + meta.queryTime + ' | ' + $('direction').selectedOptions[0].textContent + ($('simple').checked ? ' / 简洁视图' : ''), '虚线：资源关联；实线箭头：方法调用方向'].entries()) svg('text', {
             x: 16,
-            y: -65 + i * 22,
+            y: -115 + i * 22,
             fill: '#172b43',
             'font-size': i === 0 ? 14 : 12
         }, g).textContent = t;
+        legendKeys.forEach((key, i) => {
+            const x = 16 + (i % 5) * 145, y = -42 + Math.floor(i / 5) * 20;
+            svg('circle', {cx: x + 5, cy: y - 4, r: 4, fill: palette[key][1]}, g);
+            svg('text', {x: x + 15, y, fill: '#172b43', 'font-size': 12}, g).textContent = palette[key][0];
+        });
         return new Blob([new XMLSerializer().serializeToString(g)], {type: 'image/svg+xml;charset=utf-8'})
     }
 
@@ -1186,7 +1221,7 @@ select {
     };
     $('pngExport').onclick = () => {
         if (!current) return;
-        const w = baseW, h = baseH + 90, name = filename('.png'),
+        const w = baseW, h = baseH + 135, name = filename('.png'),
             scale = Math.min(2, 8192 / w, 8192 / h, Math.sqrt(16000000 / (w * h)));
         if (scale < .75) {
             alert('图形过大，请使用 SVG 矢量导出');
