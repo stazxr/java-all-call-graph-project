@@ -196,7 +196,8 @@ function showEditProjectConfigEditor() {
         { id: 'jacg-db', name: 'jacg数据库配置', type: 'db', source: 'jacg', render: () => renderConfigTableWithValues(configDefinitions.jacg.dbConfig, 'jacg.dbConfig', currentJacgConfig.dbConfig || {}) },
         { id: 'jacg-list', name: 'jacg列表配置', type: 'list', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.listConfig, 'jacg.listConfig', currentJacgConfig.listConfig || {}) },
         { id: 'jacg-set', name: 'jacg Set配置', type: 'set', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.setConfig, 'jacg.setConfig', currentJacgConfig.setConfig || {}) },
-        { id: 'jacg-el', name: 'jacg EL配置', type: 'el', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.elConfig, 'jacg.elConfig', currentJacgConfig.elConfig || {}) }
+        { id: 'jacg-el', name: 'jacg EL配置', type: 'el', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.elConfig, 'jacg.elConfig', currentJacgConfig.elConfig || {}) },
+        { id: 'lineage-resource', name: '血缘资源规则', render: renderResourceRulesEditor }
     ];
 
     // 生成Tab内容，检查是否有配置项
@@ -227,6 +228,7 @@ function showEditProjectConfigEditor() {
     });
 
     document.getElementById('configModalBody').innerHTML = html;
+    document.getElementById('resourceRulesJson').value = currentProject.resourceRulesJson ?? defaultResourceRulesJson();
     document.getElementById('configModalTitle').textContent = '编辑项目配置参数';
     document.getElementById('configModal').classList.remove('hidden');
     
@@ -267,6 +269,7 @@ async function updateProject() {
                     setConfig: javacg2Config ? javacg2Config.setConfig : (currentProject.javacg2Config ? currentProject.javacg2Config.setConfig : {}),
                     elConfig: javacg2Config ? javacg2Config.elConfig : (currentProject.javacg2Config ? currentProject.javacg2Config.elConfig : {})
                 },
+                resourceRulesJson: currentProject.resourceRulesJson,
                 jacgConfig: jacgConfig || currentProject.jacgConfig || {}
             })
         });
@@ -761,4 +764,52 @@ function showProjectConfigEditor() {
     
     // 初始化依赖关系
     setTimeout(initDependencyRules, 100);
+}
+function defaultResourceRulesJson() { return JSON.stringify({version:'1',rules:[]}, null, 2); }
+function renderResourceRulesEditor() {
+    return `<div class="config-file-info">配置文件：lineage-resource-rules.json</div>
+        <!-- <p>仅对当前项目生效。type 为 TDMQ / CRS；owner 为完整类名，method 为方法名；signature 可选，resourceArg 从 1 开始。示例须按实际 SDK 调整。</p> -->
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('CRS')">CRS 示例</button>
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('TDMQ')">TDMQ 示例</button>
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('HELP')">字段说明</button>
+        <button class="btn btn-secondary" onclick="formatResourceRules()">格式化 / 检查 JSON</button>
+        <button class="btn btn-secondary" onclick="resetResourceRules()">恢复默认</button>
+        <textarea id="resourceRulesJson" rows="18" style="width:100%;font-family:monospace" spellcheck="false"></textarea>
+        <p>应用或确定时由后端校验完整规则；取消不会保存未应用的修改。</p>`;
+}
+function loadResourceRulesExample(type) {
+    const help = type === 'HELP';
+    const crs = type === 'CRS';
+    const rules = crs ? [
+        {id:'redis-value-get',type:'CRS',owner:'org.springframework.data.redis.core.ValueOperations',method:'get',signature:'org.springframework.data.redis.core.ValueOperations:get(java.lang.Object)',operation:'READ',resourceArg:1},
+        {id:'redis-value-set',type:'CRS',owner:'org.springframework.data.redis.core.ValueOperations',method:'set',signature:'org.springframework.data.redis.core.ValueOperations:set(java.lang.Object,java.lang.Object)',operation:'WRITE',resourceArg:1}
+    ] : [
+        {id:'tdmq-send',type:'TDMQ',owner:'com.company.tdmq.TdmqTransportSender',method:'syncSendMsg',signature:'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String)',operation:'SEND',resourceArg:2},
+        {id:'tdmq-send-trace',type:'TDMQ',owner:'com.company.tdmq.TdmqTransportSender',method:'syncSendMsg',signature:'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String,java.lang.String)',operation:'SEND',resourceArg:3}
+    ];
+    const modal = document.getElementById('resourceRulesHelpModal');
+    document.getElementById('resourceRulesHelpTitle').textContent = help ? '资源规则字段说明' : type + ' 示例';
+    document.getElementById('resourceRulesExampleSection').hidden = help;
+    document.getElementById('resourceRulesExampleJson').value = help ? '' : JSON.stringify({version:'1',rules:rules},null,2);
+    document.getElementById('resourceRulesExampleNote').textContent = crs ? 'Spring Data Redis 示例：get(key) 和 set(key, value) 的 Key 均为第 1 个参数。请核对实际依赖签名。' : '示意 SDK：syncSendMsg(payload, topic, tag) 的 Topic 为第 2 个参数；syncSendMsg(payload, traceId, topic, tag) 为第 3 个参数。必须替换为真实 SDK 类名、签名及参数位置。';
+    modal.showModal();
+}
+async function copyResourceRulesExample() {
+    const example = document.getElementById('resourceRulesExampleJson');
+    try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(example.value);
+        showToast('示例已复制，请按需合并到当前 rules 数组','success');
+    } catch (e) {
+        example.focus(); example.select();
+        showToast('请按 Ctrl+C 手动复制已选中的示例','info');
+    }
+}
+function resetResourceRules() {
+    if (window.confirm('恢复空规则？尚未保存。')) document.getElementById('resourceRulesJson').value = defaultResourceRulesJson();
+}
+function formatResourceRules() {
+    const editor = document.getElementById('resourceRulesJson');
+    try { editor.value = JSON.stringify(JSON.parse(editor.value),null,2); }
+    catch (e) { showToast('JSON 格式错误: '+e.message,'error'); }
 }

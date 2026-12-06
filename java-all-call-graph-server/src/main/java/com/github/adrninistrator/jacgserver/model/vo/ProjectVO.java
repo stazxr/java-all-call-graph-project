@@ -15,6 +15,10 @@ public class ProjectVO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    private String resourceRulesJson;
+    public String getResourceRulesJson() { return resourceRulesJson; }
+    public void setResourceRulesJson(String resourceRulesJson) { this.resourceRulesJson = resourceRulesJson; }
+
     /**
      * 项目ID
      */

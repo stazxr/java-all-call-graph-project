@@ -34,7 +34,15 @@ public final class ResourceRuleConfigLoader {
         if (!Files.isRegularFile(file))
             throw new IllegalArgumentException("Resource rule config is not a file: " + file);
         try {
-            JsonNode root = mapper.readTree(file.toFile());
+            return parse(new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Cannot read resource rule config: " + file, e);
+        }
+    }
+
+    public ResourceRuleConfig parse(String content) {
+        try {
+            JsonNode root = mapper.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(content);
             if (root == null || !root.isObject()) throw new IllegalArgumentException("Root must be a JSON object");
             String version = text(root, "version", false);
             JsonNode rows = root.get("rules");
@@ -54,7 +62,7 @@ public final class ResourceRuleConfigLoader {
                 Integer arg = null;
                 JsonNode argNode = row.get("resourceArg");
                 if (argNode != null && !argNode.isNull()) {
-                    if (!argNode.canConvertToInt())
+                    if (!argNode.isIntegralNumber() || !argNode.canConvertToInt())
                         throw new IllegalArgumentException("resourceArg must be an integer");
                     arg = argNode.intValue();
                 }
@@ -63,7 +71,7 @@ public final class ResourceRuleConfigLoader {
             }
             return new ResourceRuleConfig(version, rules);
         } catch (IOException e) {
-            throw new IllegalArgumentException("Cannot read resource rule config: " + file, e);
+            throw new IllegalArgumentException("Invalid resource rule JSON: " + e.getMessage(), e);
         }
     }
 }

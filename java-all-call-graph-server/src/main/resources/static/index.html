@@ -439,9 +439,9 @@
     <script src="js/app-core.js"></script>
     <script src="js/app-el.js"></script>
     <script src="js/app-config.js"></script>
-    <script src="js/app-project.js?v=0.7.5-db01-fix2"></script>
+    <script src="js/app-project.js?v=0.7.5-project03-fix1"></script>
     <script src="js/app-template.js"></script>
-    <script src="js/app-modal.js"></script>
+    <script src="js/app-modal.js?v=0.7.5-project03"></script>
 
     <!-- Toast通知容器 -->
     <div id="toastContainer" class="toast-container"></div>
@@ -515,5 +515,53 @@
             </div>
         </div>
     </div>
+
+    <dialog id="resourceRulesHelpModal" aria-labelledby="resourceRulesHelpTitle">
+        <div class="modal-header"><h3 id="resourceRulesHelpTitle"></h3><button type="button" class="modal-close" aria-label="关闭" onclick="document.getElementById('resourceRulesHelpModal').close()">&times;</button></div>
+        <div class="modal-body">
+            <section id="resourceRulesExampleSection">
+                <p id="resourceRulesExampleNote"></p>
+                <textarea id="resourceRulesExampleJson" readonly rows="17" aria-label="示例 JSON" style="width:100%;box-sizing:border-box;font-family:monospace;white-space:pre;overflow:auto;"></textarea>
+                <button type="button" class="btn btn-secondary" onclick="copyResourceRulesExample()">复制示例 JSON</button>
+                <p>示例仅供参考，不会修改当前配置。已有规则时请合并 rules 数组中的对象，不要拼接两个 JSON 根对象。</p>
+            </section>
+            <h4>字段说明</h4>
+            <dl style="line-height:1.65;overflow-wrap:anywhere;">
+                <dt><strong>version（可选，字符串）</strong></dt><dd>配置格式版本，建议填 "1"；省略或空值时默认 "1"。当前不是版本切换开关。</dd>
+                <dt><strong>rules（必填，数组）</strong></dt><dd>当前项目的规则集合；[] 表示没有自定义规则，不关闭其他资源检测器。</dd>
+                <dt><strong>id（必填，字符串）</strong></dt><dd>规则唯一标识，例如 redis-value-get，用于识别规则命中证据。同一文件内不能重复。</dd>
+                <dt><strong>type（必填，字符串）</strong></dt><dd>仅支持大写 TDMQ（消息）或 CRS（缓存）。</dd>
+                <dt><strong>owner（必填，字符串）</strong></dt><dd>调用证据中目标方法所属类或接口的完整类名，例如 org.springframework.data.redis.core.ValueOperations。不是 Spring Bean 名称，不支持通配符。</dd>
+                <dt><strong>method（必填，字符串）</strong></dt><dd>目标方法名称，例如 get、syncSendMsg；不带括号、参数或返回类型。</dd>
+                <dt><strong>signature（可选，字符串）</strong></dt><dd>完整类名:方法名(擦除后的参数类型)，不含返回类型。必须与 owner、method 一致；省略时匹配同类同名的所有重载。精确规则和宽泛规则同时命中时均可能产生证据，并非自动优先精确规则。</dd>
+                <dt><strong>operation（必填，字符串）</strong></dt><dd>资源操作标签，例如 TDMQ 的 SEND、SEND_ASYNC，CRS 的 READ、WRITE、DELETE。当前加载器要求非空字符串，不限制为固定枚举；建议统一命名。</dd>
+                <dt><strong>resourceArg（可选，正整数）</strong></dt><dd>Topic 或 Key 在方法形参中的位置，从 1 开始，不包含调用对象。get(key) 为 1；send(payload, topic, tag) 为 2。省略或 null 时仍可识别资源类型，但不会通过该规则解析资源名称。必须自行核对参数位置；当前校验不保证位置在真实参数数量内。</dd>
+            </dl>
+            <p>规则命中不保证资源名称可解析。运行时参数、多个候选值或缺失静态证据可能导致名称未解析。仅修改规则后重新查询；JAR 或解析过滤变化时重新静态分析。</p>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" onclick="document.getElementById('resourceRulesHelpModal').close()">关闭</button></div>
+    </dialog>
+    <style>
+        #resourceRulesHelpModal {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: min(960px, 92vw);
+            max-width: 92vw;
+            max-height: 85vh;
+            padding: 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            color: inherit;
+            background: white;
+        }
+        #resourceRulesHelpModal[open] { display: flex; flex-direction: column; }
+        #resourceRulesHelpModal > .modal-header,
+        #resourceRulesHelpModal > .modal-footer { flex: 0 0 auto; }
+        #resourceRulesHelpModal > .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+        #resourceRulesHelpModal::backdrop { background: rgba(0,0,0,.45); }
+    </style>
+
 </body>
 </html>

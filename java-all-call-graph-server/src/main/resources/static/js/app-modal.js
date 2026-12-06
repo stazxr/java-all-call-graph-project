@@ -54,9 +54,7 @@ function closeConfigModal() {
  */
 async function confirmConfigModal() {
     // 先保存配置
-    await applyConfigModal();
-    // 然后关闭配置模态框
-    closeConfigModal();
+    if (await applyConfigModal()) closeConfigModal();
 }
 
 /**
@@ -84,6 +82,8 @@ async function applyConfigModal() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 description: description,
+                projectRootDir: document.getElementById('editProjectRootDir')?.value || null,
+                resourceRulesJson: document.getElementById('resourceRulesJson')?.value,
                 javacg2Config: {
                     mainConfig: javacg2Config ? javacg2Config.mainConfig : (currentProject.javacg2Config ? currentProject.javacg2Config.mainConfig : {}),
                     listConfig: finalListConfig,
@@ -96,8 +96,9 @@ async function applyConfigModal() {
         const result = await response.json();
         if (result.code === 200) {
             // 不关闭窗口，只刷新数据
-            selectProject(currentProject.projectId);
+            await selectProject(currentProject.projectId);
             showToast('已应用', 'success');
+            return true;
         } else {
             if (!handleApiError(result)) {
                 showToast('应用失败: ' + result.message, 'error');

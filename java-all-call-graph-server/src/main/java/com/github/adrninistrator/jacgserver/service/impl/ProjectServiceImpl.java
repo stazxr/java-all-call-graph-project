@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.github.adrninistrator.jacgserver.lineage.resource.ResourceRuleConfigService;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -50,6 +51,8 @@ import java.util.Map;
  */
 @Service
 public class ProjectServiceImpl implements ProjectService {
+
+    private final ResourceRuleConfigService resourceRules = new ResourceRuleConfigService();
 
     private static final Logger logger = LoggerFactory.getLogger(ProjectServiceImpl.class);
 
@@ -132,6 +135,8 @@ public class ProjectServiceImpl implements ProjectService {
 
         projectVO.setJavacg2Config(javacg2Config);
         projectVO.setJacgConfig(jacgConfig);
+        try { projectVO.setResourceRulesJson(resourceRules.read(projectDir)); }
+        catch (IOException | IllegalArgumentException e) { throw new ConfigException("读取资源规则失败: " + e.getMessage(), e); }
 
         return projectVO;
     }
@@ -199,6 +204,8 @@ public class ProjectServiceImpl implements ProjectService {
             throw new ConfigException("Jar/Class文件路径不能为空");
         }
 
+        String rulesJson = projectDTO.getResourceRulesJson() == null ? ResourceRuleConfigService.DEFAULT_JSON : projectDTO.getResourceRulesJson();
+        validateResourceRules(rulesJson);
         String currentTime = IdGenerator.getCurrentTime();
 
         // 创建项目目录
@@ -223,14 +230,15 @@ public class ProjectServiceImpl implements ProjectService {
 
         // 在发布项目列表前创建两个默认模板，避免返回只有部分模板的项目。
         try {
+            saveResourceRules(projectDir, rulesJson);
             createInitialDefaultTemplate(projectId, Constants.DIRECTION_CALLEE);
             createInitialDefaultTemplate(projectId, Constants.DIRECTION_CALLER);
         } catch (RuntimeException e) {
             if (!FileUtil.deleteDirectory(projectDir)) {
-                logger.error("默认模板初始化失败，项目目录清理失败: {}", projectDir);
-                throw new ConfigException("默认模板初始化失败且项目目录清理失败: " + projectDir, e);
+                logger.error("项目资源规则或默认模板初始化失败，项目目录清理失败: {}", projectDir);
+                throw new ConfigException("项目资源规则或默认模板初始化失败且项目目录清理失败: " + projectDir, e);
             }
-            throw new ConfigException("默认模板初始化失败: " + e.getMessage(), e);
+            throw new ConfigException("项目资源规则或默认模板初始化失败: " + e.getMessage(), e);
         } finally {
             // createTemplate 会清理自己的 MDC，恢复外层项目创建日志上下文。
             MDCUtil.setProjectCreateMDC(projectId);
@@ -249,9 +257,20 @@ public class ProjectServiceImpl implements ProjectService {
         projectVO.setCreatedByMcp(createdByMcp);
         projectVO.setJavacg2Config(projectDTO.getJavacg2Config());
         projectVO.setJacgConfig(projectDTO.getJacgConfig());
+        projectVO.setResourceRulesJson(rulesJson);
 
         logger.info("创建项目成功: projectId={}, description={}", projectId, projectDTO.getDescription());
         return projectVO;
+    }
+
+    private void validateResourceRules(String json) {
+        try { resourceRules.validate(json); }
+        catch (IllegalArgumentException e) { throw new ConfigException("资源规则无效: " + e.getMessage(), e); }
+    }
+
+    private void saveResourceRules(String directory, String json) {
+        try { resourceRules.save(directory, json); }
+        catch (IOException | IllegalArgumentException e) { throw new ConfigException("保存资源规则失败: " + e.getMessage(), e); }
     }
 
     private void createInitialDefaultTemplate(String projectId, String direction) {
@@ -346,6 +365,7 @@ public class ProjectServiceImpl implements ProjectService {
             }
             setAppName(projectDTO.getJacgConfig(), appName);
         }
+        if (projectDTO.getResourceRulesJson() != null) validateResourceRules(projectDTO.getResourceRulesJson());
         // 重新生成配置文件
         if (projectDTO.getJavacg2Config() != null) {
             ConfigWriterUtil.writeJavaCG2Config(projectDir, projectDTO.getJavacg2Config());
@@ -353,6 +373,8 @@ public class ProjectServiceImpl implements ProjectService {
         if (projectDTO.getJacgConfig() != null) {
             ConfigWriterUtil.writeJACGConfig(projectDir, projectDTO.getJacgConfig());
         }
+
+        if (projectDTO.getResourceRulesJson() != null) saveResourceRules(projectDir, projectDTO.getResourceRulesJson());
 
         // 复制项目的数据库配置文件到所有模板目录（项目与模板使用完全相同的数据库配置）
         copyDbConfigFileToAllTemplates(projectDir);
@@ -498,6 +520,7 @@ public class ProjectServiceImpl implements ProjectService {
         projectDTO.setDescription(description != null ? description : sourceProject.getDescription() + "-副本");
         projectDTO.setJavacg2Config(sourceProject.getJavacg2Config());
         projectDTO.setJacgConfig(sourceProject.getJacgConfig());
+        projectDTO.setResourceRulesJson(sourceProject.getResourceRulesJson());
         // 复制项目时不复制项目根目录（根目录全局唯一）
 
         return createProject(projectDTO);

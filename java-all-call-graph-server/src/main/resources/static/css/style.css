@@ -221,6 +221,7 @@ body {
 .btn-secondary {
     background: #e0e0e0;
     color: #333;
+    margin-bottom: 3px;
 }
 
 .btn-secondary:hover {
@@ -304,7 +305,7 @@ body {
 }
 
 .modal-content.large {
-    max-width: 900px;
+    max-width: 1200px;
 }
 
 .modal-content.modal-content-large {
