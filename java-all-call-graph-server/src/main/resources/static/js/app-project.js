@@ -197,6 +197,7 @@ function showEditProjectConfigEditor() {
         { id: 'jacg-list', name: 'jacg列表配置', type: 'list', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.listConfig, 'jacg.listConfig', currentJacgConfig.listConfig || {}) },
         { id: 'jacg-set', name: 'jacg Set配置', type: 'set', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.setConfig, 'jacg.setConfig', currentJacgConfig.setConfig || {}) },
         { id: 'jacg-el', name: 'jacg EL配置', type: 'el', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.elConfig, 'jacg.elConfig', currentJacgConfig.elConfig || {}) },
+        { id: 'lineage-visual', name: '血缘分析配置', render: renderLineageVisualEditor },
         { id: 'lineage-resource', name: '血缘资源规则', render: renderResourceRulesEditor }
     ];
 
@@ -228,6 +229,7 @@ function showEditProjectConfigEditor() {
     });
 
     document.getElementById('configModalBody').innerHTML = html;
+    initLineageVisualEditor();
     document.getElementById('resourceRulesJson').value = currentProject.resourceRulesJson ?? defaultResourceRulesJson();
     document.getElementById('configModalTitle').textContent = '编辑项目配置参数';
     document.getElementById('configModal').classList.remove('hidden');
@@ -768,7 +770,7 @@ function showProjectConfigEditor() {
 function defaultResourceRulesJson() { return JSON.stringify({version:'1',rules:[]}, null, 2); }
 function renderResourceRulesEditor() {
     return `<div class="config-file-info">配置文件：lineage-resource-rules.json</div>
-        <!-- <p>仅对当前项目生效。type 为 TDMQ / CRS；owner 为完整类名，method 为方法名；signature 可选，resourceArg 从 1 开始。示例须按实际 SDK 调整。</p> -->
+        <p>仅对当前项目生效。type 为 TDMQ / CRS；owner 为完整类名，method 为方法名；signature 可选，resourceArg 从 1 开始。示例须按实际 SDK 调整。</p>
         <button class="btn btn-secondary" onclick="loadResourceRulesExample('CRS')">CRS 示例</button>
         <button class="btn btn-secondary" onclick="loadResourceRulesExample('TDMQ')">TDMQ 示例</button>
         <button class="btn btn-secondary" onclick="loadResourceRulesExample('HELP')">字段说明</button>
@@ -812,4 +814,67 @@ function formatResourceRules() {
     const editor = document.getElementById('resourceRulesJson');
     try { editor.value = JSON.stringify(JSON.parse(editor.value),null,2); }
     catch (e) { showToast('JSON 格式错误: '+e.message,'error'); }
+}
+
+
+function renderLineageVisualEditor() {
+    return `<div class="config-file-info">配置文件：lineage-visual.json</div>
+    <div class="config-list">
+        <div class="config-item">
+            <div class="config-item-header">
+                <div class="config-item-name"><label for="lvDialect">SQL 方言</label></div>
+                <div class="config-item-desc"><span class="desc-brief">业务 SQL 语法，与 JACG 分析数据库无关。</span></div>
+            </div>
+            <div class="config-item-value"><select class="config-select" id="lvDialect"><option>MYSQL</option><option>GAUSS</option></select></div>
+        </div>
+        <div class="config-item">
+            <div class="config-item-header">
+                <div class="config-item-name"><label for="lvScan">SQL 资源扫描范围</label></div>
+                <div class="config-item-desc"><span class="desc-brief">ALL 主要用于排查 SQL 缺失，不能恢复已过滤的调用关系。</span></div>
+            </div>
+            <div class="config-item-value"><select class="config-select" id="lvScan" onchange="updateLineageVisualFields()"><option value="AUTO">跟随 JACG 分析范围（推荐）</option><option value="CUSTOM">自定义模块范围</option><option value="ALL">扫描全部模块</option></select></div>
+        </div>
+        <div class="config-item" id="lvPrefixWrap">
+            <div class="config-item-header">
+                <div class="config-item-name"><label for="lvPrefix">嵌套 JAR 文件名前缀</label></div>
+                <div class="config-item-desc"><span class="desc-brief">多个前缀用英文逗号分隔。</span></div>
+            </div>
+            <div class="config-item-value"><input class="config-input" id="lvPrefix" maxlength="512" placeholder="例如 order-,common-"></div>
+        </div>
+        <div class="config-item">
+            <div class="config-item-header">
+                <div class="config-item-name"><label for="lvResources">源码配置目录</label></div>
+                <div class="config-item-desc"><span class="desc-brief">优先直属 *-bootstrap/src/main/resources，其次根目录 src/main/resources。排除 application-dev.yml、application-unit.yml。</span></div>
+            </div>
+            <div class="config-item-value"><select class="config-select" id="lvResources" onchange="updateLineageVisualFields()"><option value="AUTO">自动定位（推荐）</option><option value="CUSTOM">手动指定</option></select></div>
+        </div>
+        <div class="config-item" id="lvCustomWrap">
+            <div class="config-item-header">
+                <div class="config-item-name"><label for="lvCustom">相对源码根目录</label></div>
+                <div class="config-item-desc"><span class="desc-brief">填写相对于项目源码根目录的资源目录路径。</span></div>
+            </div>
+            <div class="config-item-value"><input class="config-input" id="lvCustom" maxlength="2048" placeholder="xxx-bootstrap/src/main/resources"></div>
+        </div>
+    <div class="config-item-desc"><span class="desc-brief" id="lvNotice">保存后刷新血缘工作台查看实际定位诊断。</span></div>
+    </div>`;
+}
+function initLineageVisualEditor() {
+    const c = currentProject.lineageVisualConfig || {};
+    document.getElementById('lvDialect').value = c.dialect || 'MYSQL';
+    document.getElementById('lvScan').value = c.scanMode || 'AUTO';
+    document.getElementById('lvPrefix').value = c.nestedJarPrefix || '';
+    document.getElementById('lvResources').value = c.resourcesMode || 'AUTO';
+    document.getElementById('lvCustom').value = c.resourcesCustom || '';
+    if (!currentProject.lineageVisualConfig) document.getElementById('lvNotice').textContent = '原配置无法读取；请核对后保存以修复配置。';
+    updateLineageVisualFields();
+}
+function updateLineageVisualFields() {
+    document.getElementById('lvPrefixWrap').style.display = document.getElementById('lvScan').value === 'CUSTOM' ? '' : 'none';
+    document.getElementById('lvCustomWrap').style.display = document.getElementById('lvResources').value === 'CUSTOM' ? '' : 'none';
+}
+function collectLineageVisualConfig() {
+    if (!document.getElementById('lvDialect')) return undefined;
+    return {dialect:document.getElementById('lvDialect').value, scanMode:document.getElementById('lvScan').value,
+        nestedJarPrefix:document.getElementById('lvPrefix').value, resourcesMode:document.getElementById('lvResources').value,
+        resourcesCustom:document.getElementById('lvCustom').value};
 }

@@ -315,35 +315,19 @@ select {
     max-width: 100%
 }
 </style>
-<header>全链路血缘分析 <small>V0.7.1.3.3 · 静态变更影响</small></header>
+<header>全链路血缘分析 <small>Server V0.7.5.3 · JACG V4.1.2</small></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
             <button id="refreshProject">刷新项目</button>
         </div>
         <div id="project">正在连接分析工程…</div>
-        <details class="help">
-            <summary>项目血缘配置</summary>
-            <p>源码根目录和 JAR 来自原有项目配置。上下游模板自动定位。以下配置按项目保存。</p><label>SQL 方言 <select
-                id="dialect">
-            <option>MYSQL</option>
-            <option>GAUSS</option>
-        </select></label><label>SQL 资源扫描范围 <select id="scanMode">
-            <option value="AUTO">跟随 JACG 分析范围（推荐）</option>
-            <option value="ALL">扫描全部模块</option>
-            <option value="CUSTOM">自定义模块范围</option>
-        </select></label><label id="prefixWrap" hidden>模块文件名前缀 <input id="prefix"
-                                                                             placeholder="例如 zblog-,common-"></label>
-            <p id="scanHelp"></p><label>源码配置目录 <select id="resourcesMode">
-            <option value="AUTO">自动定位</option>
-            <option value="CUSTOM">手动指定</option>
-        </select></label><label id="resourcesWrap" hidden>相对源码根目录 <input id="resourcesCustom"
-                                                                                placeholder="xxx-bootstrap/src/main/resources"></label>
-            <p class="help">优先直属 *-bootstrap/src/main/resources，其次根目录 src/main/resources。排除
-                application-dev.yml、application-unit.yml。</p>
-            <pre id="resourcesLocation"></pre>
-            <button id="saveProject">保存配置</button>
-        </details>
+        <div class="help">
+            <b>项目血缘配置（只读）</b> · <a href="index.html">返回项目管理修改配置</a>
+            <p id="visualSummary">正在读取配置…</p>
+            <p id="resourceSummary" style="overflow-wrap:anywhere" aria-live="polite"></p>
+            <details id="resourceDiagnosticDetails"><summary>查看源码配置目录定位诊断</summary><p>仅用于排查目录定位问题，不代表配置文件或业务资源解析结果。</p><pre id="resourcesLocation" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+        </div>
         <details class="help">
             <summary>使用说明与分析边界</summary>
             <p>本工具基于预先生成的 JACG
@@ -464,7 +448,7 @@ select {
     }
 
     async function work(fn) {
-        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = true;
         for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = true;
         $('status').textContent = '正在查询静态分析数据…';
         clear();
@@ -489,7 +473,7 @@ select {
         } finally {
             for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
             $('locate').disabled = $('query').disabled = !ready;
-            $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
+            $('projectSelect').disabled = $('refreshProject').disabled = false
         }
     }
 
@@ -1009,55 +993,70 @@ select {
 
     let ready = false, activeExec = null;
 
-    function scanHelp() {
-        const m = $('scanMode').value;
-        $('prefixWrap').hidden = m !== 'CUSTOM';
-        $('scanHelp').textContent = m === 'AUTO' ? '复用 JACG 实际分析的模块，无需填写前缀。若 SQL 缺失，可切换全部模块排查。' : m === 'ALL' ? '扫描所有受支持的嵌套 JAR，可能增加耗时及重复 Mapper。' : '按 JAR 文件名匹配，多个前缀用英文逗号分隔。';
+    function renderResourceLocation(loc, sourceRoot) {
+        const states = {RESOLVED:'源码配置目录定位成功', NOT_FOUND:'定位失败：未找到资源目录', AMBIGUOUS:'定位失败：存在多个候选目录，请手动指定', INVALID:'定位失败：配置目录无效', ERROR:'定位失败：目录访问或定位异常'};
+        const reasons = {SOURCE_ROOT_UNAVAILABLE:'源码根目录不存在或不可用', CUSTOM_PATH_INVALID:'手动指定的资源目录无效或超出源码根目录', CUSTOM_RESOURCES_INVALID:'指定资源目录不存在或不可用', MULTIPLE_BOOTSTRAP_RESOURCES:'发现多个 Bootstrap 资源目录，请手动指定', RESOURCES_NOT_FOUND:'未找到符合默认规范的资源目录', INVALID_PATH:'路径格式无效', IOException:'目录访问发生 I/O 异常', SecurityException:'目录访问受到权限限制', DirectoryIteratorException:'遍历目录时发生异常'};
+        const modes = {BOOTSTRAP:'Bootstrap 模块自动定位', ROOT:'根目录自动定位', CUSTOM:'手动指定', AUTO:'自动定位'};
+        const diagnostics = Array.isArray(loc.diagnostics) ? loc.diagnostics : [];
+        const summary = $('resourceSummary');
+        summary.replaceChildren();
+        const resolved = loc.status === 'RESOLVED';
+        const knownFailure = ['NOT_FOUND','AMBIGUOUS','INVALID','ERROR'].includes(loc.status);
+        const status = el('strong', states[loc.status] || '尚未获得明确的目录定位结果', summary);
+        status.style.color = resolved ? (diagnostics.length ? '#a15c00' : '#16733b') : (knownFailure ? '#b42318' : '#666');
+        if (resolved) el('span', diagnostics.length ? ' · 存在 ' + diagnostics.length + ' 条定位诊断信息' : ' · 未发现目录定位异常', summary);
+        if (loc.locationMode) el('div', '定位方式：' + (modes[loc.locationMode] || loc.locationMode), summary);
+        if (loc.resourcesPath) {
+            const path = String(loc.resourcesPath).replace(/\\/g, '/');
+            const root = String(sourceRoot || '').replace(/\\/g, '/').replace(/\/+$/, '');
+            const windows = /^[A-Za-z]:\//.test(root) || root.startsWith('//');
+            const comparable = v => windows ? v.toLowerCase() : v;
+            const relative = root && comparable(path).startsWith(comparable(root + '/'));
+            el('div', '资源目录' + (relative ? '（相对源码根目录）' : '') + '：' + (relative ? path.slice(root.length + 1) : loc.resourcesPath), summary);
+        }
+        for (const reason of diagnostics) el('div', '定位提示：' + (reasons[reason] || reason), summary);
+        $('resourcesLocation').textContent = JSON.stringify(loc, null, 2);
+        $('resourceDiagnosticDetails').open = false;
     }
-
-    $('scanMode').onchange = scanHelp;
-    scanHelp();
-
-    function resourcesHelp() {
-        $('resourcesWrap').hidden = $('resourcesMode').value !== 'CUSTOM'
-    }
-
-    $('resourcesMode').onchange = resourcesHelp;
-    resourcesHelp();
 
     async function loadConfig() {
         ready = false;
+        $('visualSummary').textContent = '正在读取配置…';
+        $('resourceSummary').textContent = '';
+        $('resourcesLocation').textContent = '';
+        $('resourceDiagnosticDetails').open = false;
         invalidate();
         $('locate').disabled = $('query').disabled = true;
-        $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        $('projectSelect').disabled = $('refreshProject').disabled = true;
         try {
             const c = await req('config');
-            $('dialect').value = c.dialect;
-            $('prefix').value = c.nestedJarPrefix || '';
-            $('scanMode').value = c.scanMode || 'AUTO';
-            scanHelp();
-            $('resourcesMode').value = c.resourcesMode || 'AUTO';
-            $('resourcesCustom').value = c.resourcesCustom || '';
-            resourcesHelp();
-            $('resourcesLocation').textContent = JSON.stringify(c.resourcesLocation || {}, null, 2);
+            const modes = {AUTO:'跟随 JACG 分析范围',CUSTOM:'自定义模块范围',ALL:'全部模块'};
+            $('visualSummary').textContent = '分析数据库：' + (c.analysisDatabase || '未知') + ' · SQL 方言：' + c.dialect + ' · SQL 扫描：' + (modes[c.scanMode] || c.scanMode) + (c.scanMode === 'CUSTOM' ? '（' + c.nestedJarPrefix + '）' : '') + ' · 源码配置：' + (c.resourcesMode === 'CUSTOM' ? '手动指定（' + c.resourcesCustom + '）' : '自动定位');
+            const loc = c.resourcesLocation || {};
+            renderResourceLocation(loc, c.sourceRoot);
             ready = c.ready;
             activeExec = c.execId || null;
             $('project').textContent = (c.name || c.projectId) + ' · ' + c.dialect + ' · ' + (ready ? '分析批次 ' + c.execId + ' · ' + (c.sourceReady ? '源码已配置' : '源码未就绪') : '不可查询：' + c.message) + ' · 源码根目录：' + (c.sourceRoot || '未配置');
             $('status').textContent = ready ? '请选择查询方式' : '请先完成项目配置及静态分析';
         } catch (e) {
-            $('project').textContent = e.message
+            $('project').textContent = e.message;
+            $('visualSummary').textContent = '配置读取失败';
         } finally {
             for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
             $('locate').disabled = $('query').disabled = !ready;
-            $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
+            $('projectSelect').disabled = $('refreshProject').disabled = false
         }
     }
 
     async function loadProjects() {
         const previous = $('projectSelect').value || new URLSearchParams(location.search).get('projectId');
         ready = false;
+        $('visualSummary').textContent = '正在读取配置…';
+        $('resourceSummary').textContent = '';
+        $('resourcesLocation').textContent = '';
+        $('resourceDiagnosticDetails').open = false;
         invalidate();
-        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
+        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = true;
         try {
             const rows = await req('projects');
             $('projectSelect').replaceChildren();
@@ -1076,35 +1075,13 @@ select {
             await loadConfig()
         } catch (e) {
             $('project').textContent = e.message;
+            $('visualSummary').textContent = '配置读取失败';
             $('projectSelect').disabled = $('refreshProject').disabled = false
         }
     }
 
     $('projectSelect').onchange = loadConfig;
     $('refreshProject').onclick = loadProjects;
-    $('saveProject').onclick = async () => {
-        ready = false;
-        invalidate();
-        $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = true;
-        try {
-            await req('config', {}, {
-                method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    dialect: $('dialect').value,
-                    scanMode: $('scanMode').value,
-                    nestedJarPrefix: $('prefix').value,
-                    resourcesMode: $('resourcesMode').value,
-                    resourcesCustom: $('resourcesCustom').value
-                })
-            });
-            await loadConfig()
-        } catch (e) {
-            $('status').textContent = e.message;
-            $('projectSelect').disabled = $('refreshProject').disabled = $('saveProject').disabled = false
-        }
-    };
-
     function exportState() {
         for (const id of ['svgExport', 'pngExport', 'csvExport', 'evidenceExport', 'jsonExport']) $(id).disabled = !current
     }

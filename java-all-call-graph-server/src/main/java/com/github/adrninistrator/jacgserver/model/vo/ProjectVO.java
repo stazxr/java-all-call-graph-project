@@ -2,6 +2,7 @@ package com.github.adrninistrator.jacgserver.model.vo;
 
 import com.github.adrninistrator.jacgserver.model.dto.JACGConfigDTO;
 import com.github.adrninistrator.jacgserver.model.dto.JavaCG2ConfigDTO;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.Serializable;
 
@@ -15,49 +16,56 @@ public class ProjectVO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    private ObjectNode lineageVisualConfig;
     private String resourceRulesJson;
-    public String getResourceRulesJson() { return resourceRulesJson; }
-    public void setResourceRulesJson(String resourceRulesJson) { this.resourceRulesJson = resourceRulesJson; }
-
     /**
      * 项目ID
      */
     private String projectId;
-
     /**
      * 项目描述
      */
     private String description;
-
     /**
      * 项目根目录（被解析的代码对应项目的根目录）
      */
     private String projectRootDir;
-
     /**
      * 创建时间
      */
     private String createTime;
-
     /**
      * 更新时间
      */
     private String updateTime;
-
     /**
      * 是否通过MCP创建
      */
     private boolean createdByMcp;
-
     /**
      * javacg2配置
      */
     private JavaCG2ConfigDTO javacg2Config;
-
     /**
      * jacg配置
      */
     private JACGConfigDTO jacgConfig;
+
+    public ObjectNode getLineageVisualConfig() {
+        return lineageVisualConfig;
+    }
+
+    public void setLineageVisualConfig(ObjectNode value) {
+        this.lineageVisualConfig = value;
+    }
+
+    public String getResourceRulesJson() {
+        return resourceRulesJson;
+    }
+
+    public void setResourceRulesJson(String resourceRulesJson) {
+        this.resourceRulesJson = resourceRulesJson;
+    }
 
     public String getProjectId() {
         return projectId;

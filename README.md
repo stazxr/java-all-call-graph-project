@@ -441,53 +441,462 @@ redisTemplate.opsForValue().get("order:1001");
 
 ## 5. 项目血缘配置
 
-展开「项目血缘配置」，按项目设置以下选项，点击「保存配置」。配置按项目保存，切换项目时自动加载。
+项目血缘配置是全链路血缘分析模块在 JACG 原生静态分析能力基础上提供的项目级扩展配置，主要解决以下三个问题：
 
-### 5.1 SQL 方言
+- **SQL 如何解析**：使用哪种数据库 SQL 方言解析 MyBatis、JDBC 中的 SQL。
+- **SQL 从哪里扫描**：扫描哪些业务模块中的 Mapper XML 等 SQL 资源。
+- **业务配置从哪里读取**：从哪个源码资源目录读取静态配置，辅助解析 Feign、TDMQ、CRS 等资源涉及的配置占位符。
 
-| 选项  | 用途                                                        |
-|-------|-------------------------------------------------------------|
-| MYSQL | MySQL SQL 解析，默认选项                                    |
-| GAUSS | Gauss 类数据库 SQL 解析选项，具体语法覆盖以实际解析结果为准 |
+JACG 原生配置决定分析哪些 Java 类、方法及调用关系，项目血缘配置则决定如何在已有静态分析结果的基础上进一步识别业务资源。
 
-应按业务数据库选择方言，不应根据 JACG 自身存储数据库选择。
+### 5.1 配置入口及初始化
 
-### 5.2 SQL 资源扫描范围
+进入项目管理页面，选择目标项目，打开「编辑项目配置参数」窗口，切换至「血缘分析配置」页签可以进行血缘分析配置。
 
-| 模式                       | 说明                               | 使用建议                                 |
-|----------------------------|------------------------------------|------------------------------------------|
-| 跟随 JACG 分析范围（AUTO） | 根据 JACG 记录匹配已分析的嵌套模块 | 新项目优先使用，无需填写前缀             |
-| 扫描全部模块（ALL）        | 扫描所有受支持的嵌套 JAR           | 排查 SQL 遗漏，可能增加耗时或重复 Mapper |
-| 自定义模块范围（CUSTOM）   | 按嵌套 JAR 文件名前缀选择模块      | 已知业务模块范围或特殊项目               |
+新建项目时，系统自动在项目配置目录下初始化血缘分析配置文件：
 
-CUSTOM 模式下填写多个前缀时使用英文逗号，例如 `zblog-,company-`。前缀匹配的是 JAR 文件名，不是 Java 包名。旧项目非空前缀会保留为自定义模式，可主动切换 AUTO 并保存。
+```text
+project_conf/<项目ID>/lineage-visual.json
+```
 
-多模块工程并不一定需要配置前缀：关键在于 Mapper XML 是否打包在嵌套 JAR 中。主 JAR 内的资源仍按现有扫描器规则处理。AUTO 跟随已有分析范围，不保证覆盖被排除的模块；深层嵌套也存在支持限制。若缺少 SQL，可切换 ALL 排查，并结合扫描警告判断。
+默认配置如下：
 
-> **【待补图 07：SQL 资源扫描配置】** 截图内容：方言、AUTO/CUSTOM/ALL。建议文件：`docs/images/lineage-07.png`。
-> <!-- 补图后取消下一行注释 -->
-> <!-- ![SQL 资源扫描配置](docs/images/lineage-07.png) -->
+```json
+{
+  "dialect": "MYSQL",
+  "nestedJarPrefix": "",
+  "scanMode": "AUTO",
+  "resourcesMode": "AUTO",
+  "resourcesCustom": ""
+}
+```
 
-### 5.3 源码配置目录（Feign 客户化参数）
+配置字段说明：
 
-| 模式 | 建议 |
-|---|---|
-| AUTO 自动定位 | 优先直属 `*-bootstrap/src/main/resources`，其次根目录 `src/main/resources` |
-| CUSTOM 手动指定 | 自动定位错误时填写相对源码根目录，例如 `java-all-call-graph-test-bootstrap/src/main/resources` |
-
-页面说明排除 `application-dev.yml`、`application-unit.yml`。确认页面显示的实际目录；不要把 JAR 路径填入该项。配置用于静态解析 Feign name、url、path 等占位符，不能保证恢复运行时配置中心或环境变量的最终值。保存后重新查询。
-
-> **【待补图 08：源码配置目录】** 截图内容：自动定位及手动指定。建议文件：`docs/images/lineage-08.png`。
-> <!-- 补图后取消下一行注释 -->
-> <!-- ![源码配置目录](docs/images/lineage-08.png) -->
-
-### 5.4 三类扫描配置区别
-
-| 配置 | 控制对象 | 修改后的操作 |
+| 配置字段 | 默认值 | 功能说明 |
 |---|---|---|
-| JavaCG2 Class/归档过滤 | 基础字节码及调用关系 | 重新静态分析 |
-| SQL 资源扫描范围 | Mapper XML 等归档资源 | 保存血缘配置并重新查询 |
-| 源码配置目录 | 静态客户化配置 | 保存血缘配置并重新查询 |
+| dialect | MYSQL | 业务 SQL 解析方言 |
+| scanMode | AUTO | SQL 资源扫描范围 |
+| nestedJarPrefix | 空 | 自定义嵌套 JAR 文件名前缀 |
+| resourcesMode | AUTO | 源码配置目录定位方式 |
+| resourcesCustom | 空 | 手动指定的源码配置目录相对路径 |
+
+配置按项目独立保存，不同项目之间互不影响。复制项目时继承源项目的血缘分析配置，后续修改独立生效。
+
+重新执行静态分析不会覆盖已经保存的血缘分析配置。
+
+对于符合标准工程结构的业务项目，通常直接使用默认配置即可，无需额外调整。
+
+![血缘分析配置页签](docs/images/lineage-12.png)
+
+### 5.2 SQL 方言
+
+SQL 方言用于指定血缘分析引擎解析业务 SQL 时采用的数据库语法规范，主要影响 MyBatis、JDBC 等数据库访问资源的 SQL 解析、数据表识别及操作类型识别。
+
+| 选项 | 用途 | 使用建议 |
+|---|---|---|
+| MYSQL | MySQL SQL 语法解析 | 默认选项，适用于 MySQL 业务系统 |
+| GAUSS | Gauss 类数据库 SQL 语法解析 | 根据业务数据库类型选择，具体语法覆盖以实际解析结果为准 |
+
+#### 5.2.1 与 JACG 分析数据库的区别
+
+SQL 方言与 JACG 分析数据库属于两个不同的配置概念。
+
+| 对比项 | JACG 分析数据库 | SQL 方言 |
+|---|---|---|
+| 配置位置 | jacg 数据库配置 | 血缘分析配置 |
+| 功能用途 | 存储静态分析结果 | 解析业务系统 SQL |
+| 配置对象 | 血缘工具使用的数据库 | 被分析业务系统使用的 SQL 语法 |
+| 是否需要连接数据库 | 是 | 否 |
+| 是否执行业务 SQL | 否 | 否 |
+
+例如：
+
+| JACG 分析数据库 | 业务数据库 | SQL 方言 |
+|---|---|---|
+| H2 | MySQL | MYSQL |
+| MySQL | MySQL | MYSQL |
+| H2 | Gauss 类数据库 | GAUSS |
+| MySQL | Gauss 类数据库 | GAUSS |
+
+应根据被分析业务系统使用的 SQL 语法选择方言，而不是根据 JACG 自身使用的存储数据库选择。
+
+SQL 解析属于静态分析过程，不需要启动业务应用，也不需要连接业务数据库。
+
+### 5.3 SQL 资源扫描范围
+
+企业业务工程通常采用 Maven 多模块结构，并最终打包为 Spring Boot Fat JAR。
+
+业务 Mapper XML 等 SQL 资源可能位于主 JAR 中，也可能分布在 `BOOT-INF/lib/` 下的多个嵌套 JAR 中。
+
+SQL 资源扫描范围用于控制血缘分析引擎需要扫描哪些嵌套模块，减少无关第三方依赖中的 SQL 资源干扰，提高分析效率。
+
+当前支持以下三种扫描模式：
+
+| 模式 | 配置值 | 功能说明 | 使用建议 |
+|---|---|---|---|
+| 跟随 JACG 分析范围 | AUTO | 根据 JACG 分析记录匹配已分析的嵌套模块 | 默认选项，推荐日常使用 |
+| 自定义模块范围 | CUSTOM | 按嵌套 JAR 文件名前缀选择模块 | 适用于已知 SQL 资源分布范围的项目 |
+| 扫描全部模块 | ALL | 扫描所有受支持的嵌套 JAR | 主要用于排查 SQL 资源遗漏 |
+
+![源码配置目录](docs/images/lineage-13.png)
+
+#### 5.3.1 跟随 JACG 分析范围（AUTO）
+
+AUTO 模式复用 JACG 已有静态分析记录定位业务模块，无需用户额外配置嵌套 JAR 文件名前缀。
+
+主要优势：
+
+- 尽量保持 Java 调用关系与 SQL 资源扫描范围一致。
+- 减少无关第三方依赖中的 SQL 资源扫描。
+- 降低重复 Mapper、无关 Mapper 对分析结果的干扰。
+- 减少大型多模块工程的额外配置成本。
+
+对于包含大量第三方依赖 JAR 的企业业务工程，推荐优先使用 AUTO 模式。
+
+需要注意，AUTO 模式依赖已有 JACG 分析记录，不保证覆盖未被纳入分析范围的所有模块。
+
+#### 5.3.2 自定义模块范围（CUSTOM）
+
+CUSTOM 模式用于明确指定需要扫描的嵌套 JAR 模块范围。
+
+例如业务工程包含以下模块：
+
+```text
+BOOT-INF/lib/
+├── order-controller-1.0.0.jar
+├── order-service-1.0.0.jar
+├── order-mapper-1.0.0.jar
+├── order-interfaces-1.0.0.jar
+├── company-common-1.0.0.jar
+└── ...
+```
+
+如果 Mapper XML 全部集中在 `order-mapper` 模块中，可以配置：
+
+```text
+order-mapper-
+```
+
+如果 SQL 资源分布在多个业务模块或公共组件中，可以填写多个前缀，使用英文逗号分隔：
+
+```text
+order-mapper-,company-common-
+```
+
+CUSTOM 模式适用于以下场景：
+
+- Mapper XML 集中分布在一个或少量业务模块中。
+- 企业内部具有明确的模块命名规范。
+- AUTO 模式未能覆盖部分 SQL 资源所在模块。
+- 希望进一步限制 SQL 资源扫描范围。
+
+**注意事项：**
+
+- 前缀匹配的是嵌套 JAR 文件名，不是 Java 包名、Maven GroupId 或源码目录名称。
+- 多模块工程不一定需要配置自定义前缀，关键在于 SQL 资源的实际打包位置。
+- 主 JAR 内的资源仍按现有扫描器规则处理。
+- 前缀配置过于宽泛可能引入无关模块，配置过于严格则可能遗漏 SQL 资源。
+
+#### 5.3.3 扫描全部模块（ALL）
+
+ALL 模式扫描所有受支持的嵌套 JAR，不再通过 AUTO 或 CUSTOM 模式限制嵌套模块范围。
+
+主要用于以下问题排查：
+
+- Mapper 方法存在调用关系，但未识别出对应 SQL。
+- SQL 资源所在模块不明确。
+- 怀疑 AUTO 或 CUSTOM 模式遗漏了部分业务模块。
+- 排查公共组件中的 Mapper XML。
+
+ALL 模式可能增加扫描耗时，并引入第三方依赖中的无关 Mapper 或重复 Mapper。
+
+对于包含数百个依赖 JAR 的大型企业工程，不建议长期使用 ALL 模式。
+
+建议定位 SQL 缺失原因后，恢复 AUTO 模式，或者通过 CUSTOM 模式精确指定相关模块。
+
+#### 5.3.4 扫描范围与分析边界
+
+SQL 资源扫描范围不能替代 JavaCG2 Class、Method 解析过滤配置。
+
+如果某个业务类或方法的调用关系已经在 JACG 静态分析阶段被过滤，即使将 SQL 资源扫描范围调整为 ALL，也无法恢复缺失的 Java 方法调用关系。
+
+此外，深层嵌套 JAR、特殊归档结构及未被当前扫描器支持的资源形式仍存在分析限制，应结合实际扫描结果及诊断信息进行判断。
+
+### 5.4 源码配置目录
+
+源码配置目录用于定位业务工程中的静态配置文件，辅助血缘分析引擎解析 Java 代码中的配置占位符。
+
+企业业务工程通常不会直接在 Java 代码中写死 Feign 目标应用名称、接口路径前缀或中间件资源名称，而是通过配置文件进行管理。
+
+例如：
+
+```java
+@FeignClient(
+    name = "${lineage.feignClient.order.name:E00000ORDER0}",
+    contextId = "OrderFeignClient"
+)
+public interface OrderFeignClient {
+
+    @PostMapping(
+        name = "E00000ORDER0.getOrder",
+        path = "${lineage.feignClient.order.urlPrefix:}/v1/getOrders"
+    )
+    Response<VoidVo> getOrder(Request<OrderBo> request);
+}
+```
+
+对应的 `application.yml` 配置：
+
+```yaml
+lineage:
+  feignClient:
+    order:
+      name: E00000ORDER0
+      urlPrefix: /CTX
+```
+
+当源码配置目录定位成功，并且上述配置能够被静态解析时，血缘分析引擎可以进一步识别：
+
+| 识别内容 | 静态解析结果 |
+|---|---|
+| Feign 目标应用名称 | E00000ORDER0 |
+| 接口路径前缀 | /CTX |
+
+源码配置目录主要用于提高 Feign 资源识别准确率，也可为当前解析器支持的其他资源配置占位符解析提供辅助信息。
+
+#### 5.4.1 自动定位（AUTO）
+
+AUTO 为默认模式，系统按照约定的业务工程目录结构自动定位源码资源目录。
+
+优先查找源码根目录下直属的 Bootstrap 模块：
+
+```text
+*-bootstrap/src/main/resources
+```
+
+其次查找源码根目录下的标准资源目录：
+
+```text
+src/main/resources
+```
+
+以 Demo 工程为例：
+
+```text
+java-all-call-graph-test/
+├── java-all-call-graph-test-controller/
+├── java-all-call-graph-test-service/
+├── java-all-call-graph-test-mapper/
+├── java-all-call-graph-test-interfaces/
+└── java-all-call-graph-test-bootstrap/
+    └── src/
+        └── main/
+            └── resources/
+                ├── application.yml
+                ├── application-dev.yml
+                ├── application-unit.yml
+                └── mapper/
+```
+
+系统优先定位到：
+
+```text
+java-all-call-graph-test-bootstrap/src/main/resources
+```
+
+对于符合标准企业多模块工程结构的项目，推荐直接使用 AUTO 模式。
+
+#### 5.4.2 手动指定（CUSTOM）
+
+当业务工程不符合默认目录规范，或者自动定位结果不符合预期时，可以使用 CUSTOM 模式手动指定源码资源目录。
+
+填写相对于项目源码根目录的路径，例如：
+
+```text
+java-all-call-graph-test-bootstrap/src/main/resources
+```
+
+其他业务工程也可以根据实际模块结构配置：
+
+```text
+order-start/src/main/resources
+```
+
+或者：
+
+```text
+application-server/src/main/resources
+```
+
+**注意事项：**
+
+- 必须填写相对于项目源码根目录的路径。
+- 不允许填写绝对路径或包含 `..` 的路径。
+- 不要填写业务 JAR 文件路径。
+- 不要填写单个 `application.yml` 文件路径。
+- 指定目录应为实际存放业务静态配置文件的资源目录。
+- 保存后应进入全链路血缘工作台确认实际定位结果。
+
+#### 5.4.3 静态配置解析范围及限制
+
+当前配置解析机制会排除以下配置文件，以减少开发及单元测试环境配置对识别结果的干扰：
+
+```text
+application-dev.yml
+application-unit.yml
+```
+
+源码配置解析属于静态分析能力，不等同于 Spring Boot 应用启动时的完整配置加载过程。
+
+对于以下场景，当前静态分析可能无法获取最终实际配置值：
+
+- 外部配置中心动态下发的配置。
+- 操作系统环境变量。
+- JVM 启动参数。
+- Spring Profile 运行时配置覆盖。
+- 运行时动态计算或修改的配置。
+- 其他无法通过静态分析确定的配置来源。
+
+因此，血缘分析结果中的应用名称、接口路径、Topic 或 Redis Key 等信息，应理解为基于当前静态证据获得的资源识别结果，不代表实际运行环境中的最终运行时状态。
+
+![源码配置目录](docs/images/lineage-14.png)
+
+### 5.5 全链路血缘工作台配置摘要
+
+项目血缘配置统一在项目管理页面维护，全链路血缘工作台不再提供独立的配置编辑及保存功能。
+
+进入全链路血缘工作台后，系统自动加载当前项目已经保存的血缘分析配置，并以只读摘要形式展示。
+
+主要展示内容包括：
+
+- 当前项目使用的 JACG 分析数据库类型。
+- SQL 方言。
+- SQL 资源扫描范围。
+- 自定义模块前缀（CUSTOM 模式）。
+- 源码配置目录定位方式。
+- 源码配置目录实际定位结果。
+- 资源目录定位诊断信息。
+
+切换项目时，自动加载对应项目的血缘分析配置。
+
+如需修改配置，应返回项目管理页面，通过「编辑项目配置参数」窗口中的「血缘分析配置」页签进行修改。
+
+保存后重新进入或刷新全链路血缘工作台，再执行血缘查询。
+
+#### 5.5.1 源码配置目录定位诊断
+
+工作台默认展示简化后的定位状态，详细原始诊断 JSON 默认折叠。
+
+当源码配置目录定位异常、Feign 配置占位符未正确解析或其他静态配置识别结果不符合预期时，可以展开「查看详细定位诊断」进行排查。
+
+诊断结果示例：
+
+```json
+{
+  "status": "RESOLVED",
+  "locationMode": "BOOTSTRAP",
+  "resourcesPath": ".../java-all-call-graph-test-bootstrap/src/main/resources",
+  "candidates": [
+    ".../java-all-call-graph-test-bootstrap/src/main/resources"
+  ],
+  "diagnostics": []
+}
+```
+
+诊断字段说明：
+
+| 字段 | 功能说明 |
+|---|---|
+| status | 源码配置目录定位状态 |
+| locationMode | 实际采用的目录定位方式 |
+| resourcesPath | 最终定位到的资源目录 |
+| candidates | 定位过程中发现的候选资源目录 |
+| diagnostics | 定位过程中的诊断信息 |
+
+其中，`RESOLVED` 表示源码资源目录已经成功定位，`BOOTSTRAP` 表示通过 Bootstrap 模块目录定位。
+
+`diagnostics` 为空表示本次目录定位没有返回诊断信息，不代表所有业务配置占位符均已成功解析。
+
+![工作台项目血缘配置摘要](docs/images/lineage-15.png)
+
+![源码配置目录详细诊断](docs/images/lineage-16.png)
+
+### 5.6 项目血缘配置与其他分析配置的区别
+
+项目血缘分析涉及多个不同层面的配置，各类配置的控制对象及生效方式不同。
+
+| 配置项 | 控制对象 | 所属配置 | 修改后的操作 |
+|---|---|---|---|
+| JAR 路径及归档过滤 | 待分析归档文件及资源 | JavaCG2 原生配置 | 重新静态分析 |
+| Class 解析过滤 | Java 类及相关分析范围 | JavaCG2 EL 配置 | 重新静态分析 |
+| Method 解析过滤 | Java 方法及相关调用关系 | JavaCG2 EL 配置 | 重新静态分析 |
+| JACG 数据库配置 | 静态分析结果存储位置 | jacg 数据库配置 | 切换分析数据库后重新静态分析 |
+| SQL 方言 | 业务 SQL 语法解析 | 血缘分析配置 | 保存配置并重新查询 |
+| SQL 资源扫描范围 | Mapper XML 等归档资源 | 血缘分析配置 | 保存配置并重新查询 |
+| 源码配置目录 | 业务静态配置文件 | 血缘分析配置 | 保存配置并重新查询 |
+| TDMQ / CRS 资源规则 | 企业中间件 SDK 资源识别 | 血缘资源规则 | 保存配置并重新查询 |
+
+其中：
+
+- JavaCG2 原生配置主要作用于基础静态分析阶段。
+- 血缘分析配置主要作用于全链路血缘查询阶段。
+- 血缘资源规则主要作用于项目自定义中间件资源识别阶段。
+
+血缘分析配置及血缘资源规则均不能恢复已经被基础静态分析过滤掉的调用关系。
+
+### 5.7 推荐配置
+
+对于符合标准多模块工程结构的业务项目，推荐采用以下配置：
+
+| 配置项 | 推荐值 | 说明 |
+|---|---|---|
+| SQL 方言 | MYSQL | 根据业务数据库实际类型调整 |
+| SQL 资源扫描范围 | AUTO | 优先复用 JACG 分析范围 |
+| 自定义模块前缀 | 空 | 仅 CUSTOM 模式需要填写 |
+| 源码配置目录 | AUTO | 优先自动定位 Bootstrap 模块 |
+| 手动指定资源目录 | 空 | 仅 CUSTOM 模式需要填写 |
+| TDMQ / CRS 资源规则 | 按实际 SDK 配置 | 参见 4.2.3 项目资源规则 |
+
+对于包含数百个依赖 JAR 的大型企业工程，建议同时结合第 4.2.1 节中的 Class 解析 EL 白名单配置，优先保留业务代码及必要的企业公共组件。
+
+不建议为了排查少量 SQL 或资源识别问题，直接扩大整个 JACG 静态分析范围。
+
+建议根据问题类型依次排查：
+
+1. 确认相关业务类、方法及调用关系是否已经被 JACG 静态分析采集。
+2. 确认业务 SQL 方言配置是否正确。
+3. 确认 Mapper XML 等 SQL 资源是否已经正确打包。
+4. 检查 AUTO 模式是否覆盖 SQL 资源所在模块。
+5. 必要时切换 CUSTOM 或临时使用 ALL 模式排查。
+6. 确认源码配置目录是否正确定位。
+7. 检查 TDMQ / CRS 资源规则是否与实际 SDK 方法签名一致。
+8. 结合血缘查询结果中的诊断信息进一步定位问题。
+
+### 5.8 配置生效及维护说明
+
+仅修改 SQL 方言、SQL 资源扫描范围、源码配置目录或 TDMQ / CRS 资源规则时，一般无需重新执行 JACG 静态分析。
+
+保存配置后，刷新全链路血缘工作台并重新执行血缘查询即可。
+
+如果同时修改了业务代码、业务 JAR、Class / Method 解析过滤规则，或者其他影响基础调用关系及参数信息采集的配置，则必须重新执行 JACG 静态分析。
+
+项目血缘配置文件与项目资源规则文件分别独立维护：
+
+```text
+project_conf/<项目ID>/
+├── lineage-visual.json
+└── lineage-resource-rules.json
+```
+
+| 配置文件 | 功能用途 |
+|---|---|
+| lineage-visual.json | 管理 SQL 方言、SQL 扫描范围及源码配置目录 |
+| lineage-resource-rules.json | 管理 TDMQ、CRS 等项目自定义资源识别规则 |
+
+两个配置文件均在新建项目时自动初始化，并通过项目配置页面统一维护。
+
+正常使用过程中，无需登录构建机手动修改配置文件，也无需针对不同业务项目修改 Server 源码。
 
 ## 6. 方法查询
 
@@ -501,9 +910,7 @@ CUSTOM 模式下填写多个前缀时使用英文逗号，例如 `zblog-,company
 
 输入框支持长文本自动换行，但一次只接受一个查询目标。候选方法下方可查看完整签名。深度是调用链层数限制，不是资源数量；深度不足可能导致远端资源未被发现，复杂项目应按需增加。
 
-> **【待补图 09：方法查询】** 截图内容：完整类名、深度、候选方法。建议文件：`docs/images/lineage-09.png`。
-> <!-- 补图后取消下一行注释 -->
-> <!-- ![方法查询](docs/images/lineage-09.png) -->
+![方法查询](docs/images/lineage-17.png)
 
 ## 7. 变更行查询
 
@@ -514,6 +921,8 @@ CUSTOM 模式下填写多个前缀时使用英文逗号，例如 `zblog-,company
 3.  输入变更后源码行号（从 1 开始）。
 4.  选择匹配方式，点击「定位并分析」。
 5.  如果存在多个候选，确认完整签名并点击「分析所选方法」。
+
+![变更行查询](docs/images/lineage-18.png)
 
 ### 7.1 两种匹配方式
 
@@ -527,24 +936,9 @@ CUSTOM 模式下填写多个前缀时使用英文逗号，例如 `zblog-,company
 
 例如类中有 `update(Long)` 和 `update(String)`，若变更位于前者，精确签名只匹配 `update(Long)`；类名+方法名返回两个候选，页面仍需选择一个进行分析。
 
-V0.6.6.0 已支持利用 JACG 类索引辅助解析普通通配符 import 和同包类型；如果类型仍未知或存在已知歧义，精确签名保持未解析，不自动降级。此时可手动选择 CLASS_METHOD 并核对候选。类索引不是完整 Java 编译器类型系统。
+### 7.2 变更行边界
 
-### 7.2 zblog 实际验收示例
-
-- 文件路径：`zblog-business/zblog-content/src/main/java/com/github/stazxr/zblog/content/service/impl/ArticleServiceImpl.java`
-- 变更行：`1444`
-- 目标方法：`setWechatThumbMedia`
-- 候选参数：`com.github.stazxr.zblog.content.domain.entity.ArticleWechatSyncConfig, java.lang.Long`
-
-该案例在 V0.6.6.0 的两种模式均已由用户验收通过。行号仅适用于验收时对应的源码版本。
-
-> **【待补图 10：变更行查询】** 截图内容：相对路径、行号、匹配模式及候选。建议文件：`docs/images/lineage-10.png`。
-> <!-- 补图后取消下一行注释 -->
-> <!-- ![变更行查询](docs/images/lineage-10.png) -->
-
-### 7.3 变更行边界
-
-空行、注释、import 变更行不单独触发分析。当前页面是单文件单行定位，不是 Git 仓库自动 Diff 或批量上传入口。纯删除行、非 Java 文件及 XML 变更不属于当前页面的变更定位范围。
+空行、注释、import 变更行不单独触发分析。当前页面是单文件单行定位。
 
 ## 8. 如何阅读分析结果
 
@@ -560,9 +954,7 @@ V0.6.6.0 已支持利用 JACG 类索引辅助解析普通通配符 import 和同
 
 例如 2 张表、4 条 SQL 证据，不表示执行了 4 次数据库操作，也不表示有 4 张表。
 
-> **【待补图 11：资源统计】** 截图内容：全部资源卡片。建议文件：`docs/images/lineage-11.png`。
-> <!-- 补图后取消下一行注释 -->
-> <!-- ![资源统计](docs/images/lineage-11.png) -->
+![资源统计](docs/images/lineage-19.png)
 
 ### 8.2 有效上下游血缘图
 
@@ -690,31 +1082,4 @@ L1 表示资源类型/调用识别，L2 表示静态资源名称等细节解析�
 
 版本更新后，先准备同版本源码与 JAR，重新执行静态分析并确认成功；再根据 Git Diff 选择关键变更行，优先使用精确签名查询。查看上游 API、下游数据库资源和未解析诊断，结合详细证据确定需要进一步人工检查的范围。最后导出资源 CSV、SQL 证据 CSV 或原始 JSON，按项目及分析批次归档。
 
-## 14. V0.7.5 推荐验收入口
-
-| 场景 | 完整查询表达式 |
-|---|---|
-| API 基线 | `demo.lineage.controller.ScenarioController:apiOnly` |
-| MyBatis | `demo.lineage.service.MybatisScenarioService:mybatisRead` |
-| JDBC | `demo.lineage.service.JdbcScenarioService:jdbcPrepared` |
-| Feign | `demo.lineage.controller.EnterpriseOrderController:getOrder` |
-| TDMQ | `demo.lineage.controller.EnterpriseTdmqController:send01` |
-| CRS | `demo.lineage.controller.EnterpriseRedisController:valueRead` |
-| JVM_CACHE | `demo.lineage.controller.EnterpriseHutoolCacheController:timedPut` |
-| 全资源混合 | `demo.lineage.controller.ComprehensiveScenarioController:all` |
-
-先独立资源，再混合资源；记录项目 ID、JAR 版本、分析批次、查询深度、规则文件、实际证据和导出 JSON。详细预期见 Demo `test-readme.md`。生产源码定位见 `lineage.md`，Server 回归测试见 `lineage-test.md`。
-
-## 15. 历史验收参考
-
-| 示例                                                                                 | 预期参考                                                                        |
-|--------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
-| Demo `demo.lineage.MixedLineageService:mixed`                                        | 2 张表、3 个表操作组合、4 条 SQL 证据；x_user SELECT，a_user SELECT/DELETE      |
-| zblog `com.github.stazxr.zblog.base.service.impl.UserServiceImpl:insertUserRoleData` | 历史基线：3 个上游 API、1 张表 user_role_relation、UPDATE/DELETE、2 条 SQL 证据 |
-| zblog ArticleServiceImpl.java 第 1444 行                                             | 两种匹配模式均可定位 setWechatThumbMedia（对应验收源码版本）                    |
-
-以上为既有验收参考，不是所有项目的固定预期。V0.6.6.0 的方法匹配专项测试、重载回归、混合变更回归及 zblog 实际查询均已由用户反馈通过。
-
-------------------------------------------------------------------------
-
-文档版本：V0.7.5。历史验收结果仅作为回归参考；当前版本未在本文编写过程中执行实际扫描。
+文档版本：V0.7.5.3。

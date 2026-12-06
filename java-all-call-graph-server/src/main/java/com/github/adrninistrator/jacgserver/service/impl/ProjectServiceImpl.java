@@ -30,6 +30,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.github.adrninistrator.jacgserver.lineage.resource.ResourceRuleConfigService;
+import com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -42,7 +44,7 @@ import java.util.Map;
 
 /**
  * 项目管理服务实现类
- * 
+ * <p>
  * 配置参数直接使用java-callgraph2、java-all-call-graph库的标准配置文件格式，
  * 不再使用额外的project_config.json文件
  *
@@ -52,10 +54,9 @@ import java.util.Map;
 @Service
 public class ProjectServiceImpl implements ProjectService {
 
-    private final ResourceRuleConfigService resourceRules = new ResourceRuleConfigService();
-
     private static final Logger logger = LoggerFactory.getLogger(ProjectServiceImpl.class);
-
+    private final LineageVisualConfigService visualConfig = new LineageVisualConfigService();
+    private final ResourceRuleConfigService resourceRules = new ResourceRuleConfigService();
     /**
      * 项目写入锁池，防止同一项目并发保存时的 read-modify-write 竞态条件导致配置丢失
      */
@@ -90,9 +91,9 @@ public class ProjectServiceImpl implements ProjectService {
             projectVO.setProjectId(item.getProjectId());
             projectVO.setDescription(item.getDescription());
             projectVO.setProjectRootDir(item.getProjectRootDir());
-                projectVO.setCreateTime(item.getCreateTime());
-                projectVO.setUpdateTime(item.getUpdateTime());
-                projectVO.setCreatedByMcp(item.isCreatedByMcp());
+            projectVO.setCreateTime(item.getCreateTime());
+            projectVO.setUpdateTime(item.getUpdateTime());
+            projectVO.setCreatedByMcp(item.isCreatedByMcp());
             projectVOList.add(projectVO);
         }
 
@@ -135,9 +136,17 @@ public class ProjectServiceImpl implements ProjectService {
 
         projectVO.setJavacg2Config(javacg2Config);
         projectVO.setJacgConfig(jacgConfig);
-        try { projectVO.setResourceRulesJson(resourceRules.read(projectDir)); }
-        catch (IOException | IllegalArgumentException e) { throw new ConfigException("读取资源规则失败: " + e.getMessage(), e); }
+        try {
+            projectVO.setResourceRulesJson(resourceRules.read(projectDir));
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ConfigException("读取资源规则失败: " + e.getMessage(), e);
+        }
 
+        try {
+            projectVO.setLineageVisualConfig(visualConfig.read(new File(projectDir).toPath()));
+        } catch (IOException | IllegalArgumentException e) {
+            logger.warn("读取血缘配置失败: {}", projectDir, e);
+        }
         return projectVO;
     }
 
@@ -206,6 +215,8 @@ public class ProjectServiceImpl implements ProjectService {
 
         String rulesJson = projectDTO.getResourceRulesJson() == null ? ResourceRuleConfigService.DEFAULT_JSON : projectDTO.getResourceRulesJson();
         validateResourceRules(rulesJson);
+        com.fasterxml.jackson.databind.node.ObjectNode visual = projectDTO.getLineageVisualConfig() == null ? visualConfig.defaults() : projectDTO.getLineageVisualConfig();
+        validateVisual(visual);
         String currentTime = IdGenerator.getCurrentTime();
 
         // 创建项目目录
@@ -231,6 +242,7 @@ public class ProjectServiceImpl implements ProjectService {
         // 在发布项目列表前创建两个默认模板，避免返回只有部分模板的项目。
         try {
             saveResourceRules(projectDir, rulesJson);
+            saveVisual(projectDir, visual);
             createInitialDefaultTemplate(projectId, Constants.DIRECTION_CALLEE);
             createInitialDefaultTemplate(projectId, Constants.DIRECTION_CALLER);
         } catch (RuntimeException e) {
@@ -258,19 +270,42 @@ public class ProjectServiceImpl implements ProjectService {
         projectVO.setJavacg2Config(projectDTO.getJavacg2Config());
         projectVO.setJacgConfig(projectDTO.getJacgConfig());
         projectVO.setResourceRulesJson(rulesJson);
+        projectVO.setLineageVisualConfig(visualConfig.validate(visual));
 
         logger.info("创建项目成功: projectId={}, description={}", projectId, projectDTO.getDescription());
         return projectVO;
     }
 
+    private void validateVisual(com.fasterxml.jackson.databind.node.ObjectNode value) {
+        try {
+            visualConfig.validate(value);
+        } catch (IllegalArgumentException e) {
+            throw new ConfigException("血缘配置无效: " + e.getMessage(), e);
+        }
+    }
+
+    private void saveVisual(String directory, com.fasterxml.jackson.databind.node.ObjectNode value) {
+        try {
+            visualConfig.save(new File(directory).toPath(), value);
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ConfigException("保存血缘配置失败: " + e.getMessage(), e);
+        }
+    }
+
     private void validateResourceRules(String json) {
-        try { resourceRules.validate(json); }
-        catch (IllegalArgumentException e) { throw new ConfigException("资源规则无效: " + e.getMessage(), e); }
+        try {
+            resourceRules.validate(json);
+        } catch (IllegalArgumentException e) {
+            throw new ConfigException("资源规则无效: " + e.getMessage(), e);
+        }
     }
 
     private void saveResourceRules(String directory, String json) {
-        try { resourceRules.save(directory, json); }
-        catch (IOException | IllegalArgumentException e) { throw new ConfigException("保存资源规则失败: " + e.getMessage(), e); }
+        try {
+            resourceRules.save(directory, json);
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ConfigException("保存资源规则失败: " + e.getMessage(), e);
+        }
     }
 
     private void createInitialDefaultTemplate(String projectId, String direction) {
@@ -337,7 +372,7 @@ public class ProjectServiceImpl implements ProjectService {
         String projectJsonPath = configService.getProjectConfDir() + File.separator + Constants.PROJECT_JSON_FILE;
         File projectJsonFile = new File(projectJsonPath);
         String createTime = currentTime;
-        
+
         if (projectJsonFile.exists()) {
             ProjectListEntity projectListEntity = JsonUtil.fromFile(projectJsonFile, ProjectListEntity.class);
             if (projectListEntity != null && projectListEntity.getProjects() != null) {
@@ -366,6 +401,7 @@ public class ProjectServiceImpl implements ProjectService {
             setAppName(projectDTO.getJacgConfig(), appName);
         }
         if (projectDTO.getResourceRulesJson() != null) validateResourceRules(projectDTO.getResourceRulesJson());
+        if (projectDTO.getLineageVisualConfig() != null) validateVisual(projectDTO.getLineageVisualConfig());
         // 重新生成配置文件
         if (projectDTO.getJavacg2Config() != null) {
             ConfigWriterUtil.writeJavaCG2Config(projectDir, projectDTO.getJavacg2Config());
@@ -375,6 +411,8 @@ public class ProjectServiceImpl implements ProjectService {
         }
 
         if (projectDTO.getResourceRulesJson() != null) saveResourceRules(projectDir, projectDTO.getResourceRulesJson());
+
+        if (projectDTO.getLineageVisualConfig() != null) saveVisual(projectDir, projectDTO.getLineageVisualConfig());
 
         // 复制项目的数据库配置文件到所有模板目录（项目与模板使用完全相同的数据库配置）
         copyDbConfigFileToAllTemplates(projectDir);
@@ -521,6 +559,9 @@ public class ProjectServiceImpl implements ProjectService {
         projectDTO.setJavacg2Config(sourceProject.getJavacg2Config());
         projectDTO.setJacgConfig(sourceProject.getJacgConfig());
         projectDTO.setResourceRulesJson(sourceProject.getResourceRulesJson());
+        if (sourceProject.getLineageVisualConfig() == null)
+            throw new ConfigException("源项目血缘配置无法读取，请先修复");
+        projectDTO.setLineageVisualConfig(sourceProject.getLineageVisualConfig());
         // 复制项目时不复制项目根目录（根目录全局唯一）
 
         return createProject(projectDTO);
@@ -599,7 +640,7 @@ public class ProjectServiceImpl implements ProjectService {
     /**
      * 检查项目描述是否已存在
      *
-     * @param description 项目描述
+     * @param description      项目描述
      * @param excludeProjectId 排除的项目ID（更新时使用）
      * @return true-已存在，false-不存在
      */

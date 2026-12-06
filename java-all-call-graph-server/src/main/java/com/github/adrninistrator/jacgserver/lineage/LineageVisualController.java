@@ -20,6 +20,9 @@ import java.util.*;
 import java.io.IOException;
 
 import com.github.adrninistrator.jacgserver.lineage.config.ServiceResourcesLocator;
+import com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService;
+
+import static com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService.*;
 
 @RestController
 @RequestMapping("/api/v1/lineage-visual")
@@ -30,6 +33,7 @@ public class LineageVisualController {
     private final ConfigService config;
     private final ExecuteServiceImpl execute;
     private final ExecutionRecordService records;
+    private final LineageVisualConfigService visualConfig = new LineageVisualConfigService();
     private final ObjectMapper json = new ObjectMapper();
 
     public LineageVisualController(LineageService service, ProjectService projects, ConfigService config, ExecuteServiceImpl execute, ExecutionRecordService records) {
@@ -38,29 +42,6 @@ public class LineageVisualController {
         this.config = config;
         this.execute = execute;
         this.records = records;
-    }
-
-    private static String scanMode(ObjectNode cfg) {
-        String mode = cfg.path("scanMode").asText(cfg.path("nestedJarPrefix").asText("").trim().isEmpty() ? "AUTO" : "CUSTOM");
-        if (!Arrays.asList("AUTO", "CUSTOM", "ALL").contains(mode))
-            throw new IllegalArgumentException("Invalid scan mode");
-        return mode;
-    }
-
-    private static String resourcesMode(ObjectNode cfg) {
-        String mode = cfg.path("resourcesMode").asText("AUTO");
-        if (!Arrays.asList("AUTO", "CUSTOM").contains(mode))
-            throw new IllegalArgumentException("Invalid resources mode");
-        return mode;
-    }
-
-    private static ServiceResourcesLocator.Result resources(String source, String mode, String custom) {
-        Path root = null;
-        try {
-            if (source != null && !source.trim().isEmpty()) root = Paths.get(source);
-        } catch (InvalidPathException ignored) {
-        }
-        return ServiceResourcesLocator.locate(root, "CUSTOM".equals(mode) ? custom : null);
     }
 
     private ProjectVO project(String id) {
@@ -83,8 +64,7 @@ public class LineageVisualController {
     }
 
     private ObjectNode settingsRead(String id) throws IOException {
-        Path f = settings(id);
-        return Files.exists(f) ? (ObjectNode) json.readTree(f.toFile()) : json.createObjectNode();
+        return visualConfig.read(settings(id).getParent());
     }
 
     private Snapshot snapshot(String id) throws IOException {
@@ -155,6 +135,8 @@ public class LineageVisualController {
         ProjectVO v = project(id);
         ObjectNode cfg = settingsRead(id);
         Map<String, Object> r = LineageService.map("name", v.getDescription(), "projectId", id, "sourceRoot", v.getProjectRootDir(), "dialect", cfg.path("dialect").asText("MYSQL"), "nestedJarPrefix", cfg.path("nestedJarPrefix").asText(""), "scanMode", scanMode(cfg), "ready", false);
+        Map<String, Object> db = v.getJacgConfig() == null ? null : v.getJacgConfig().getDbConfig();
+        r.put("analysisDatabase", db != null && "false".equalsIgnoreCase(String.valueOf(db.get("CDKE_DB_USE_H2"))) ? "MYSQL" : "H2");
         r.put("resourcesMode", resourcesMode(cfg));
         r.put("resourcesCustom", cfg.path("resourcesCustom").asText(""));
         r.put("resourcesLocation", resources(v.getProjectRootDir(), resourcesMode(cfg), cfg.path("resourcesCustom").asText("")));
@@ -173,28 +155,7 @@ public class LineageVisualController {
     @PutMapping("/config")
     public synchronized Map<String, Object> save(@RequestParam("projectId") String id, @RequestBody ObjectNode input) throws IOException {
         project(id);
-        String dialect = SqlDialect.valueOf(input.path("dialect").asText()).name();
-        String prefix = input.path("nestedJarPrefix").asText("");
-        if (prefix.length() > 512) throw new IllegalArgumentException("扫描前缀过长");
-        String mode = scanMode(input);
-        if ("CUSTOM".equals(mode) && Arrays.stream(prefix.split(",")).noneMatch(s -> !s.trim().isEmpty()))
-            throw new IllegalArgumentException("请填写至少一个模块前缀");
-        ObjectNode cfg = json.createObjectNode().put("dialect", dialect).put("nestedJarPrefix", prefix).put("scanMode", mode);
-        String rm = resourcesMode(input), rc = input.path("resourcesCustom").asText("").trim();
-        if (rc.length() > 2048) throw new IllegalArgumentException("配置目录过长");
-        cfg.put("resourcesMode", rm).put("resourcesCustom", rc);
-        Path f = settings(id);
-        Path tmp = Files.createTempFile(f.getParent(), "lineage-", ".tmp");
-        try {
-            json.writeValue(tmp.toFile(), cfg);
-            try {
-                Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException e) {
-                Files.move(tmp, f, StandardCopyOption.REPLACE_EXISTING);
-            }
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        visualConfig.save(settings(id).getParent(), input);
         return configuration(id);
     }
 

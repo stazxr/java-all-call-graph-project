@@ -84,6 +84,7 @@ async function applyConfigModal() {
                 description: description,
                 projectRootDir: document.getElementById('editProjectRootDir')?.value || null,
                 resourceRulesJson: document.getElementById('resourceRulesJson')?.value,
+                lineageVisualConfig: collectLineageVisualConfig(),
                 javacg2Config: {
                     mainConfig: javacg2Config ? javacg2Config.mainConfig : (currentProject.javacg2Config ? currentProject.javacg2Config.mainConfig : {}),
                     listConfig: finalListConfig,

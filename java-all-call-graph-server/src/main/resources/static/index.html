@@ -439,9 +439,9 @@
     <script src="js/app-core.js"></script>
     <script src="js/app-el.js"></script>
     <script src="js/app-config.js"></script>
-    <script src="js/app-project.js?v=0.7.5-project03-fix1"></script>
+    <script src="js/app-project.js?v=0.7.5-project04-fix1"></script>
     <script src="js/app-template.js"></script>
-    <script src="js/app-modal.js?v=0.7.5-project03"></script>
+    <script src="js/app-modal.js?v=0.7.5-project04"></script>
 
     <!-- Toast通知容器 -->
     <div id="toastContainer" class="toast-container"></div>
@@ -530,11 +530,11 @@
                 <dt><strong>version（可选，字符串）</strong></dt><dd>配置格式版本，建议填 "1"；省略或空值时默认 "1"。当前不是版本切换开关。</dd>
                 <dt><strong>rules（必填，数组）</strong></dt><dd>当前项目的规则集合；[] 表示没有自定义规则，不关闭其他资源检测器。</dd>
                 <dt><strong>id（必填，字符串）</strong></dt><dd>规则唯一标识，例如 redis-value-get，用于识别规则命中证据。同一文件内不能重复。</dd>
-                <dt><strong>type（必填，字符串）</strong></dt><dd>仅支持大写 TDMQ（消息）或 CRS（缓存）。</dd>
+                <dt><strong>type（必填，字符串）</strong></dt><dd>仅支持大写 TDMQ（消息）或 CRS（缓存）。不用于配置 Feign、JDBC、JVM_CACHE。</dd>
                 <dt><strong>owner（必填，字符串）</strong></dt><dd>调用证据中目标方法所属类或接口的完整类名，例如 org.springframework.data.redis.core.ValueOperations。不是 Spring Bean 名称，不支持通配符。</dd>
                 <dt><strong>method（必填，字符串）</strong></dt><dd>目标方法名称，例如 get、syncSendMsg；不带括号、参数或返回类型。</dd>
                 <dt><strong>signature（可选，字符串）</strong></dt><dd>完整类名:方法名(擦除后的参数类型)，不含返回类型。必须与 owner、method 一致；省略时匹配同类同名的所有重载。精确规则和宽泛规则同时命中时均可能产生证据，并非自动优先精确规则。</dd>
-                <dt><strong>operation（必填，字符串）</strong></dt><dd>资源操作标签，例如 TDMQ 的 SEND、SEND_ASYNC，CRS 的 READ、WRITE、DELETE。当前加载器要求非空字符串，不限制为固定枚举；建议统一命名。</dd>
+                <dt><strong>operation（必填，字符串）</strong></dt><dd>资源操作标签，例如 TDMQ 的 SEND、SEND_ASYNC，CRS 的 READ、WRITE、DELETE。当前加载器要求非空字符串，不限制为固定枚举；建议统一命名。标签不会实际执行中间件操作。</dd>
                 <dt><strong>resourceArg（可选，正整数）</strong></dt><dd>Topic 或 Key 在方法形参中的位置，从 1 开始，不包含调用对象。get(key) 为 1；send(payload, topic, tag) 为 2。省略或 null 时仍可识别资源类型，但不会通过该规则解析资源名称。必须自行核对参数位置；当前校验不保证位置在真实参数数量内。</dd>
             </dl>
             <p>规则命中不保证资源名称可解析。运行时参数、多个候选值或缺失静态证据可能导致名称未解析。仅修改规则后重新查询；JAR 或解析过滤变化时重新静态分析。</p>
