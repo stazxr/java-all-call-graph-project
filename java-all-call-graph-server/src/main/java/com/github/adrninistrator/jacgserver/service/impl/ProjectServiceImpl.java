@@ -10,11 +10,13 @@ import com.github.adrninistrator.jacgserver.exception.ProjectNotFoundException;
 import com.github.adrninistrator.jacgserver.model.dto.JACGConfigDTO;
 import com.github.adrninistrator.jacgserver.model.dto.JavaCG2ConfigDTO;
 import com.github.adrninistrator.jacgserver.model.dto.ProjectDTO;
+import com.github.adrninistrator.jacgserver.model.dto.TemplateDTO;
 import com.github.adrninistrator.jacgserver.model.entity.ProjectListEntity;
 import com.github.adrninistrator.jacgserver.model.vo.ProjectVO;
 import com.github.adrninistrator.jacgserver.service.ConfigService;
 import com.github.adrninistrator.jacgserver.service.ExecuteService;
 import com.github.adrninistrator.jacgserver.service.ProjectService;
+import com.github.adrninistrator.jacgserver.service.TemplateService;
 import com.github.adrninistrator.jacgserver.util.ConfigReaderUtil;
 import com.github.adrninistrator.jacgserver.util.ConfigWriterUtil;
 import com.github.adrninistrator.jacgserver.util.ExecutionLoggerManager;
@@ -61,6 +63,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Autowired
     private ExecuteService executeService;
+
+    @Autowired
+    private TemplateService templateService;
 
     @Override
     public List<ProjectVO> listProjects() {
@@ -198,7 +203,7 @@ public class ProjectServiceImpl implements ProjectService {
 
         // 创建项目目录
         String projectDir = configService.getProjectConfDir() + File.separator + projectId;
-        if (!FileUtil.createDirectory(projectDir)) {
+        if (FileUtil.exists(projectDir) || !FileUtil.createDirectory(projectDir)) {
             throw new ConfigException("创建项目目录失败: " + projectDir);
         }
 
@@ -214,6 +219,21 @@ public class ProjectServiceImpl implements ProjectService {
         }
         if (projectDTO.getJacgConfig() != null) {
             ConfigWriterUtil.writeJACGConfig(projectDir, projectDTO.getJacgConfig());
+        }
+
+        // 在发布项目列表前创建两个默认模板，避免返回只有部分模板的项目。
+        try {
+            createInitialDefaultTemplate(projectId, Constants.DIRECTION_CALLEE);
+            createInitialDefaultTemplate(projectId, Constants.DIRECTION_CALLER);
+        } catch (RuntimeException e) {
+            if (!FileUtil.deleteDirectory(projectDir)) {
+                logger.error("默认模板初始化失败，项目目录清理失败: {}", projectDir);
+                throw new ConfigException("默认模板初始化失败且项目目录清理失败: " + projectDir, e);
+            }
+            throw new ConfigException("默认模板初始化失败: " + e.getMessage(), e);
+        } finally {
+            // createTemplate 会清理自己的 MDC，恢复外层项目创建日志上下文。
+            MDCUtil.setProjectCreateMDC(projectId);
         }
 
         // 更新项目列表
@@ -232,6 +252,18 @@ public class ProjectServiceImpl implements ProjectService {
 
         logger.info("创建项目成功: projectId={}, description={}", projectId, projectDTO.getDescription());
         return projectVO;
+    }
+
+    private void createInitialDefaultTemplate(String projectId, String direction) {
+        TemplateDTO templateDTO = new TemplateDTO();
+        templateDTO.setDirection(direction);
+        templateDTO.setDefaultTemplate(true);
+        templateDTO.setJacgConfig(new JACGConfigDTO());
+        try {
+            templateService.createTemplate(projectId, templateDTO);
+        } finally {
+            MDCUtil.setProjectCreateMDC(projectId);
+        }
     }
 
     @Override

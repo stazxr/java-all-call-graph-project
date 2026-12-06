@@ -162,6 +162,7 @@ public class ProjectControllerTest extends BaseTest {
 
         String response = result.getResponse().getContentAsString();
         testProjectId = extractJsonValue(response, "$.data.projectId");
+        assertInitialTemplates(testProjectId);
     }
 
     @Test
@@ -312,6 +313,7 @@ public class ProjectControllerTest extends BaseTest {
 
         String response = result.getResponse().getContentAsString();
         copiedProjectId = extractJsonValue(response, "$.data.projectId");
+        assertInitialTemplates(copiedProjectId);
     }
 
     @Test
@@ -386,5 +388,27 @@ public class ProjectControllerTest extends BaseTest {
         mockMvc.perform(delete("/api/v1/projects/{projectId}", testProjectId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
+    }
+
+    private void assertInitialTemplates(String projectId) throws Exception {
+        mockMvc.perform(get("/api/v1/projects/{projectId}/templates", projectId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.templates.length()").value(2));
+        MvcResult project = mockMvc.perform(get("/api/v1/projects/{projectId}", projectId))
+                .andExpect(jsonPath("$.code").value(200)).andReturn();
+        String appName = extractJsonValue(project.getResponse().getContentAsString(),
+                "$.data.jacgConfig." + ConfigCategoryEnum.MAIN_CONFIG.getValue() + ".CKE_APP_NAME");
+        for (String direction : Arrays.asList("callee", "caller")) {
+            String id = "callee".equals(direction) ? "default_template_4ee" : "default_template_4er";
+            String key = "callee".equals(direction) ? "OCFUSE_METHOD_CLASS_4CALLEE" : "OCFUSE_METHOD_CLASS_4CALLER";
+            mockMvc.perform(get("/api/v1/projects/{projectId}/templates/{templateId}", projectId, id))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value(200))
+                    .andExpect(jsonPath("$.data.direction").value(direction))
+                    .andExpect(jsonPath("$.data.defaultTemplate").value(true))
+                    .andExpect(jsonPath("$.data.jacgConfig." + ConfigCategoryEnum.MAIN_CONFIG.getValue() + ".CKE_APP_NAME").value(appName))
+                    .andExpect(jsonPath("$.data.jacgConfig." + ConfigCategoryEnum.SET_CONFIG.getValue() + "." + key + "[0]").value("${place_holder}"));
+        }
     }
 }

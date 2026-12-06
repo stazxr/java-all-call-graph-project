@@ -323,14 +323,8 @@ public class TemplateControllerTest extends BaseTest {
 
     @Test
     @Order(14)
-    void testCreateDefaultCalleeTemplate() throws Exception {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("direction", "callee");
-        body.put("defaultTemplate", true);
-
-        MvcResult result = mockMvc.perform(post("/api/v1/projects/{projectId}/templates", testProjectId)
-                        .contentType("application/json")
-                        .content(toJson(body)))
+    void testInitialDefaultCalleeTemplate() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/v1/projects/{projectId}/templates/{templateId}", testProjectId, "default_template_4ee"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.templateId").value("default_template_4ee"))
@@ -342,14 +336,8 @@ public class TemplateControllerTest extends BaseTest {
 
     @Test
     @Order(15)
-    void testCreateDefaultCallerTemplate() throws Exception {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("direction", "caller");
-        body.put("defaultTemplate", true);
-
-        MvcResult result = mockMvc.perform(post("/api/v1/projects/{projectId}/templates", testProjectId)
-                        .contentType("application/json")
-                        .content(toJson(body)))
+    void testInitialDefaultCallerTemplate() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/v1/projects/{projectId}/templates/{templateId}", testProjectId, "default_template_4er"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.templateId").value("default_template_4er"))

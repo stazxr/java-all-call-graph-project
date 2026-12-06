@@ -472,14 +472,7 @@ public class TemplateConfigParamTest extends BaseTest {
     @Test
     @Order(11)
     void testDefaultTemplateModifyCalleeEntryPointForbidden() throws Exception {
-        // 创建向上默认模板
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("direction", "callee");
-        body.put("defaultTemplate", true);
-
-        MvcResult result = mockMvc.perform(post("/api/v1/projects/{projectId}/templates", testProjectId)
-                        .contentType("application/json")
-                        .content(toJson(body)))
+        MvcResult result = mockMvc.perform(get("/api/v1/projects/{projectId}/templates/{templateId}", testProjectId, "default_template_4ee"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.templateId").value("default_template_4ee"))
@@ -518,14 +511,7 @@ public class TemplateConfigParamTest extends BaseTest {
     @Test
     @Order(12)
     void testDefaultTemplateModifyCallerEntryPointForbidden() throws Exception {
-        // 创建向下默认模板
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("direction", "caller");
-        body.put("defaultTemplate", true);
-
-        MvcResult result = mockMvc.perform(post("/api/v1/projects/{projectId}/templates", testProjectId)
-                        .contentType("application/json")
-                        .content(toJson(body)))
+        MvcResult result = mockMvc.perform(get("/api/v1/projects/{projectId}/templates/{templateId}", testProjectId, "default_template_4er"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.templateId").value("default_template_4er"))
