@@ -174,7 +174,13 @@ public class LineageService {
             List<String> uri = apis.get(full + ":" + ret);
             if (uri != null) {
                 types.add("API");
-                details.add(map("type", "API", "method", full, "uris", uri));
+                Map<String, Map<String, Object>> mappings = new LinkedHashMap<>();
+                Map<String, Map<String, BaseAnnotationAttribute>> all = ann.queryAnnotationMap4MethodWithReturnType(full, ret);
+                if (all != null) all.forEach((name, attrs) -> mappings.put(name, attributes(attrs)));
+                Set<String> httpMethods = ApiHttpMethods.resolve(mappings, attributes(ann.queryAnnotationAttributes4Class(
+                        full.substring(0, full.indexOf(':')), ApiHttpMethods.PREFIX + "RequestMapping")));
+                details.add(map("type", "API", "method", full, "uris", uri, "httpMethods", httpMethods,
+                        "apiEndpoints", ApiHttpMethods.endpoints(uri, httpMethods)));
             }
             return;
         }

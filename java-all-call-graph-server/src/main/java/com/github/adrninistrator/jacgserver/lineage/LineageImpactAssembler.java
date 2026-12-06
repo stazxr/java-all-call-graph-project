@@ -46,11 +46,15 @@ public final class LineageImpactAssembler {
     public static void assemble(Map<String, Object> result, ServiceLineageContext ctx) {
         Map<String, Object> up = (Map<String, Object>) result.get("upstream"), down = (Map<String, Object>) result.get("downstream");
         Set<String> apis = new TreeSet<>();
+        Set<Map<String, Object>> apiEndpoints = new LinkedHashSet<>();
         Map<String, Set<String>> tables = new TreeMap<>();
         List<Map<String, Object>> unresolved = new ArrayList<>(), evidence = new ArrayList<>();
         for (Map<String, Object> n : rows(up, "nodes"))
             for (Map<String, Object> d : rows(n, "details"))
-                if ("API".equals(d.get("type"))) apis.addAll((List<String>) d.get("uris"));
+                if ("API".equals(d.get("type"))) {
+                    apis.addAll((List<String>) d.get("uris"));
+                    apiEndpoints.addAll(d.get("apiEndpoints") instanceof Collection ? (Collection<Map<String, Object>>) d.get("apiEndpoints") : ApiHttpMethods.endpoints((List<String>) d.get("uris"), Collections.singleton("UNKNOWN")));
+                }
         Set<Object> mpParents = new HashSet<>(), mpChildren = new HashSet<>();
         for (Map<String, Object> n : rows(down, "nodes"))
             if (String.valueOf(n.get("method")).startsWith("com.baomidou.mybatisplus.core.mapper.BaseMapper:"))
@@ -117,6 +121,6 @@ public final class LineageImpactAssembler {
         result.put("serviceName", ctx.serviceName);
         result.put("sqlDialect", ctx.dialect.name());
         result.put("sqlScan", map("archives", scan.archives, "xmlFiles", scan.xmlFiles, "mapperFiles", scan.mapperFiles, "sqlCount", scan.sqlCount, "statementCount", statementCount, "sqlVariantCount", scan.sqlCount, "statementStatusCounts", statementCounts, "statusCounts", counts, "nonSuccessSqlDetails", failed, "warnings", scan.warnings));
-        result.put("impactSummary", map("apis", apis, "tables", tableList, "procedures", procedures, "unresolvedResources", unresolved, "sqlEvidence", evidence));
+        result.put("impactSummary", map("apis", apis, "apiEndpoints", apiEndpoints, "tables", tableList, "procedures", procedures, "unresolvedResources", unresolved, "sqlEvidence", evidence));
     }
 }
