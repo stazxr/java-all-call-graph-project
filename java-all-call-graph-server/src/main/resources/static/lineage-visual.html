@@ -106,6 +106,9 @@ button:disabled {
     overflow-wrap: anywhere
 }
 
+#detail .feign-detail { border-top: 1px solid #dce4ee; padding-top: 8px; margin-top: 8px; }
+#detail .feign-path { background: #f5f3ff; color: #5b21b6; padding: 9px; border-radius: 5px; overflow-wrap: anywhere; }
+#detail .feign-path button { display: block; margin: 8px 0 0 auto; font-size: 12px; padding: 4px 8px; }
 #detail h2 {
     font-size: 16px
 }
@@ -329,6 +332,16 @@ section, .workspace > * {
 select {
     max-width: 100%
 }
+.parse-issue { margin: 8px 0; padding: 8px 10px; border: 1px solid currentColor; border-radius: 6px; overflow-wrap: anywhere; }
+
+.scan-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.scan-card {border:1px solid #dce4ee;border-radius:8px;padding:12px;background:#f8fafc;min-width:0}
+.scan-label {display:flex;align-items:center;gap:6px;color:#52677e}
+.scan-value {font-size:25px;font-weight:650;margin-top:5px}
+.scan-help {font-size:12px;color:#52677e;line-height:1.5;margin-top:6px}
+.scan-card details {margin-top:6px}
+.scan-card summary {cursor:pointer;color:#185eaa;font-size:12px}
+.scan-status {display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
 </style>
 <header>全链路血缘分析 <small>Server V0.7.5 · JACG V4.1.2</small></header>
 <main>
@@ -417,6 +430,7 @@ select {
         <div id="resources"></div>
     </section>
     <section><h2>SQL 资源扫描概况</h2>
+        <p class="help">统计当前配置扫描范围内的 Mapper XML 资源，不是当前方法的 SQL 数量，也不代表全部解析成功。</p>
         <div id="scanStats"></div>
     </section>
     <section><h2>分析边界与未解析诊断</h2>
@@ -637,11 +651,42 @@ select {
         JVM_CACHE: ['JVM_CACHE', '#ca8a04', '#fefce8'],
         CRS: ['CRS', '#0891b2', '#ecfeff'],
         ROOT: ['目标方法', '#ea580c', '#fff7ed'],
-        METHOD: ['中间方法', '#9ca3af', '#ffffff']
+        METHOD: ['中间方法', '#9ca3af', '#ffffff'],
+        PARTIAL: ['部分解析', '#b45309', '#ffedd5'],
+        FAILED: ['解析失败', '#b91c1c', '#fee2e2']
     };
-    const legendKeys = ['API', 'ROOT', 'METHOD', 'TABLE', 'PROCEDURE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'];
+    const legendKeys = ['API', 'ROOT', 'METHOD', 'TABLE', 'PROCEDURE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS', 'PARTIAL', 'FAILED'];
     function nodeKind(n) {
         return n.id === 'root' ? 'ROOT' : n.resourceType && palette[n.resourceType] ? n.resourceType : n.types?.includes('API') ? 'API' : 'METHOD';
+    }
+    function evidenceState(d) {
+        const ev = d.resourceEvidence || d;
+        const status = ev.resourceResolveStatus || d.parseStatus;
+        if (status === 'UNRESOLVED' || status === 'FAILED') return 'FAILED';
+        if (status === 'PARTIAL') return 'PARTIAL';
+        if (ev.resourceType === 'FEIGN' && status === 'RESOLVED') {
+            const missing = new Set(['PATH_UNRESOLVED', 'HTTP_METHOD_UNRESOLVED', 'URL_UNRESOLVED', 'GATEWAY_TARGET_UNRESOLVED', 'MAPPING_NOT_FOUND', 'MAPPING_ALIAS_CONFLICT', 'MULTIPLE_MAPPING_ANNOTATIONS']);
+            if ((ev.warnings || []).some(w => missing.has(w))) return 'PARTIAL';
+        }
+        return null;
+    }
+    function nodeState(n) {
+        if (!n.resource && nodeKind(n) !== 'API') return null;
+        const states = (n.details || []).map(evidenceState);
+        return states.includes('FAILED') ? 'FAILED' : states.includes('PARTIAL') ? 'PARTIAL' : null;
+    }
+    function paintKind(n) { return nodeState(n) || nodeKind(n); }
+    function showEvidenceIssue(d, p) {
+        const state = evidenceState(d);
+        if (!state) return;
+        const panel = el('div', '', p);
+        panel.className = 'parse-issue';
+        panel.style.background = palette[state][2];
+        panel.style.color = palette[state][1];
+        el('strong', palette[state][0], panel);
+        const warnings = d.resourceEvidence?.warnings || d.warnings || [];
+        for (const w of warnings.filter(w => w !== 'EXPLICIT_URL_TARGET')) el('p', w, panel);
+        if (!warnings.length) el('p', '请结合原始证据检查解析结果。', panel);
     }
     function dot(parent, key) {
         const d = el('span', '', parent);
@@ -659,19 +704,128 @@ select {
         return s.apiEndpoints || (s.apis || []).map(uri => ({uri, httpMethod: 'UNKNOWN'}));
     }
 
+    function groupIncoming(incoming) {
+        const groups = new Map(), seen = new Set();
+        for (const e of incoming) {
+            const caller = e.caller || '未知调用方';
+            const key = e.callId != null ? 'id:' + e.callId : null;
+            if (key !== null && seen.has(key)) continue;
+            if (key !== null) seen.add(key);
+            if (!groups.has(caller)) groups.set(caller, {caller, calls: []});
+            groups.get(caller).calls.push(e);
+        }
+        return [...groups.values()];
+    }
+
+    function feignEntryLabel(enterprise) {
+        return ({GATEWAY:'GW 网关', MICROSERVICE:'普通微服务'})[enterprise?.entryType] || '';
+    }
+
+    function renderFeignDetail(d, p, resourceNode) {
+        const ev = d.resourceEvidence, call = ev.evidence || {}, fm = ev.feignMetadata || {}, enterprise = fm.enterprise || {};
+        const section = el('section', '', p);
+        section.className = 'feign-detail';
+        if (!resourceNode) el('h3', ev.resourceName || 'Feign 资源未解析', section).style.color = palette.FEIGN[1];
+        const entryLabel = feignEntryLabel(enterprise);
+        const enterpriseTarget = Boolean(entryLabel || enterprise.targetServiceCode || enterprise.targetApiCode);
+        const relation = enterpriseTarget ? (({SAME_COMPONENT:'同组件调用', CROSS_COMPONENT:'跨组件调用'})[enterprise.componentRelation] || '') : '';
+        el('p', ['FEIGN', entryLabel, relation].filter(Boolean).join(' · '), section);
+        const status = ev.resourceResolveStatus || 'UNKNOWN';
+        const issue = evidenceState(d);
+        showEvidenceIssue(d, section);
+        const state = el('p', '资源解析：' + (({RESOLVED:'解析成功', PARTIAL:'部分解析', UNRESOLVED:'未解析'})[status] || status), section);
+        state.style.color = issue ? palette[issue][1] : status === 'RESOLVED' ? '#15803d' : '#64748b';
+        if (issue) state.textContent = '资源解析：' + palette[issue][0];
+        el('h3', '目标接口', section);
+        if (enterpriseTarget) {
+            el('p', '目标服务编码：' + (enterprise.targetServiceCode || '未识别'), section);
+            el('p', '目标接口编码：' + (enterprise.targetApiCode || '未识别'), section);
+        }
+        el('p', '请求方式：' + (fm.httpMethods?.join(' / ') || '未解析'), section);
+        const paths = enterprise.requestPaths || [];
+        for (const [i, path] of paths.entries()) {
+            if (paths.length > 1) el('h3', '请求路径 ' + (i + 1), section);
+            if (enterpriseTarget || path.requestContext) el('p', '请求上下文：' + (path.requestContext || '无'), section);
+            el('p', '接口路径：' + (path.apiPath || '未解析'), section);
+            el('h3', '完整请求路径（静态推导）', section);
+            const block = el('div', '', section);
+            block.className = 'feign-path';
+            el('div', path.fullRequestPath || '未解析', block);
+            if (path.fullRequestPath) {
+                const copy = el('button', '复制路径', block);
+                copy.type = 'button';
+                copy.onclick = async () => {
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(path.fullRequestPath);
+                        else {
+                            const field = el('textarea', '', block);
+                            field.value = path.fullRequestPath;
+                            field.select();
+                            try { if (!document.execCommand('copy')) throw new Error('copy'); }
+                            finally { field.remove(); }
+                        }
+                        copy.textContent = '已复制';
+                    } catch (e) { copy.textContent = '复制失败，请手动复制'; }
+                };
+            }
+        }
+        if (!paths.length) el('p', '接口路径：未解析', section);
+        if (enterprise.resolvedUrl || fm.url) el('p', '显式 URL：' + (enterprise.resolvedUrl || fm.url), section);
+        for (const w of issue ? [] : (ev.warnings || []).filter(w => w !== 'EXPLICIT_URL_TARGET')) el('p', '诊断：' + w, section).style.color = '#b45309';
+        const evidence = el('details', '', section);
+        el('summary', '调用证据', evidence);
+        if (call.callerMethod) el('p', '调用方：' + call.callerMethod, evidence);
+        if (call.calleeMethod) el('p', '被调用方法：' + call.calleeMethod, evidence);
+        if (call.callId != null) el('p', '调用编号：' + call.callId + ' · 行：' + (call.lineNumber ?? '未知'), evidence);
+        const tech = el('details', '', section);
+        el('summary', '技术详情', tech);
+        if (enterprise.resolvedContextId || fm.contextId) el('p', 'Context ID：' + (enterprise.resolvedContextId || fm.contextId), tech);
+        const raw = el('details', '', tech);
+        el('summary', '原始证据（展开查看）', raw);
+        el('pre', JSON.stringify(d, null, 2), raw);
+    }
+
+    function nodeSubtitle(n, method) {
+        if (n.resourceType === 'FEIGN') {
+            const enterprise = n.details?.find(d => d.resourceEvidence?.resourceType === 'FEIGN')?.resourceEvidence?.feignMetadata?.enterprise;
+            return ['FEIGN', feignEntryLabel(enterprise)].filter(Boolean).join(' · ');
+        }
+        if (n.resourceType) return palette[n.resourceType]?.[0] || n.resourceType;
+        if (n.resource) return '数据库资源';
+        if (n.id === 'root') return '目标方法';
+        if (n.types?.includes('FEIGN') && !n.types.includes('API')) return method.split(':')[0].split('.').pop().slice(0, 28);
+        return (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
+    }
+
     function detail(n) {
         const p = $('detail');
         p.replaceChildren();
         const heading = el('h2', n.method || n.label, p);
         const kind = nodeKind(n);
-        heading.style.color = kind === 'METHOD' ? '#475569' : palette[kind][1];
-        const category = el('p', palette[kind][0], p);
-        dot(category, kind);
+        heading.style.color = kind === 'METHOD' ? '#475569' : palette[paintKind(n)][1];
+        if (kind !== 'FEIGN') {
+            const category = el('p', palette[kind][0], p);
+            dot(category, kind);
+        }
         if (n.incoming?.length) {
-            el('h3', '调用位置', p);
-            for (const e of n.incoming) el('p', '调用编号 ' + e.callId + ' · 行 ' + e.lineNumber, p)
+            const groups = groupIncoming(n.incoming);
+            const count = groups.reduce((sum, group) => sum + group.calls.length, 0);
+            el('h3', '上游调用关系', p);
+            el('p', '调用方数量：' + groups.length + ' · 调用位置数量：' + count, p);
+            if ($('simple').checked) el('p', '调用位置按简化前的有效直接调用统计。', p);
+            for (const group of groups) {
+                const heading = el('p', group.caller + '（' + group.calls.length + ' 处）', p);
+                heading.style.fontWeight = '600';
+                heading.style.overflowWrap = 'anywhere';
+                for (const e of group.calls) el('p', '调用编号 ' + (e.callId ?? '未知') + ' · 行 ' + (e.lineNumber ?? '未知'), p);
+            }
         }
         for (const d of n.details || []) {
+            if (d.resourceEvidence?.resourceType === 'FEIGN') {
+                renderFeignDetail(d, p, n.resourceType === 'FEIGN');
+                continue;
+            }
+            showEvidenceIssue(d, p);
             const evidenceHeading = el('h3', d.type || '资源证据', p);
             const evidenceKind = d.resourceEvidence?.resourceType || (d.sql || d.tables || d.procedures ? 'SQL' : d.type);
             if (palette[evidenceKind]) evidenceHeading.style.color = palette[evidenceKind][1];
@@ -687,16 +841,6 @@ select {
                 if (call.callerMethod) el('p', '调用方：' + call.callerMethod, p);
                 if (call.calleeMethod) el('p', '目标方法：' + call.calleeMethod, p);
                 if (call.callId != null) el('p', '调用编号：' + call.callId + ' · 行：' + (call.lineNumber ?? '未知'), p);
-                if (ev.resourceType === 'FEIGN') {
-                    if (fm.rawServiceName) el('p', 'Feign 服务名：' + fm.rawServiceName, p);
-                    if (fm.url) el('p', '服务 URL：' + fm.url, p);
-                    if (fm.contextId) el('p', 'Context ID：' + fm.contextId, p);
-                    if (fm.httpMethods?.length) el('p', 'HTTP 方法：' + fm.httpMethods.join(' / '), p);
-                    if (fm.paths?.length) el('p', '接口路径：' + fm.paths.join(' / '), p);
-                    const enterprise = fm.enterprise || {};
-                    if (enterprise.resolvedServiceName) el('p', '解析服务名：' + enterprise.resolvedServiceName, p);
-                    if (enterprise.resolvedPaths?.length) el('p', '解析接口路径：' + enterprise.resolvedPaths.join(' / '), p);
-                }
                 if (ev.resourceType === 'JVM_CACHE')
                     el('p', '缓存 Key：当前静态证据无法确认运行时真实值', p);
                 for (const w of ev.warnings || []) el('p', '诊断：' + w, p);
@@ -799,7 +943,6 @@ select {
                 const a = ids.get(e.source), b = ids.get(e.target);
                 if (a && b) {
                     edges.push({...e, a, b});
-                    nodes.get(b).incoming.push(e)
                 }
             }
         }
@@ -842,7 +985,7 @@ select {
             const index = middlewareCounts.get(type) || 0;
             middlewareCounts.set(type, index + 1);
             const meta = ev.feignMetadata || {};
-            const resourceName = ev.resourceName || (type === 'FEIGN' ? (meta.rawServiceName || meta.enterprise?.resolvedServiceName) : null);
+            const resourceName = ev.resourceName;
             const operation = ev.operation || '';
             const fallback = type === 'JVM_CACHE' ? (operation || '缓存资源未解析') : '资源名称未解析';
             const displayName = resourceName || fallback;
@@ -869,6 +1012,13 @@ select {
         const direction = $('direction').value;
         for (const [id, n] of nodes) if (direction === 'up' && n.row > 0 || direction === 'down' && n.row < 0) nodes.delete(id);
         edges = edges.filter(e => nodes.has(e.a) && nodes.has(e.b));
+        // Collect only effective direct calls after pruning and direction filtering.
+        // Keep original call sites when the simplified graph collapses intermediate nodes.
+        for (const e of edges) {
+            if (e.resource) continue;
+            const caller = nodes.get(e.a);
+            nodes.get(e.b).incoming.push({...e, caller: caller.method || caller.label || caller.id});
+        }
         if ($('simple').checked) {
             const keep = new Set([...nodes.values()].filter(n => n.id === root || n.resource || n.types?.includes('API')).map(n => n.id));
             const next = [];
@@ -958,14 +1108,14 @@ select {
                 'data-b': e.b,
                 d: `M${a.x} ${y1} C${a.x} ${mid} ${b.x} ${mid} ${b.x} ${y2}`,
                 fill: 'none',
-                stroke: e.resource && b.resource ? palette[nodeKind(b)][1] : '#8295aa',
+                stroke: e.resource && b.resource ? palette[paintKind(b)][1] : '#8295aa',
                 'stroke-width': 1.5,
                 'stroke-dasharray': e.resource ? '5 4' : 'none',
-                'marker-end': e.resource && b.resource ? 'url(#arr-' + nodeKind(b) + ')' : 'url(#arr)'
+                'marker-end': e.resource && b.resource ? 'url(#arr-' + paintKind(b) + ')' : 'url(#arr)'
             }, g)
         }
         for (const n of nodes.values()) {
-            const kind = nodeKind(n), [, color, background] = palette[kind];
+            const kind = nodeKind(n), issue = nodeState(n), [, color, background] = palette[paintKind(n)];
             const a = svg('g', {role: 'button', tabindex: 0, 'data-node': n.id}, g);
             svg('rect', {
                 x: n.x - 108,
@@ -975,7 +1125,7 @@ select {
                 rx: 7,
                 fill: background,
                 stroke: color,
-                'stroke-width': n.id === root ? 3 : 1.5
+                'stroke-width': n.id === root ? 3 : issue ? 2.5 : 1.5
             }, a);
             const method = n.method || '', apiLabels = (n.details || []).filter(d => d.type === 'API').flatMap(d => apiEndpoints({apiEndpoints: d.apiEndpoints, apis: d.uris}).map(a => a.httpMethod + ' ' + a.uri)), short = apiLabels[0] || (method.includes(':') ? method.split(':')[1].split('(')[0] : method);
             svg('text', {
@@ -990,9 +1140,9 @@ select {
                 x: n.x,
                 y: n.y + 15,
                 'text-anchor': 'middle',
-                fill: '#64748b',
+                fill: issue ? color : '#64748b',
                 'font-size': 11
-            }, a).textContent = n.resourceType ? (palette[n.resourceType]?.[0] || n.resourceType) : n.resource ? '数据库资源' : n.id === root ? '目标方法' : (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
+            }, a).textContent = issue ? palette[kind][0] + ' · ' + palette[issue][0] : nodeSubtitle(n, method);
             svg('title', {}, a).textContent = [method, ...apiLabels].join('\n');
             a.onclick = () => {
                 detail(n);
@@ -1025,8 +1175,23 @@ select {
         }
         const scan = r.sqlScan || {};
         const modules = r.nestedScanDetails || [];
-        el('p', '扫描模式：' + (r.scanMode || '未知') + '；发现 ' + modules.length + ' 个嵌套模块，选中 ' + modules.filter(x => x.selected).length + ' 个（选中不等于解析成功）', $('scanStats'));
         const selected = modules.filter(x => x.selected), skipped = modules.filter(x => !x.selected);
+        const scanPanel = $('scanStats');
+        const modeLabels = {AUTO:'自动匹配', CUSTOM:'自定义模块', ALL:'全部模块'};
+        el('p', '扫描模式：' + (modeLabels[r.scanMode] || r.scanMode || '未知') + (modeLabels[r.scanMode] ? '（' + r.scanMode + '）' : ''), scanPanel);
+        const scanCard = (grid, label, value, explanation) => {
+            const card = el('div', '', grid); card.className = 'scan-card';
+            const heading = el('div', label, card); heading.className = 'scan-label';
+            const number = el('div', String(value ?? '未提供'), card); number.className = 'scan-value';
+            const help = el('details', '', card);
+            el('summary', '？ 指标说明', help);
+            el('div', explanation, help).className = 'scan-help';
+        };
+        el('h3', '扫描范围', scanPanel);
+        const scopeGrid = el('div', '', scanPanel); scopeGrid.className = 'scan-grid';
+        scanCard(scopeGrid, '发现嵌套模块', modules.length, '扫描过程中发现的嵌套 JAR 数量，不包含主 JAR；未进入的模块内部不再枚举。');
+        scanCard(scopeGrid, '选中模块', selected.length, '符合模块过滤规则的嵌套 JAR 数量，选中不代表扫描或解析成功。');
+        scanCard(scopeGrid, '跳过模块', skipped.length, '不符合模块过滤规则、未进入扫描的嵌套 JAR 数量。');
         const md = el('div', '', $('scanStats'));
         for (const [label, items] of [['选中', selected], ['跳过', skipped]]) {
             const sd = el('details', '', md);
@@ -1056,13 +1221,24 @@ select {
         }
         if (r.scanMode === 'AUTO' && modules.length && !modules.some(x => x.selected)) el('p', '自动模式未匹配任何嵌套模块，请检查 JACG 分析范围或使用全部模块排查。', $('scanStats'));
         if ((r.impactSummary?.unresolvedResources || []).length) el('p', '存在未解析资源：请结合下方诊断检查扫描范围及 SQL 支持情况，不代表没有数据库影响。', $('scanStats'));
-        for (const [k, label] of Object.entries({
-            archives: '扫描归档',
-            xmlFiles: 'XML 文件',
-            mapperFiles: 'Mapper XML',
-            statementCount: 'SQL Statement',
-            sqlVariantCount: 'SQL 变体'
-        })) el('p', label + '：' + (scan[k] === undefined ? '未提供' : Array.isArray(scan[k]) ? scan[k].length : scan[k]), $('scanStats'));
+        el('h3', 'SQL 资源识别', scanPanel);
+        const sqlGrid = el('div', '', scanPanel); sqlGrid.className = 'scan-grid';
+        for (const [k, label, explanation] of [
+            ['archives', '已进入扫描的 JAR', '包含主 JAR 和已进入扫描的嵌套 JAR；计数不代表归档内所有内容解析成功。'],
+            ['xmlFiles', '扫描 XML 文件', '扫描过程中遇到并尝试读取的 XML 文件，包括非 MyBatis XML。'],
+            ['mapperFiles', 'MyBatis Mapper XML', '识别出 Mapper namespace 的 XML 文件数量，不代表其中 SQL 全部解析成功。'],
+            ['statementCount', 'SQL 语句定义', '按 Mapper namespace、语句 ID 及来源分组形成的已索引 SQL 定义，例如 select、insert、update、delete；不包含未形成索引的定义。'],
+            ['sqlVariantCount', 'SQL 候选变体', 'SQL 定义展开后形成的候选 SQL 记录数，动态分支可能产生多条记录；包含解析失败记录，不是运行次数。']
+        ]) scanCard(sqlGrid, label, Array.isArray(scan[k]) ? scan[k].length : scan[k], explanation);
+        if (scan.statementStatusCounts && Object.keys(scan.statementStatusCounts).length) {
+            el('h3', 'SQL 语句解析结果', scanPanel);
+            const status = el('div', '', scanPanel); status.className = 'scan-status';
+            for (const [key, label, cls] of [['SUCCESS','解析成功','diagnostic-ok'],['PARTIAL','部分解析','diagnostic-warn'],['FAILED','解析失败','diagnostic-warn']]) {
+                const item = el('span', label + '：' + (scan.statementStatusCounts[key] ?? 0), status); item.className = cls;
+                if (key === 'FAILED') item.style.color = '#b91c1c';
+            }
+            el('p', '按 SQL 语句定义统计，不按候选变体统计；未形成索引的 SQL 不在此统计内。', scanPanel).className = 'help';
+        }
         for (const w of scan.warnings || []) el('p', w, $('scanStats'));
         const table = el('table', '', $('resources'));
         const head = el('tr', '', table);
@@ -1087,14 +1263,16 @@ select {
             if (!['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'].includes(type)) continue;
             const fm = ev.feignMetadata || {};
             const name = ev.resourceName ||
-                (type === 'FEIGN' ? (fm.rawServiceName || fm.enterprise?.resolvedServiceName || fm.url) : '') ||
+                
                 (type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
             const operation = ev.operation || '操作未解析';
             const status = ev.resourceResolveStatus || '解析状态未知';
             const tr = el('tr', '', table);
             dot(el('td', type === 'JVM_CACHE' ? 'JVM 缓存' : type, tr), type);
             el('td', name, tr);
-            el('td', operation + ' / ' + status, tr);
+            const cell = el('td', operation + ' / ' + status, tr);
+            const issue = evidenceState(ev);
+            if (issue) { cell.style.color = palette[issue][1]; cell.style.background = palette[issue][2]; cell.textContent += ' · ' + palette[issue][0]; }
         }
         if (!table.querySelector('tr:nth-child(2)')) {
             const tr = el('tr', '', table);
@@ -1105,6 +1283,7 @@ select {
         if (sqlDiag.details.length) {
             const panel = el('div', '', $('warnings'));
             panel.className = 'sql-diagnostic';
+            if (sqlDiag.failed) { panel.style.background = palette.FAILED[2]; panel.style.color = palette.FAILED[1]; panel.style.borderColor = palette.FAILED[1]; }
             el('strong', '当前查询 SQL 解析诊断', panel);
             el('p', '部分解析：' + sqlDiag.partial + ' 条；解析失败：' + sqlDiag.failed + ' 条（按 SQL 证据统计）。', panel);
             if (sqlDiag.provider) el('p', 'MyBatis Provider SQL 暂不支持还原（' + sqlDiag.provider + ' 条证据）。数据库表影响可能不完整。', panel);
@@ -1112,7 +1291,10 @@ select {
             if (sqlDiag.provider) el('p', '诊断代码：PROVIDER_SQL_UNRESOLVED', panel);
             const more = el('details', '', panel);
             el('summary', '查看未完整解析的 SQL 原始证据（' + sqlDiag.details.length + ' 条）', more);
-            for (const d of sqlDiag.details) el('pre', JSON.stringify(d, null, 2), more);
+            for (const d of sqlDiag.details) {
+                showEvidenceIssue(d, more);
+                el('pre', JSON.stringify(d, null, 2), more);
+            }
         } else {
             const panel = el('div', '', $('warnings'));
             const hasSql = (s.sqlEvidence || []).length > 0;
@@ -1309,19 +1491,19 @@ select {
     function picture() {
         const g = $('graph').cloneNode(true);
         g.setAttribute('width', baseW);
-        g.setAttribute('height', baseH + 135);
-        g.setAttribute('viewBox', `0 -135 ${baseW} ${baseH + 135}`);
+        g.setAttribute('height', baseH + 155);
+        g.setAttribute('viewBox', `0 -155 ${baseW} ${baseH + 155}`);
         g.setAttribute('font-family', 'Arial, sans-serif');
-        const bg = svg('rect', {x: 0, y: -135, width: baseW, height: baseH + 135, fill: '#fff'}, g);
+        const bg = svg('rect', {x: 0, y: -155, width: baseW, height: baseH + 155, fill: '#fff'}, g);
         g.insertBefore(bg, g.firstChild);
         for (const [i, t] of [meta.projectName + ' | ' + meta.targetMethod, '深度 ' + meta.depth + ' | ' + meta.queryTime + ' | ' + $('direction').selectedOptions[0].textContent + ($('simple').checked ? ' / 简洁视图' : ''), '虚线：资源关联；实线箭头：方法调用方向'].entries()) svg('text', {
             x: 16,
-            y: -115 + i * 22,
+            y: -135 + i * 22,
             fill: '#172b43',
             'font-size': i === 0 ? 14 : 12
         }, g).textContent = t;
         legendKeys.forEach((key, i) => {
-            const x = 16 + (i % 5) * 145, y = -42 + Math.floor(i / 5) * 20;
+            const x = 16 + (i % 5) * 145, y = -62 + Math.floor(i / 5) * 20;
             svg('circle', {cx: x + 5, cy: y - 4, r: 4, fill: palette[key][1]}, g);
             svg('text', {x: x + 15, y, fill: '#172b43', 'font-size': 12}, g).textContent = palette[key][0];
         });
@@ -1333,7 +1515,7 @@ select {
     };
     $('pngExport').onclick = () => {
         if (!current) return;
-        const w = baseW, h = baseH + 135, name = filename('.png'),
+        const w = baseW, h = baseH + 155, name = filename('.png'),
             scale = Math.min(2, 8192 / w, 8192 / h, Math.sqrt(16000000 / (w * h)));
         if (scale < .75) {
             alert('图形过大，请使用 SVG 矢量导出');
@@ -1386,7 +1568,7 @@ select {
         for (const item of middleware.evidence || []) {
             const ev = item?.detail || item || {}, call = ev.evidence || {};
             const fm = ev.feignMetadata || {};
-            const name = ev.resourceName || (ev.resourceType === 'FEIGN' ? (fm.rawServiceName || fm.enterprise?.resolvedServiceName || fm.url) : '') || '';
+            const name = ev.resourceName || '';
             rows.push([...prefixRow(), '下游', ev.resourceType || 'MIDDLEWARE', name || '资源名称未解析',
                 ev.operation || '', ev.resourceResolveStatus || '', ev.ruleId || '',
                 call.callerMethod || '', call.calleeMethod || '', call.callId ?? item.nodeId ?? '',

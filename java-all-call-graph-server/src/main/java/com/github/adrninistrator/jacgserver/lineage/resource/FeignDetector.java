@@ -69,10 +69,7 @@ public final class FeignDetector implements ResourceDetector {
         Map<String, BaseAnnotationAttribute> a = reader.client(c).get(FEIGN);
         List<String> warnings = new ArrayList<>();
         String name = alias(a, "name", "value", warnings), url = scalar(a, "url"), base = scalar(a, "path"), context = scalar(a, "contextId");
-        String resolved = name.isEmpty() || dynamic(name) ? null : name;
-        if (resolved == null) warnings.add("SERVICE_NAME_UNRESOLVED");
-        if (dynamic(url)) warnings.add("URL_UNRESOLVED");
-        if (!url.isEmpty()) warnings.add("EXPLICIT_URL_TARGET");
+        
         Set<String> verbs = new LinkedHashSet<>(), paths = new LinkedHashSet<>();
         Map<String, Map<String, BaseAnnotationAttribute>> annotations = reader.method(c);
         int count = 0;
@@ -109,8 +106,19 @@ public final class FeignDetector implements ResourceDetector {
             methodPaths.clear();
         }
         if (verbs.isEmpty()) warnings.add("HTTP_METHOD_UNRESOLVED");
-        if (paths.stream().anyMatch(FeignDetector::dynamic)) warnings.add("PATH_UNRESOLVED");
         EnterpriseFeignMetadata enterprise = new EnterpriseFeignMetadata(properties, name, mappingName, base, methodPaths, url, context);
+        String resolved = enterprise.resolvedServiceName;
+        if (resolved == null || resolved.trim().isEmpty() || dynamic(resolved)) {
+            resolved = null;
+            warnings.add("SERVICE_NAME_UNRESOLVED");
+        }
+        if (enterprise.resolvedUrl == null) warnings.add("URL_UNRESOLVED");
+        if (!url.isEmpty()) warnings.add("EXPLICIT_URL_TARGET");
+        if (enterprise.propertyResolutions.entrySet().stream().anyMatch(e ->
+                (e.getKey().equals("basePath") || e.getKey().startsWith("path[")) && e.getValue().value == null))
+            warnings.add("PATH_UNRESOLVED");
+        if ("GATEWAY".equals(enterprise.entryType) && enterprise.targetServiceCode == null && (enterprise.resolvedUrl == null || enterprise.resolvedUrl.trim().isEmpty()))
+            warnings.add("GATEWAY_TARGET_UNRESOLVED");
         return Collections.singletonList(new ResourceEvidence(ResourceType.FEIGN, resolved, "HTTP_CALL", c.calleeMethod, "feign-client-annotation", resolved == null ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.RESOLVED, c, warnings, new FeignMetadata(name, url, base, context, verbs, paths, enterprise)));
     }
 }
