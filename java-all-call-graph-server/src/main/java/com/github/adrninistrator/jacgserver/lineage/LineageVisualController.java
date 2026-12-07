@@ -13,6 +13,9 @@ import com.github.adrninistrator.jacgserver.constant.Constants;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import org.springframework.context.event.EventListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
@@ -21,13 +24,13 @@ import java.io.IOException;
 
 import com.github.adrninistrator.jacgserver.lineage.config.ServiceResourcesLocator;
 import com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService;
-
 import static com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService.*;
 
 @RestController
 @RequestMapping("/api/v1/lineage-visual")
 @ConditionalOnProperty(name = "lineage.visual.enabled", havingValue = "true", matchIfMissing = true)
 public class LineageVisualController {
+    private static final Logger LOG = LoggerFactory.getLogger(LineageVisualController.class);
     private final LineageService service;
     private final ProjectService projects;
     private final ConfigService config;
@@ -194,6 +197,38 @@ public class LineageVisualController {
         List<Map<String, Object>> a = service.searchDirectory(p.up, method), b = service.searchDirectory(p.down, method);
         if (a.size() != 1 || b.size() != 1 || !Objects.equals(a.get(0).get("methodHash"), b.get(0).get("methodHash")) || !Objects.equals(a.get(0).get("returnType"), b.get(0).get("returnType")))
             throw new IllegalArgumentException("请选择唯一方法并确认上下游模板一致");
+        CachedScan cached = scan(p, false);
+        ServiceLineageContext context = new ServiceLineageContext(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, cached.scan, p.resourcesLocation);
+        context.reuseReport(cached.report);
+        Map<String, Object> result = service.query(context, (String) a.get(0).get("signature"), depth);
+        verify(p);
+        result.put("scanMode", p.scanMode);
+        result.put("nativeNestedPaths", cached.paths);
+        result.put("sqlScanTime", cached.time);
+        result.put("sqlScanMillis", cached.millis);
+        result.put("nestedScanDetails", context.sqlService.scanResult().nestedScanDetails);
+        result.put("projectId", id);
+        result.put("analysisExecId", p.execId);
+        return result;
+    }
+
+    // Access under the existing controller monitor; at most two project indexes.
+    private final Map<String, CachedScan> sqlCache = new LinkedHashMap<>(4, 0.75f, true);
+    private List<Object> scanKey(Snapshot p) {
+        return Arrays.asList(p.id, p.execId, p.jar, p.modified, p.size, p.dialect, p.scanMode, p.prefix, p.up, p.down);
+    }
+    private static final class CachedScan {
+        List<Object> key;
+        com.github.adrninistrator.jacgserver.lineage.sql.MapperScanResult scan;
+        Map<String, Object> report;
+        Set<String> paths;
+        long time, millis;
+    }
+    private CachedScan scan(Snapshot p, boolean refresh) throws IOException {
+        List<Object> key = scanKey(p);
+        CachedScan old = sqlCache.get(p.id);
+        if (!refresh && old != null && old.key.equals(key)) return old;
+        long start = System.nanoTime();
         Set<String> paths = new HashSet<>();
         if ("AUTO".equals(p.scanMode)) {
             try (com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler h = new com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler(new LineageEngineAdapter().configuration(p.down))) {
@@ -212,14 +247,51 @@ public class LineageVisualController {
             String name = entry.substring(entry.lastIndexOf('/') + 1);
             return Arrays.stream(p.prefix.split(",")).map(String::trim).filter(x -> !x.isEmpty()).anyMatch(name::startsWith);
         }, p.resourcesLocation);
-        Map<String, Object> result = service.query(context, (String) a.get(0).get("signature"), depth);
+        CachedScan next = new CachedScan();
+        next.key = key;
+        next.scan = context.sqlService.scanResult();
+        next.report = context.sqlScanReport();
+        next.paths = paths;
+        next.time = System.currentTimeMillis();
+        next.millis = (System.nanoTime() - start) / 1000000L;
         verify(p);
-        result.put("scanMode", p.scanMode);
-        result.put("nativeNestedPaths", paths);
-        result.put("nestedScanDetails", context.sqlService.scanResult().nestedScanDetails);
-        result.put("projectId", id);
-        result.put("analysisExecId", p.execId);
-        return result;
+        sqlCache.put(p.id, next);
+        while (sqlCache.size() > 2) sqlCache.remove(sqlCache.keySet().iterator().next());
+        return next;
+    }
+    /** Runs on the existing background analysis worker, outside the analysis lifecycle. */
+    @EventListener
+    public synchronized void warmSqlCache(AnalysisCompletedEvent event) {
+        try {
+            Snapshot p = expected(event.projectId, event.execId);
+            CachedScan c = scan(p, false);
+            LOG.info("SQL 缓存预热完成: projectId={}, execId={}, scanMillis={}",
+                    event.projectId, event.execId, c.millis);
+        } catch (Exception e) {
+            LOG.warn("SQL 缓存预热未完成，可手动扫描: projectId={}, execId={}",
+                    event.projectId, event.execId, e);
+        }
+    }
+
+    @GetMapping("/sql-scan")
+    public synchronized Map<String, Object> sqlScan(@RequestParam("projectId") String id, @RequestParam("execId") String execId) throws IOException {
+        Snapshot p = expected(id, execId);
+        CachedScan c = sqlCache.get(id);
+        if (c == null || !c.key.equals(scanKey(p))) return LineageService.map("available", false);
+        verify(p);
+        return scanResponse(p, c);
+    }
+    @PostMapping("/sql-scan")
+    public synchronized Map<String, Object> refreshSqlScan(@RequestParam("projectId") String id, @RequestParam("execId") String execId) throws IOException {
+        Snapshot p = expected(id, execId);
+        CachedScan c = scan(p, true);
+        return scanResponse(p, c);
+    }
+    private Map<String, Object> scanResponse(Snapshot p, CachedScan c) {
+        return LineageService.map("available", true, "projectId", p.id, "analysisExecId", p.execId,
+                "serviceName", p.name, "sqlDialect", p.dialect, "scanMode", p.scanMode,
+                "sqlScan", c.report, "nestedScanDetails", c.scan.nestedScanDetails,
+                "nativeNestedPaths", c.paths, "sqlScanTime", c.time, "sqlScanMillis", c.millis);
     }
 
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class, IOException.class})

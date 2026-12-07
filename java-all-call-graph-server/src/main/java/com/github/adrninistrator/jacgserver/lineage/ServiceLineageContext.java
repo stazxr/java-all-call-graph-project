@@ -31,7 +31,7 @@ public final class ServiceLineageContext {
         this(name, jar, dialect, up, down, scan, ServiceResourcesLocator.explicit(resources));
     }
 
-    private ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan, ServiceResourcesLocator.Result location) {
+    ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan, ServiceResourcesLocator.Result location) {
         this.resourcesLocation = Objects.requireNonNull(location);
         this.properties = new StaticPropertyResolver(location.path());
         this.serviceName = Objects.requireNonNull(name);
@@ -41,6 +41,13 @@ public final class ServiceLineageContext {
         this.downDir = Objects.requireNonNull(down);
         this.sqlService = new SqlLineageService(scan, dialect);
     }
+
+    private java.util.Map<String, Object> report;
+    synchronized java.util.Map<String, Object> sqlScanReport() {
+        if (report == null) report = LineageImpactAssembler.scanReport(sqlService);
+        return report;
+    }
+    void reuseReport(java.util.Map<String, Object> value) { report = value; }
 
     public static ServiceLineageContext scan(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter) throws java.io.IOException {
         return new ServiceLineageContext(name, jar, dialect, up, down, new MapperXmlScanner(filter).scan(jar, dialect));

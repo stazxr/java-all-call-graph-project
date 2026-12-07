@@ -43,6 +43,32 @@ public final class LineageImpactAssembler {
     }
 
     @SuppressWarnings("unchecked")
+    static Map<String, Object> scanReport(SqlLineageService sqlService) {
+        MapperScanResult scan = sqlService.scanResult();
+        Map<String, Integer> counts = new TreeMap<>();
+        List<Map<String, Object>> failed = new ArrayList<>();
+        for (String key : scan.index.keys()) {
+            int c = key.indexOf(':');
+            for (MapperSqlInfo hit : scan.index.find(key.substring(0, c), key.substring(c + 1))) {
+                counts.merge(hit.lineage.status.name(), 1, Integer::sum);
+                if (hit.lineage.status != SqlParseStatus.SUCCESS)
+                    failed.add(map("mapperClass", hit.namespace, "sqlId", hit.sqlId, "sequence", hit.sequence, "xml", hit.xmlPath, "statementId", hit.namespace + "." + hit.sqlId, "originalSql", hit.lineage.originalSql, "sql", hit.lineage.sql, "parseStatus", hit.lineage.status.name(), "warnings", hit.lineage.warnings));
+            }
+        }
+        Map<String, Integer> statementCounts = new TreeMap<>();
+        int statementCount = 0;
+        List<Map<String, Object>> statementDetails = new ArrayList<>();
+        for (String key : scan.index.keys()) {
+            int c = key.indexOf(':');
+            for (Map<String, Object> detail : sqlDetails(sqlService, key + "()")) {
+                statementCount++;
+                statementDetails.add(detail);
+                statementCounts.merge(String.valueOf(detail.get("parseStatus")), 1, Integer::sum);
+            }
+        }
+        return map("archives", scan.archives, "xmlFiles", scan.xmlFiles, "mapperFiles", scan.mapperFiles, "sqlCount", scan.sqlCount, "statementCount", statementCount, "sqlVariantCount", scan.sqlCount, "statementStatusCounts", statementCounts, "statementDetails", statementDetails, "statusCounts", counts, "nonSuccessSqlDetails", failed, "warnings", scan.warnings);
+    }
+
     public static void assemble(Map<String, Object> result, ServiceLineageContext ctx) {
         Map<String, Object> up = (Map<String, Object>) result.get("upstream"), down = (Map<String, Object>) result.get("downstream");
         Set<String> apis = new TreeSet<>();
@@ -98,31 +124,9 @@ public final class LineageImpactAssembler {
         }
         List<Map<String, Object>> tableList = new ArrayList<>();
         tables.forEach((name, ops) -> tableList.add(map("tableName", name, "operations", ops)));
-        MapperScanResult scan = ctx.sqlService.scanResult();
-        Map<String, Integer> counts = new TreeMap<>();
-        List<Map<String, Object>> failed = new ArrayList<>();
-        for (String key : scan.index.keys()) {
-            int c = key.indexOf(':');
-            for (MapperSqlInfo hit : scan.index.find(key.substring(0, c), key.substring(c + 1))) {
-                counts.merge(hit.lineage.status.name(), 1, Integer::sum);
-                if (hit.lineage.status != SqlParseStatus.SUCCESS)
-                    failed.add(map("mapperClass", hit.namespace, "sqlId", hit.sqlId, "sequence", hit.sequence, "xml", hit.xmlPath, "statementId", hit.namespace + "." + hit.sqlId, "originalSql", hit.lineage.originalSql, "sql", hit.lineage.sql, "parseStatus", hit.lineage.status.name(), "warnings", hit.lineage.warnings));
-            }
-        }
-        Map<String, Integer> statementCounts = new TreeMap<>();
-        int statementCount = 0;
-        List<Map<String, Object>> statementDetails = new ArrayList<>();
-        for (String key : scan.index.keys()) {
-            int c = key.indexOf(':');
-            for (Map<String, Object> detail : sqlDetails(ctx.sqlService, key + "()")) {
-                statementCount++;
-                statementDetails.add(detail);
-                statementCounts.merge(String.valueOf(detail.get("parseStatus")), 1, Integer::sum);
-            }
-        }
         result.put("serviceName", ctx.serviceName);
         result.put("sqlDialect", ctx.dialect.name());
-        result.put("sqlScan", map("archives", scan.archives, "xmlFiles", scan.xmlFiles, "mapperFiles", scan.mapperFiles, "sqlCount", scan.sqlCount, "statementCount", statementCount, "sqlVariantCount", scan.sqlCount, "statementStatusCounts", statementCounts, "statementDetails", statementDetails, "statusCounts", counts, "nonSuccessSqlDetails", failed, "warnings", scan.warnings));
+        result.put("sqlScan", ctx.sqlScanReport());
         result.put("impactSummary", map("apis", apis, "apiEndpoints", apiEndpoints, "tables", tableList, "procedures", procedures, "unresolvedResources", unresolved, "sqlEvidence", evidence));
     }
 }

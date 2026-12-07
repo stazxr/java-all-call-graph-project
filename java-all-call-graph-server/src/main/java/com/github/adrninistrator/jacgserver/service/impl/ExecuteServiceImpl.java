@@ -33,6 +33,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
+import com.github.adrninistrator.jacgserver.lineage.AnalysisCompletedEvent;
 
 import javax.annotation.Resource;
 import java.io.BufferedReader;
@@ -88,6 +90,9 @@ public class ExecuteServiceImpl implements ExecuteService {
 
     @Autowired
     private ConfigService configService;
+
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Resource
     private ExecutionRecordService executionRecordService;
@@ -191,6 +196,7 @@ public class ExecuteServiceImpl implements ExecuteService {
         String logId = projectId + "_writeDb_" + execId;
         ExecutionLoggerManager.createLogger(logId, logFilePath);
 
+        boolean persistedSuccess = false;
         try {
             String projectDir = configService.getProjectConfDir() + File.separator + projectId;
             
@@ -225,6 +231,7 @@ public class ExecuteServiceImpl implements ExecuteService {
                     success ? null : "静态分析执行失败",
                     logFilePath);
 
+            persistedSuccess = success;
             logger.info("静态分析执行完成: projectId={}, execId={}, success={}, duration={}ms", projectId, execId, success, duration);
 
         } catch (Exception e) {
@@ -242,7 +249,15 @@ public class ExecuteServiceImpl implements ExecuteService {
             ExecutionLoggerManager.removeLogger(logId);
             
             // 删除项目执行标志
-            projectExecutingFlags.remove(projectId);
+            projectExecutingFlags.remove(projectId, execId);
+        }
+        // Already on the analysis worker; publish only after status and flags are settled.
+        if (persistedSuccess) {
+            try {
+                eventPublisher.publishEvent(new AnalysisCompletedEvent(projectId, execId));
+            } catch (Exception e) {
+                logger.warn("SQL 缓存预热触发失败: projectId={}, execId={}", projectId, execId, e);
+            }
         }
     }
 

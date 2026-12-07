@@ -488,7 +488,6 @@ select {
     function clear() {
         current = null;
         meta = null;
-        $("scanStats").replaceChildren();
         baseW = baseH = 0;
         exportState();
         for (const id of ['metrics', 'graph', 'resources', 'warnings', 'detail']) $(id).replaceChildren()
@@ -925,6 +924,160 @@ select {
         resize()
     };
 
+    function scanMessage(message, action) {
+        const panel = $('scanStats'); panel.replaceChildren();
+        el('p', message, panel);
+        if (action) { const b = el('button', '开始 SQL 资源扫描', panel); b.onclick = () => loadScan(true); }
+    }
+    async function loadScan(refresh = false) {
+        const project = $('projectSelect').value, exec = activeExec;
+        if (!ready) { scanMessage('请先完成项目静态分析'); return; }
+        scanMessage(refresh ? '正在扫描 SQL 资源…' : '正在读取 SQL 扫描缓存…');
+        try {
+            const r = await req('sql-scan', {}, {method: refresh ? 'POST' : 'GET'});
+            if (project !== $('projectSelect').value || exec !== activeExec) return;
+            if (r.available) renderScan(r); else scanMessage('暂无有效 SQL 扫描缓存（静态解析后自动预热；缓存失效、Server 重启或预热未完成时，可手动扫描）。', true);
+        } catch(e) {
+            if (project === $('projectSelect').value && exec === activeExec) scanMessage('SQL 扫描加载失败：' + e.message, true);
+        }
+    }
+    function renderScan(r) {
+        $('scanStats').replaceChildren();
+        const scanMeta = {projectId:r.projectId, projectName:r.serviceName, analysisExecId:r.analysisExecId, targetMethod:'SQL-scan', scanTime:r.sqlScanTime};
+        const refresh = el('button', '刷新扫描', $('scanStats')); refresh.onclick = () => loadScan(true);
+        if (r.sqlScanTime) el('p', '最近扫描：' + new Date(r.sqlScanTime).toLocaleString() + ' · 耗时 ' + r.sqlScanMillis + ' ms', $('scanStats'));
+        const scan = r.sqlScan || {};
+        const modules = r.nestedScanDetails || [];
+        const selected = modules.filter(x => x.selected), skipped = modules.filter(x => !x.selected);
+        const scanPanel = $('scanStats');
+        const modeLabels = {AUTO:'自动匹配', CUSTOM:'自定义模块', ALL:'全部模块'};
+        el('p', '扫描模式：' + (modeLabels[r.scanMode] || r.scanMode || '未知') + (modeLabels[r.scanMode] ? '（' + r.scanMode + '）' : ''), scanPanel);
+        const scanCard = (grid, label, value, explanation) => {
+            const card = el('div', '', grid); card.className = 'scan-card';
+            const heading = el('div', label, card); heading.className = 'scan-label';
+            const number = el('div', String(value ?? '未提供'), card); number.className = 'scan-value';
+            const help = el('details', '', card);
+            el('summary', '？ 指标说明', help);
+            el('div', explanation, help).className = 'scan-help';
+        };
+        el('h3', '扫描范围', scanPanel);
+        const scopeGrid = el('div', '', scanPanel); scopeGrid.className = 'scan-grid';
+        scanCard(scopeGrid, '发现嵌套模块', modules.length, '扫描过程中发现的嵌套 JAR 数量，不包含主 JAR；未进入的模块内部不再枚举。');
+        scanCard(scopeGrid, '选中模块', selected.length, '符合模块过滤规则的嵌套 JAR 数量，选中不代表扫描或解析成功。');
+        scanCard(scopeGrid, '跳过模块', skipped.length, '不符合模块过滤规则、未进入扫描的嵌套 JAR 数量。');
+        const md = el('div', '', $('scanStats'));
+        for (const [label, items] of [['选中', selected], ['跳过', skipped]]) {
+            const sd = el('details', '', md);
+            sd.className = 'module-skipped';
+            el('summary', '查看' + label + '的模块（' + items.length + '）', sd);
+            sd.addEventListener('toggle', () => {
+                if (!sd.open || sd.dataset.loaded) return;
+                sd.dataset.loaded = '1';
+                const search = el('input', '', sd);
+                search.type = 'search';
+                search.className = 'module-filter';
+                search.placeholder = '按 JAR 名称或路径筛选';
+                search.setAttribute('aria-label', '筛选' + label + '的模块');
+                const count = el('small', '', sd), list = el('div', '', sd);
+                list.className = 'module-list';
+                const show = () => {
+                    const q = search.value.trim().toLowerCase(),
+                        hits = items.filter(x => String(x.path).toLowerCase().includes(q));
+                    count.textContent = '显示 ' + hits.length + ' / ' + items.length + ' 个';
+                    list.replaceChildren();
+                    for (const x of hits) el('p', x.path, list);
+                    if (!hits.length) el('p', items.length ? '没有匹配的模块' : label === '选中' ? '没有选中的嵌套模块；主 JAR 仍按原规则扫描。' : '没有跳过的模块', list)
+                };
+                search.oninput = show;
+                show()
+            })
+        }
+        if (r.scanMode === 'AUTO' && modules.length && !modules.some(x => x.selected)) el('p', '自动模式未匹配任何嵌套模块，请检查 JACG 分析范围或使用全部模块排查。', $('scanStats'));
+        if ((r.impactSummary?.unresolvedResources || []).length) el('p', '存在未解析资源：请结合下方诊断检查扫描范围及 SQL 支持情况，不代表没有数据库影响。', $('scanStats'));
+        el('h3', 'SQL 资源识别', scanPanel);
+        const sqlGrid = el('div', '', scanPanel); sqlGrid.className = 'scan-grid';
+        for (const [k, label, explanation] of [
+            ['archives', '已进入扫描的 JAR', '包含主 JAR 和已进入扫描的嵌套 JAR；计数不代表归档内所有内容解析成功。'],
+            ['xmlFiles', '扫描 XML 文件', '扫描过程中遇到并尝试读取的 XML 文件，包括非 MyBatis XML。'],
+            ['mapperFiles', 'MyBatis Mapper XML', '识别出 Mapper namespace 的 XML 文件数量，不代表其中 SQL 全部解析成功。'],
+            ['statementCount', 'SQL 语句定义', '按 Mapper namespace、语句 ID 及来源分组形成的已索引 SQL 定义，例如 select、insert、update、delete；不包含未形成索引的定义。'],
+            ['sqlVariantCount', 'SQL 候选变体', 'SQL 定义展开后形成的候选 SQL 记录数，动态分支可能产生多条记录；包含解析失败记录，不是运行次数。']
+        ]) scanCard(sqlGrid, label, Array.isArray(scan[k]) ? scan[k].length : scan[k], explanation);
+        const statementRows = Array.isArray(scan.statementDetails) ? scan.statementDetails : null;
+        const abnormal = statementRows?.filter(x => x.parseStatus !== 'SUCCESS') || [];
+        const reportBar = el('div', '', scanPanel); reportBar.className = 'sql-report-bar';
+        scanPanel.prepend(reportBar);
+        const reportIntro = el('div','',reportBar); el('strong','扫描报告导出',reportIntro);
+        el('small','导出完整扫描范围或 SQL 明细，不受当前分页和搜索影响。',reportIntro);
+        const reportActions = el('div', '', reportBar); reportActions.className = 'sql-report-actions';
+        const reportButton = (label, action) => { const b = el('button', label, reportActions); b.type = 'button'; b.onclick = action; if(reportActions.children.length>1)b.className='secondary'; return b; };
+        reportButton('导出完整扫描报告 JSON', () => {
+            const report = {metadata: scanMeta, serviceName:r.serviceName, sqlDialect:r.sqlDialect, scope:{scanMode:r.scanMode, nestedScanDetails:modules, selectedCount:selected.length, skippedCount:skipped.length}, sqlScan:scan, statementDetailsAvailable:statementRows !== null, scopeNote:'全扫描范围内已索引 Mapper XML；不包含全项目 JDBC 或注解 SQL。'};
+            download(new Blob([JSON.stringify(report,null,2)], {type:'application/json;charset=utf-8'}), filename('-sql-scan.json', scanMeta));
+        });
+        const exportRows = (items, suffix) => {
+            const rows = [['项目ID','分析批次','扫描模式','SQL方言','Mapper','SQL ID','来源路径','解析状态','覆盖完整','变体数量','数据库表','存储过程','诊断','原始SQL','候选变体']];
+            for (const d of items) rows.push([scanMeta.projectId,scanMeta.analysisExecId,r.scanMode,r.sqlDialect,d.mapperClass,d.sqlId,d.xml,d.parseStatus,d.coverageComplete,d.sqlVariants?.length,d.tables,d.procedures,d.warnings,d.originalSql,d.sqlVariants]);
+            csv(rows,suffix,scanMeta);
+        };
+        const allExport = reportButton('导出全部 SQL CSV', () => exportRows(statementRows || [],'-sql-all.csv'));
+        const badExport = reportButton('导出异常 SQL CSV', () => exportRows(abnormal,'-sql-abnormal.csv'));
+        allExport.disabled = badExport.disabled = statementRows === null;
+        if (!statementRows) el('p','当前 Server 未返回语句级明细，请升级后端；JSON 仅包含现有扫描数据。',scanPanel).className='help';
+        if (scan.statementStatusCounts && Object.keys(scan.statementStatusCounts).length) {
+            el('h3', 'SQL 语句解析结果', scanPanel);
+            const status = el('div', '', scanPanel); status.className = 'scan-status';
+            const detail = el('div','',scanPanel); let active = ''; const statusButtons=[];
+            for (const [key, label, color] of [['SUCCESS','解析成功','#15803d'],['PARTIAL','部分解析','#b45309'],['FAILED','解析失败','#b91c1c']]) {
+                const item = el('button', '', status); item.type='button'; item.className='sql-status-card'; item.style.color=color;
+                el('span',label,item); el('strong',String(scan.statementStatusCounts[key] ?? 0),item); el('small','查看明细',item);
+                item.setAttribute('aria-expanded','false'); statusButtons.push(item); item.disabled = !statementRows;
+                item.onclick = () => {
+                    detail.replaceChildren(); statusButtons.forEach(b=>b.setAttribute('aria-expanded','false'));
+                    if(active===key){active='';detail.className='';return;} active=key; item.setAttribute('aria-expanded','true'); detail.className='sql-detail-panel';
+                    const items=statementRows.filter(d=>d.parseStatus===key);
+                    el('h3',label+'明细（'+items.length+'）',detail);
+                    if(items.length !== (scan.statementStatusCounts[key] ?? 0)) el('p','明细与统计数量不一致，请检查后端数据。',detail);
+                    const toolbar=el('div','',detail); toolbar.className='sql-detail-toolbar';
+                    const search=el('input','',toolbar); search.type='search'; search.placeholder='搜索 Mapper、SQL ID、来源或诊断'; search.setAttribute('aria-label','搜索 SQL 明细');
+                    const count=el('span','',toolbar); count.setAttribute('aria-live','polite');
+                    const wrap=el('div','',detail); wrap.className='sql-table-wrap';
+                    const table=el('table','',wrap); table.className='sql-detail-table';
+                    const head=el('thead','',table), hr=el('tr','',head);
+                    for(const [name,width] of [['SQL 语句','42%'],['来源文件','25%'],['变体','8%'],['状态','13%'],['详情','12%']]){const th=el('th',name,hr);th.style.width=width;}
+                    const body=el('tbody','',table);
+                    const controls=el('div','',detail); controls.className='sql-page-controls';
+                    el('span','每页',controls); const size=el('select','',controls); size.setAttribute('aria-label','每页条数');
+                    for(const n of [20,50,100]){const o=el('option',String(n),size);o.value=String(n);}
+                    const nav=(label,fn)=>{const b=el('button',label,controls);b.type='button';b.onclick=fn;return b;};
+                    let page=1,hits=items; const first=nav('首页',()=>{page=1;show();}), prev=nav('上一页',()=>{page--;show();});
+                    const pageInfo=el('span','',controls); const next=nav('下一页',()=>{page++;show();}), last=nav('末页',()=>{page=Math.ceil(hits.length/Number(size.value));show();});
+                    const show=()=>{
+                        const limit=Number(size.value), pages=Math.max(1,Math.ceil(hits.length/limit)); page=Math.max(1,Math.min(page,pages));
+                        const start=(page-1)*limit; count.textContent='匹配 '+hits.length+' / '+items.length+' 条'; pageInfo.textContent=page+' / '+pages+' 页';
+                        first.disabled=prev.disabled=page===1; next.disabled=last.disabled=page===pages; body.replaceChildren(); wrap.scrollTop=0;
+                        for(const d of hits.slice(start,start+limit)){
+                            const tr=el('tr','',body); el('td',d.statementId || d.method || [d.mapperClass,d.sqlId].filter(Boolean).join('.') || '未知语句',tr);
+                            el('td',d.xml || '未提供',tr); el('td',String(d.sqlVariants?.length ?? '—'),tr); el('td',label,tr).style.color=color;
+                            const cell=el('td','',tr), toggle=el('button','展开',cell); toggle.type='button'; toggle.setAttribute('aria-expanded','false'); let expanded=null;
+                            toggle.onclick=()=>{if(expanded){expanded.remove();expanded=null;toggle.textContent='展开';toggle.setAttribute('aria-expanded','false');return;}
+                                expanded=document.createElement('tr');tr.after(expanded);const content=el('td','',expanded);content.colSpan=5;
+                                el('p','诊断：'+(d.warnings?.length ? d.warnings.join('；') : '未提供具体诊断'),content);
+                                el('p','已识别表：'+JSON.stringify(d.tables || {}),content);el('p','存储过程：'+JSON.stringify(d.procedures || []),content);
+                                const raw=el('details','',content);el('summary','原始 SQL 与候选变体证据',raw);raw.addEventListener('toggle',()=>{if(raw.open&&!raw.dataset.loaded){raw.dataset.loaded='1';el('pre',JSON.stringify(d,null,2),raw);}});
+                                toggle.textContent='收起';toggle.setAttribute('aria-expanded','true');};
+                        }
+                        if(!hits.length){const tr=el('tr','',body);el('td','没有匹配的 SQL 语句',tr).colSpan=5;}
+                    };
+                    search.oninput=()=>{const q=search.value.trim().toLowerCase();hits=items.filter(d=>[d.statementId,d.method,d.mapperClass,d.sqlId,d.xml,JSON.stringify(d.warnings)].join(' ').toLowerCase().includes(q));page=1;show();};
+                    size.onchange=()=>{page=1;show();};show();
+                };
+            }
+            el('p', '按 SQL 语句定义统计，不按候选变体统计；未形成索引的 SQL 不在此统计内。', scanPanel).className = 'help';
+        }
+        for (const w of scan.warnings || []) el('p', w, $('scanStats'));
+    }
+
     function render(r) {
         current = r;
         meta = {
@@ -937,10 +1090,11 @@ select {
         };
         exportState();
         draw(r);
+        if (r.sqlScan) renderScan(r);
     }
 
     function draw(r) {
-        for (const id of ["metrics", "graph", "resources", "warnings", "detail", "scanStats"]) $(id).replaceChildren();
+        for (const id of ["metrics", "graph", "resources", "warnings", "detail"]) $(id).replaceChildren();
         const s = r.impactSummary || {}, nodes = new Map();
         let edges = [];
         const root = 'root';
@@ -1192,136 +1346,6 @@ select {
             el('summary', '查看源码配置目录定位详情', more);
             el('pre', JSON.stringify(loc, null, 2), more);
         }
-        const scan = r.sqlScan || {};
-        const modules = r.nestedScanDetails || [];
-        const selected = modules.filter(x => x.selected), skipped = modules.filter(x => !x.selected);
-        const scanPanel = $('scanStats');
-        const modeLabels = {AUTO:'自动匹配', CUSTOM:'自定义模块', ALL:'全部模块'};
-        el('p', '扫描模式：' + (modeLabels[r.scanMode] || r.scanMode || '未知') + (modeLabels[r.scanMode] ? '（' + r.scanMode + '）' : ''), scanPanel);
-        const scanCard = (grid, label, value, explanation) => {
-            const card = el('div', '', grid); card.className = 'scan-card';
-            const heading = el('div', label, card); heading.className = 'scan-label';
-            const number = el('div', String(value ?? '未提供'), card); number.className = 'scan-value';
-            const help = el('details', '', card);
-            el('summary', '？ 指标说明', help);
-            el('div', explanation, help).className = 'scan-help';
-        };
-        el('h3', '扫描范围', scanPanel);
-        const scopeGrid = el('div', '', scanPanel); scopeGrid.className = 'scan-grid';
-        scanCard(scopeGrid, '发现嵌套模块', modules.length, '扫描过程中发现的嵌套 JAR 数量，不包含主 JAR；未进入的模块内部不再枚举。');
-        scanCard(scopeGrid, '选中模块', selected.length, '符合模块过滤规则的嵌套 JAR 数量，选中不代表扫描或解析成功。');
-        scanCard(scopeGrid, '跳过模块', skipped.length, '不符合模块过滤规则、未进入扫描的嵌套 JAR 数量。');
-        const md = el('div', '', $('scanStats'));
-        for (const [label, items] of [['选中', selected], ['跳过', skipped]]) {
-            const sd = el('details', '', md);
-            sd.className = 'module-skipped';
-            el('summary', '查看' + label + '的模块（' + items.length + '）', sd);
-            sd.addEventListener('toggle', () => {
-                if (!sd.open || sd.dataset.loaded) return;
-                sd.dataset.loaded = '1';
-                const search = el('input', '', sd);
-                search.type = 'search';
-                search.className = 'module-filter';
-                search.placeholder = '按 JAR 名称或路径筛选';
-                search.setAttribute('aria-label', '筛选' + label + '的模块');
-                const count = el('small', '', sd), list = el('div', '', sd);
-                list.className = 'module-list';
-                const show = () => {
-                    const q = search.value.trim().toLowerCase(),
-                        hits = items.filter(x => String(x.path).toLowerCase().includes(q));
-                    count.textContent = '显示 ' + hits.length + ' / ' + items.length + ' 个';
-                    list.replaceChildren();
-                    for (const x of hits) el('p', x.path, list);
-                    if (!hits.length) el('p', items.length ? '没有匹配的模块' : label === '选中' ? '没有选中的嵌套模块；主 JAR 仍按原规则扫描。' : '没有跳过的模块', list)
-                };
-                search.oninput = show;
-                show()
-            })
-        }
-        if (r.scanMode === 'AUTO' && modules.length && !modules.some(x => x.selected)) el('p', '自动模式未匹配任何嵌套模块，请检查 JACG 分析范围或使用全部模块排查。', $('scanStats'));
-        if ((r.impactSummary?.unresolvedResources || []).length) el('p', '存在未解析资源：请结合下方诊断检查扫描范围及 SQL 支持情况，不代表没有数据库影响。', $('scanStats'));
-        el('h3', 'SQL 资源识别', scanPanel);
-        const sqlGrid = el('div', '', scanPanel); sqlGrid.className = 'scan-grid';
-        for (const [k, label, explanation] of [
-            ['archives', '已进入扫描的 JAR', '包含主 JAR 和已进入扫描的嵌套 JAR；计数不代表归档内所有内容解析成功。'],
-            ['xmlFiles', '扫描 XML 文件', '扫描过程中遇到并尝试读取的 XML 文件，包括非 MyBatis XML。'],
-            ['mapperFiles', 'MyBatis Mapper XML', '识别出 Mapper namespace 的 XML 文件数量，不代表其中 SQL 全部解析成功。'],
-            ['statementCount', 'SQL 语句定义', '按 Mapper namespace、语句 ID 及来源分组形成的已索引 SQL 定义，例如 select、insert、update、delete；不包含未形成索引的定义。'],
-            ['sqlVariantCount', 'SQL 候选变体', 'SQL 定义展开后形成的候选 SQL 记录数，动态分支可能产生多条记录；包含解析失败记录，不是运行次数。']
-        ]) scanCard(sqlGrid, label, Array.isArray(scan[k]) ? scan[k].length : scan[k], explanation);
-        const statementRows = Array.isArray(scan.statementDetails) ? scan.statementDetails : null;
-        const abnormal = statementRows?.filter(x => x.parseStatus !== 'SUCCESS') || [];
-        const reportBar = el('div', '', scanPanel); reportBar.className = 'sql-report-bar';
-        scanPanel.prepend(reportBar);
-        const reportIntro = el('div','',reportBar); el('strong','扫描报告导出',reportIntro);
-        el('small','导出完整扫描范围或 SQL 明细，不受当前分页和搜索影响。',reportIntro);
-        const reportActions = el('div', '', reportBar); reportActions.className = 'sql-report-actions';
-        const reportButton = (label, action) => { const b = el('button', label, reportActions); b.type = 'button'; b.onclick = action; if(reportActions.children.length>1)b.className='secondary'; return b; };
-        reportButton('导出完整扫描报告 JSON', () => {
-            const report = {metadata: meta, serviceName:r.serviceName, sqlDialect:r.sqlDialect, scope:{scanMode:r.scanMode, nestedScanDetails:modules, selectedCount:selected.length, skippedCount:skipped.length}, sqlScan:scan, statementDetailsAvailable:statementRows !== null, scopeNote:'全扫描范围内已索引 Mapper XML；不包含全项目 JDBC 或注解 SQL。'};
-            download(new Blob([JSON.stringify(report,null,2)], {type:'application/json;charset=utf-8'}), filename('-sql-scan.json'));
-        });
-        const exportRows = (items, suffix) => {
-            const rows = [['项目ID','分析批次','扫描模式','SQL方言','Mapper','SQL ID','来源路径','解析状态','覆盖完整','变体数量','数据库表','存储过程','诊断','原始SQL','候选变体']];
-            for (const d of items) rows.push([meta.projectId,meta.analysisExecId,r.scanMode,r.sqlDialect,d.mapperClass,d.sqlId,d.xml,d.parseStatus,d.coverageComplete,d.sqlVariants?.length,d.tables,d.procedures,d.warnings,d.originalSql,d.sqlVariants]);
-            csv(rows,suffix);
-        };
-        const allExport = reportButton('导出全部 SQL CSV', () => exportRows(statementRows || [],'-sql-all.csv'));
-        const badExport = reportButton('导出异常 SQL CSV', () => exportRows(abnormal,'-sql-abnormal.csv'));
-        allExport.disabled = badExport.disabled = statementRows === null;
-        if (!statementRows) el('p','当前 Server 未返回语句级明细，请升级后端；JSON 仅包含现有扫描数据。',scanPanel).className='help';
-        if (scan.statementStatusCounts && Object.keys(scan.statementStatusCounts).length) {
-            el('h3', 'SQL 语句解析结果', scanPanel);
-            const status = el('div', '', scanPanel); status.className = 'scan-status';
-            const detail = el('div','',scanPanel); let active = ''; const statusButtons=[];
-            for (const [key, label, color] of [['SUCCESS','解析成功','#15803d'],['PARTIAL','部分解析','#b45309'],['FAILED','解析失败','#b91c1c']]) {
-                const item = el('button', '', status); item.type='button'; item.className='sql-status-card'; item.style.color=color;
-                el('span',label,item); el('strong',String(scan.statementStatusCounts[key] ?? 0),item); el('small','查看明细',item);
-                item.setAttribute('aria-expanded','false'); statusButtons.push(item); item.disabled = !statementRows;
-                item.onclick = () => {
-                    detail.replaceChildren(); statusButtons.forEach(b=>b.setAttribute('aria-expanded','false'));
-                    if(active===key){active='';detail.className='';return;} active=key; item.setAttribute('aria-expanded','true'); detail.className='sql-detail-panel';
-                    const items=statementRows.filter(d=>d.parseStatus===key);
-                    el('h3',label+'明细（'+items.length+'）',detail);
-                    if(items.length !== (scan.statementStatusCounts[key] ?? 0)) el('p','明细与统计数量不一致，请检查后端数据。',detail);
-                    const toolbar=el('div','',detail); toolbar.className='sql-detail-toolbar';
-                    const search=el('input','',toolbar); search.type='search'; search.placeholder='搜索 Mapper、SQL ID、来源或诊断'; search.setAttribute('aria-label','搜索 SQL 明细');
-                    const count=el('span','',toolbar); count.setAttribute('aria-live','polite');
-                    const wrap=el('div','',detail); wrap.className='sql-table-wrap';
-                    const table=el('table','',wrap); table.className='sql-detail-table';
-                    const head=el('thead','',table), hr=el('tr','',head);
-                    for(const [name,width] of [['SQL 语句','42%'],['来源文件','25%'],['变体','8%'],['状态','13%'],['详情','12%']]){const th=el('th',name,hr);th.style.width=width;}
-                    const body=el('tbody','',table);
-                    const controls=el('div','',detail); controls.className='sql-page-controls';
-                    el('span','每页',controls); const size=el('select','',controls); size.setAttribute('aria-label','每页条数');
-                    for(const n of [20,50,100]){const o=el('option',String(n),size);o.value=String(n);}
-                    const nav=(label,fn)=>{const b=el('button',label,controls);b.type='button';b.onclick=fn;return b;};
-                    let page=1,hits=items; const first=nav('首页',()=>{page=1;show();}), prev=nav('上一页',()=>{page--;show();});
-                    const pageInfo=el('span','',controls); const next=nav('下一页',()=>{page++;show();}), last=nav('末页',()=>{page=Math.ceil(hits.length/Number(size.value));show();});
-                    const show=()=>{
-                        const limit=Number(size.value), pages=Math.max(1,Math.ceil(hits.length/limit)); page=Math.max(1,Math.min(page,pages));
-                        const start=(page-1)*limit; count.textContent='匹配 '+hits.length+' / '+items.length+' 条'; pageInfo.textContent=page+' / '+pages+' 页';
-                        first.disabled=prev.disabled=page===1; next.disabled=last.disabled=page===pages; body.replaceChildren(); wrap.scrollTop=0;
-                        for(const d of hits.slice(start,start+limit)){
-                            const tr=el('tr','',body); el('td',d.statementId || d.method || [d.mapperClass,d.sqlId].filter(Boolean).join('.') || '未知语句',tr);
-                            el('td',d.xml || '未提供',tr); el('td',String(d.sqlVariants?.length ?? '—'),tr); el('td',label,tr).style.color=color;
-                            const cell=el('td','',tr), toggle=el('button','展开',cell); toggle.type='button'; toggle.setAttribute('aria-expanded','false'); let expanded=null;
-                            toggle.onclick=()=>{if(expanded){expanded.remove();expanded=null;toggle.textContent='展开';toggle.setAttribute('aria-expanded','false');return;}
-                                expanded=document.createElement('tr');tr.after(expanded);const content=el('td','',expanded);content.colSpan=5;
-                                el('p','诊断：'+(d.warnings?.length ? d.warnings.join('；') : '未提供具体诊断'),content);
-                                el('p','已识别表：'+JSON.stringify(d.tables || {}),content);el('p','存储过程：'+JSON.stringify(d.procedures || []),content);
-                                const raw=el('details','',content);el('summary','原始 SQL 与候选变体证据',raw);raw.addEventListener('toggle',()=>{if(raw.open&&!raw.dataset.loaded){raw.dataset.loaded='1';el('pre',JSON.stringify(d,null,2),raw);}});
-                                toggle.textContent='收起';toggle.setAttribute('aria-expanded','true');};
-                        }
-                        if(!hits.length){const tr=el('tr','',body);el('td','没有匹配的 SQL 语句',tr).colSpan=5;}
-                    };
-                    search.oninput=()=>{const q=search.value.trim().toLowerCase();hits=items.filter(d=>[d.statementId,d.method,d.mapperClass,d.sqlId,d.xml,JSON.stringify(d.warnings)].join(' ').toLowerCase().includes(q));page=1;show();};
-                    size.onchange=()=>{page=1;show();};show();
-                };
-            }
-            el('p', '按 SQL 语句定义统计，不按候选变体统计；未形成索引的 SQL 不在此统计内。', scanPanel).className = 'help';
-        }
-        for (const w of scan.warnings || []) el('p', w, $('scanStats'));
         const table = el('table', '', $('resources'));
         const head = el('tr', '', table);
         for (const label of ['资源类型', '资源名称', '操作 / 状态']) {
@@ -1424,6 +1448,7 @@ select {
 
     async function loadConfig() {
         ready = false;
+        scanMessage("正在读取项目配置…");
         $('visualSummary').textContent = '正在读取配置…';
         $('resourceSummary').textContent = '';
         $('resourcesLocation').textContent = '';
@@ -1440,6 +1465,7 @@ select {
             ready = c.ready;
             activeExec = c.execId || null;
             $('project').textContent = (c.name || c.projectId) + ' · ' + c.dialect + ' · ' + (ready ? '分析批次 ' + c.execId + ' · ' + (c.sourceReady ? '源码已配置' : '源码未就绪') : '不可查询：' + c.message) + ' · 源码根目录：' + (c.sourceRoot || '未配置');
+            await loadScan();
             showStatus(ready ? 'neutral' : 'warning', ready ? '请输入查询条件，点击「定位并分析」' : '请先完成项目配置及静态分析');
         } catch (e) {
             $('project').textContent = e.message;
@@ -1456,6 +1482,7 @@ select {
     async function loadProjects() {
         const previous = $('projectSelect').value || new URLSearchParams(location.search).get('projectId');
         ready = false;
+        scanMessage("正在读取项目配置…");
         $('visualSummary').textContent = '正在读取配置…';
         $('resourceSummary').textContent = '';
         $('resourcesLocation').textContent = '';
@@ -1556,7 +1583,8 @@ select {
         vp.classList.remove('dragging')
     });
 
-    function filename(ext) {
+    function filename(ext, metaOverride = meta) {
+        const meta = metaOverride;
         return ('lineage-' + (meta.projectName || meta.projectId) + '-' + meta.targetMethod).replace(/[^\p{L}\p{N}._-]/gu, '_').slice(0, 130) + ext
     }
 
@@ -1626,13 +1654,13 @@ select {
         img.src = u
     };
 
-    function csv(rows, suffix) {
+    function csv(rows, suffix, metaOverride = meta) {
         const cell = v => {
             let s = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
             if (/^[\s]*[=+\-@]|^[\t\r\n]/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"'
         };
-        download(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}), filename(suffix))
+        download(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], {type: 'text/csv;charset=utf-8'}), filename(suffix, metaOverride))
     }
 
     function prefixRow() {
