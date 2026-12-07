@@ -32,7 +32,7 @@ CTE 当作物理表。
 | S23 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcBuilder`        | READ: demo_order, demo_user    1              |
 | S24 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcCrossMethod`    | READ: demo_order, demo_user                   |
 | S25 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcPrepared`       | UPDATE: demo_order; READ: demo_user           |
-| S26 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcStatementBatch` | UPDATE: demo_order; DELETE: demo_order_item 1 |
+| S26 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcStatementBatch` | UPDATE: demo_order; DELETE: demo_order_item   |
 | S27 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcTemplateBatch`  | UPDATE: demo_order                            |
 | S28 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcCallable`       | CALL: demo_order_reconcile; 不推断过程内部表          |
 | S29 | JDBC | `demo.lineage.controller.ComplexSqlScenarioController:jdbcDynamicTable`   | 动态表名，不应伪造物理表                                  |

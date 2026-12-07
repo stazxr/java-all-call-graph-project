@@ -38,7 +38,7 @@ public final class JdbcBuilderResolver {
             for (InstructionHandle h : hs)
                 if (h.getInstruction() instanceof BranchInstruction) {
                     BranchInstruction br = (BranchInstruction) h.getInstruction();
-                    if (br instanceof IfInstruction && ++conditionals > 1) throw fail("CONTROL_FLOW_UNRESOLVED");
+                    if (br instanceof IfInstruction && ++conditionals > 6) throw fail("CONTROL_FLOW_UNRESOLVED");
                     if (!(br instanceof IfInstruction || br instanceof GotoInstruction) || br.getTarget().getPosition() <= h.getPosition())
                         throw fail("CONTROL_FLOW_UNRESOLVED");
                 }
@@ -70,8 +70,13 @@ public final class JdbcBuilderResolver {
                     Instruction i = h.getInstruction();
                     InstructionHandle next = h.getNext();
                     if (i instanceof IfInstruction) {
-                        if (!(i instanceof IFEQ || i instanceof IFNE)) throw fail("CONTROL_FLOW_UNRESOLVED");
+                        if (!(i instanceof IFEQ || i instanceof IFNE || i instanceof IFNULL || i instanceof IFNONNULL)) throw fail("CONTROL_FLOW_UNRESOLVED");
                         Object condition = pop(stack);
+                        if ((i instanceof IFNULL || i instanceof IFNONNULL) && condition != UNKNOWN) {
+                            boolean isNull = condition == null;
+                            h = (isNull == (i instanceof IFNULL)) ? ((IfInstruction) i).getTarget() : next;
+                            continue;
+                        }
                         if (condition instanceof Number) {
                             boolean zero = ((Number) condition).intValue() == 0;
                             h = (zero == (i instanceof IFEQ)) ? ((IfInstruction) i).getTarget() : next;
@@ -101,6 +106,8 @@ public final class JdbcBuilderResolver {
                         stack.add(stack.get(stack.size() - 1));
                     } else if (i instanceof POP) {
                         pop(stack);
+                    } else if (i instanceof ACONST_NULL) {
+                        stack.add(null);
                     } else if (i instanceof LDC) {
                         stack.add(((LDC) i).getValue(b.cp));
                     } else if (i instanceof ConstantPushInstruction) {
@@ -109,10 +116,17 @@ public final class JdbcBuilderResolver {
                         stack.add(locals.getOrDefault(((LocalVariableInstruction) i).getIndex(), UNKNOWN));
                     } else if (i instanceof ASTORE || i instanceof ISTORE) {
                         locals.put(((LocalVariableInstruction) i).getIndex(), pop(stack));
+                    } else if (i instanceof GETFIELD) {
+                        GETFIELD field = (GETFIELD) i;
+                        Object receiver = pop(stack);
+                        // Preserve stack shape without inventing a field value or builder alias.
+                        if (receiver == null || receiver instanceof Builder || field.getFieldType(b.cp).getSize() != 1)
+                            throw fail("FIELD_UNRESOLVED:offset=" + h.getPosition());
+                        stack.add(UNKNOWN);
                     } else if (i instanceof InvokeInstruction) {
                         InvokeInstruction v = (InvokeInstruction) i;
                         Integer id = b.matched.get(h.getPosition());
-                        if (id == null) throw fail("CALLSITE_UNRESOLVED");
+                        if (id == null) throw fail("CALLSITE_UNRESOLVED:offset=" + h.getPosition());
                         Type[] types = v.getArgumentTypes(b.cp);
                         Object[] args = new Object[types.length];
                         for (int n = types.length - 1; n >= 0; n--) {

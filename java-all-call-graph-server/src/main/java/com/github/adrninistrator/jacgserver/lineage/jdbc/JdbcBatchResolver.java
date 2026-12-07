@@ -73,16 +73,42 @@ public final class JdbcBatchResolver {
         for (JdbcExtractor.Call c : input) byId.put(c.id, c);
         JdbcExtractor.Call anchor = input.stream().filter(JdbcBatchResolver::batch).findFirst().get();
         try (JdbcBytecodeReader.Body body = bytecode.read(calls.queryMethodCallByCallId(anchor.id))) {
-            if (body.method.getCode().getExceptionTable().length != 0)
-                throw new IllegalStateException("EXCEPTION_FLOW");
+            // For exception-bearing methods only analyze the straight normal prefix through
+            // the last batch operation. Never replay compiler-generated cleanup handlers.
+            boolean exceptionFlow = body.method.getCode().getExceptionTable().length != 0;
+            int lastBatch = -1;
+            Set<Integer> batchIds = new HashSet<>();
+            for (InstructionHandle h : body.il.getInstructionHandles()) {
+                Integer id = body.matched.get(h.getPosition());
+                JdbcExtractor.Call c = id == null ? null : byId.get(id);
+                if (h.getInstruction() instanceof InvokeInstruction && !(h.getInstruction() instanceof INVOKEDYNAMIC)) {
+                    InvokeInstruction v = (InvokeInstruction) h.getInstruction();
+                    String owner = v.getClassName(body.cp), n = v.getMethodName(body.cp);
+                    if (Arrays.asList("java.sql.Statement", "java.sql.PreparedStatement", "java.sql.CallableStatement").contains(owner)
+                            && Arrays.asList("addBatch", "clearBatch", "executeBatch", "executeLargeBatch").contains(n)) {
+                        if (c == null || !batch(c)) throw new IllegalStateException("CALLSITE:offset=" + h.getPosition());
+                        batchIds.add(id);
+                        lastBatch = h.getPosition();
+                    }
+                }
+            }
+            for (JdbcExtractor.Call c : input)
+                if (batch(c) && !batchIds.contains(c.id)) throw new IllegalStateException("CALLSITE:id=" + c.id);
+            if (exceptionFlow) {
+                if (lastBatch < 0) throw new IllegalStateException("EXCEPTION_FLOW");
+                for (org.apache.bcel.classfile.CodeException e : body.method.getCode().getExceptionTable())
+                    if (e.getHandlerPC() <= lastBatch) throw new IllegalStateException("EXCEPTION_FLOW:handler=" + e.getHandlerPC());
+            }
             InstructionHandle conditional = null;
             int steps = 0;
             for (InstructionHandle h : body.il.getInstructionHandles()) {
+                if (exceptionFlow && h.getPosition() > lastBatch) break;
                 if (++steps > 1000) throw new IllegalStateException("LIMIT");
                 Instruction ins = h.getInstruction();
                 if (ins instanceof PUTFIELD || ins instanceof PUTSTATIC || ins instanceof AASTORE || ins instanceof ARETURN || ins instanceof ATHROW || ins instanceof RET)
                     throw new IllegalStateException("ESCAPE_OR_FLOW");
                 if (ins instanceof BranchInstruction) {
+                    if (exceptionFlow) throw new IllegalStateException("EXCEPTION_FLOW:branch=" + h.getPosition());
                     BranchInstruction b = (BranchInstruction) ins;
                     if (b.getTarget().getPosition() <= h.getPosition()) throw new IllegalStateException("LOOP");
                     if (ins instanceof IFEQ || ins instanceof IFNE) {
@@ -95,8 +121,11 @@ public final class JdbcBatchResolver {
             for (int choice = 0; choice < (conditional == null ? 1 : 2); choice++) {
                 List<JdbcExtractor.Call> path = new ArrayList<>();
                 for (InstructionHandle h = body.il.getStart(); h != null; ) {
+                    if (exceptionFlow && h.getPosition() > lastBatch) break;
                     Instruction ins = h.getInstruction();
                     Integer id = body.matched.get(h.getPosition());
+                    if (id == null && ins instanceof InvokeInstruction)
+                        throw new IllegalStateException("CALLSITE:offset=" + h.getPosition());
                     if (id != null) {
                         JdbcExtractor.Call c = byId.get(id);
                         if (c == null) throw new IllegalStateException("CALLSITE");

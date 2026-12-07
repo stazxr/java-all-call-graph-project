@@ -48,14 +48,52 @@ public final class JdbcBytecodeReader {
         return b.toString();
     }
 
-    private static JavaClass load(JarFile jar, String cls) throws Exception {
+    // Search the executable archive and its standard nested dependency archives.
+    // Keep ambiguity checks across all locations, not just within one archive.
+    static JavaClass load(JarFile jar, String cls) throws Exception {
         String path = cls.replace('.', '/') + ".class";
-        List<JarEntry> matches = Collections.list(jar.entries()).stream().filter(e -> e.getName().equals(path) || e.getName().equals("BOOT-INF/classes/" + path) || e.getName().equals("WEB-INF/classes/" + path)).collect(Collectors.toList());
-        if (matches.size() != 1)
-            throw new IllegalStateException("Expected one class entry: " + cls + ", found " + matches.size());
-        try (java.io.InputStream in = jar.getInputStream(matches.get(0))) {
-            return new ClassParser(in, matches.get(0).getName()).parse();
+        List<String> locations = new ArrayList<>();
+        JavaClass found = null;
+        Enumeration<JarEntry> entries = jar.entries();
+        while (entries.hasMoreElements()) {
+            JarEntry entry = entries.nextElement();
+            if (entry.isDirectory()) continue;
+            String name = entry.getName();
+            if (name.equals(path) || name.equals("BOOT-INF/classes/" + path)
+                    || name.equals("WEB-INF/classes/" + path)) {
+                locations.add(name);
+                if (found == null) {
+                    try (java.io.InputStream in = jar.getInputStream(entry)) {
+                        found = new ClassParser(in, name).parse();
+                    }
+                }
+            } else if ((name.startsWith("BOOT-INF/lib/") || name.startsWith("WEB-INF/lib/"))
+                    && name.endsWith(".jar")) {
+                try (java.util.zip.ZipInputStream in = new java.util.zip.ZipInputStream(jar.getInputStream(entry))) {
+                    java.util.zip.ZipEntry nested;
+                    while ((nested = in.getNextEntry()) != null) {
+                        if (!nested.isDirectory() && path.equals(nested.getName())) {
+                            String location = name + "!/" + path;
+                            locations.add(location);
+                            if (found == null) {
+                                // ClassParser may buffer the stream; isolate the class entry.
+                                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                                byte[] buffer = new byte[8192];
+                                int count;
+                                while ((count = in.read(buffer)) != -1) bytes.write(buffer, 0, count);
+                                found = new ClassParser(new java.io.ByteArrayInputStream(bytes.toByteArray()), location).parse();
+                            }
+                        }
+                        in.closeEntry();
+                    }
+                }
+            }
         }
+        if (locations.size() != 1)
+            throw new IllegalStateException("Expected one class entry: " + cls + ", found " + locations.size() + "; locations=" + locations);
+        if (!cls.equals(found.getClassName()))
+            throw new IllegalStateException("Class name mismatch: " + cls + " != " + found.getClassName());
+        return found;
     }
 
     Body read(WriteDbData4MethodCall target) throws Exception {
@@ -114,7 +152,7 @@ public final class JdbcBytecodeReader {
                             candidates.add(c.getCallId());
                     invoke.put("candidateCallIds", new ArrayList<>(candidates));
                     String evidence = "SIGNATURE_LINE";
-                    if (candidates.size() > 1 && v.getArgumentTypes(cp).length == 1 && "java.lang.String".equals(v.getArgumentTypes(cp)[0].toString()) && h.getPrev() != null && method.getCode().getExceptionTable().length == 0) {
+                    if (candidates.size() > 1 && v.getArgumentTypes(cp).length == 1 && "java.lang.String".equals(v.getArgumentTypes(cp)[0].toString()) && h.getPrev() != null) {
                         Instruction prev = h.getPrev().getInstruction();
                         String kind = null, value = null;
                         boolean straight = true;
@@ -123,11 +161,11 @@ public final class JdbcBytecodeReader {
                                 straight = false;
                                 break;
                             }
-                        if (straight && prev instanceof LDC && ((LDC) prev).getValue(cp) instanceof String) {
+                        if (prev instanceof LDC && ((LDC) prev).getValue(cp) instanceof String) {
                             kind = "v";
                             value = (String) ((LDC) prev).getValue(cp);
                         }
-                        if (straight && prev instanceof ALOAD) {
+                        if (straight && method.getCode().getExceptionTable().length == 0 && prev instanceof ALOAD) {
                             int slot = ((ALOAD) prev).getIndex(), next = method.isStatic() ? 0 : 1, seq = 0;
                             for (Type t : method.getArgumentTypes()) {
                                 seq++;
@@ -172,8 +210,8 @@ public final class JdbcBytecodeReader {
                 }
             }
             Map<Integer, Integer> matched = JdbcCallSiteMatcher.match(hashMatch, sites);
-            if (matched.size() != invokes.size() || matched.size() != calls.size())
-                throw new IllegalStateException("BUILDER_CALLSITE_UNRESOLVED");
+            if (!matched.containsValue(target.getCallId()))
+                throw new IllegalStateException("BUILDER_CALLSITE_UNRESOLVED: target=" + target.getCallId() + "; invokes=" + invokes);
             return new Body(method, cp, il, matched);
         } catch (Exception | LinkageError e) {
             il.dispose();
