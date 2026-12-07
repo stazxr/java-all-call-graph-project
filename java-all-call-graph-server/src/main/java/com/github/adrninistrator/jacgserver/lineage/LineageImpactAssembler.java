@@ -111,16 +111,18 @@ public final class LineageImpactAssembler {
         }
         Map<String, Integer> statementCounts = new TreeMap<>();
         int statementCount = 0;
+        List<Map<String, Object>> statementDetails = new ArrayList<>();
         for (String key : scan.index.keys()) {
             int c = key.indexOf(':');
             for (Map<String, Object> detail : sqlDetails(ctx.sqlService, key + "()")) {
                 statementCount++;
+                statementDetails.add(detail);
                 statementCounts.merge(String.valueOf(detail.get("parseStatus")), 1, Integer::sum);
             }
         }
         result.put("serviceName", ctx.serviceName);
         result.put("sqlDialect", ctx.dialect.name());
-        result.put("sqlScan", map("archives", scan.archives, "xmlFiles", scan.xmlFiles, "mapperFiles", scan.mapperFiles, "sqlCount", scan.sqlCount, "statementCount", statementCount, "sqlVariantCount", scan.sqlCount, "statementStatusCounts", statementCounts, "statusCounts", counts, "nonSuccessSqlDetails", failed, "warnings", scan.warnings));
+        result.put("sqlScan", map("archives", scan.archives, "xmlFiles", scan.xmlFiles, "mapperFiles", scan.mapperFiles, "sqlCount", scan.sqlCount, "statementCount", statementCount, "sqlVariantCount", scan.sqlCount, "statementStatusCounts", statementCounts, "statementDetails", statementDetails, "statusCounts", counts, "nonSuccessSqlDetails", failed, "warnings", scan.warnings));
         result.put("impactSummary", map("apis", apis, "apiEndpoints", apiEndpoints, "tables", tableList, "procedures", procedures, "unresolvedResources", unresolved, "sqlEvidence", evidence));
     }
 }
