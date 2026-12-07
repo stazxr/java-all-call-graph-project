@@ -191,16 +191,33 @@ public class LineageVisualController {
     }
 
     @GetMapping("/query")
-    public synchronized Map<String, Object> query(@RequestParam("projectId") String id, @RequestParam("execId") String execId, @RequestParam("method") String method, @RequestParam(value = "depth", defaultValue = "15") int depth) throws IOException {
+    public Map<String, Object> query(@RequestParam("projectId") String id, @RequestParam("execId") String execId, @RequestParam("method") String method, @RequestParam(value = "depth", defaultValue = "15") int depth) throws IOException {
+        long entered = System.nanoTime();
+        synchronized (this) {
+        long start = System.nanoTime(), stage = start;
+        Map<String, Object> timing = new LinkedHashMap<>();
+        timing.put("controllerLockWaitMs", elapsed(entered));
         Snapshot p = expected(id, execId);
+        timing.put("snapshotMs", elapsed(stage));
+        stage = System.nanoTime();
         if (depth < 1 || depth > 50) throw new IllegalArgumentException("Depth must be 1-50");
         List<Map<String, Object>> a = service.searchDirectory(p.up, method), b = service.searchDirectory(p.down, method);
         if (a.size() != 1 || b.size() != 1 || !Objects.equals(a.get(0).get("methodHash"), b.get(0).get("methodHash")) || !Objects.equals(a.get(0).get("returnType"), b.get(0).get("returnType")))
             throw new IllegalArgumentException("请选择唯一方法并确认上下游模板一致");
+        timing.put("methodLookupMs", elapsed(stage));
+        stage = System.nanoTime();
+        CachedScan previous = sqlCache.get(p.id);
         CachedScan cached = scan(p, false);
+        timing.put("sqlCacheMs", elapsed(stage));
+        timing.put("sqlCacheHit", previous == cached);
+        stage = System.nanoTime();
         ServiceLineageContext context = new ServiceLineageContext(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, cached.scan, p.resourcesLocation);
         context.reuseReport(cached.report);
+        timing.put("contextMs", elapsed(stage));
+        stage = System.nanoTime();
         Map<String, Object> result = service.query(context, (String) a.get(0).get("signature"), depth);
+        timing.put("serviceMs", elapsed(stage));
+        stage = System.nanoTime();
         verify(p);
         result.put("scanMode", p.scanMode);
         result.put("nativeNestedPaths", cached.paths);
@@ -209,8 +226,16 @@ public class LineageVisualController {
         result.put("nestedScanDetails", context.sqlService.scanResult().nestedScanDetails);
         result.put("projectId", id);
         result.put("analysisExecId", p.execId);
+        timing.put("verifyAndResponseMs", elapsed(stage));
+        timing.put("serverMs", elapsed(entered));
+        timing.put("serviceStages", result.remove("serviceTiming"));
+        result.put("performance", timing);
+        LOG.info("Lineage performance projectId={} execId={} depth={} timing={}", id, execId, depth, timing);
         return result;
+        }
     }
+
+    private static long elapsed(long start) { return (System.nanoTime() - start) / 1000000L; }
 
     // Access under the existing controller monitor; at most two project indexes.
     private final Map<String, CachedScan> sqlCache = new LinkedHashMap<>(4, 0.75f, true);

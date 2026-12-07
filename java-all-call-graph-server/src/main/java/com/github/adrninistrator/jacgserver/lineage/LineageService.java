@@ -84,32 +84,52 @@ public class LineageService {
     }
 
     public Map<String, Object> queryDirectories(String up, String down, String signature, int depth) {
-        Map<String, Object> result = queryInternal(up, down, signature, depth, null);
+        Map<String, Object> result = queryInternal(up, down, signature, depth, null, new LinkedHashMap<>());
         ResourceLineageIntegration.attach(result, down, engine);
         return result;
     }
 
     public synchronized Map<String, Object> query(ServiceLineageContext context, String signature, int depth) {
-        Map<String, Object> result = queryInternal(context.upDir, context.downDir, signature, depth, context.sqlService);
+        Map<String, Object> timing = new LinkedHashMap<>();
+        long stage = System.nanoTime();
+        Map<String, Object> result = queryInternal(context.upDir, context.downDir, signature, depth, context.sqlService, timing);
+        timing.put("graphTotalMs", elapsed(stage));
+        stage = System.nanoTime();
         JdbcLineageIntegration.attach(result, context, engine);
+        timing.put("jdbcMs", elapsed(stage));
+        stage = System.nanoTime();
         LineageImpactAssembler.assemble(result, context);
+        timing.put("impactMs", elapsed(stage));
+        stage = System.nanoTime();
         ResourceLineageIntegration.attach(result, context.downDir, engine, context.properties);
+        timing.put("resourceMs", elapsed(stage));
+        result.put("serviceTiming", timing);
         result.put("resourcesLocation", context.resourcesLocation);
         return result;
     }
 
-    private Map<String, Object> queryInternal(String up, String down, String signature, int depth, SqlLineageService independent) {
+    private Map<String, Object> queryInternal(String up, String down, String signature, int depth, SqlLineageService independent, Map<String, Object> timing) {
+        long stage = System.nanoTime();
         if (depth < 1 || depth > 50) throw new IllegalArgumentException("深度范围 1-50");
         List<Map<String, Object>> matches = searchDirectory(up, signature);
         if (matches.size() != 1) throw new IllegalArgumentException("方法不存在或存在重载，请先搜索并选择完整签名");
         String exact = (String) matches.get(0).get("signature");
         if (searchDirectory(down, exact).size() != 1) throw new IllegalStateException("上下游模板方法不一致");
         List<String> warnings = new ArrayList<>();
-        Map<String, Object> result = map("target", exact, "maxDepth", depth, "warnings", warnings, "upstream", direction(up, exact, true, depth, warnings, independent), "downstream", direction(down, exact, false, depth, warnings, independent));
+        timing.put("lookupMs", elapsed(stage));
+        stage = System.nanoTime();
+        Map<String, Object> upstream = direction(up, exact, true, depth, warnings, independent);
+        timing.put("upstreamMs", elapsed(stage));
+        stage = System.nanoTime();
+        Map<String, Object> downstream = direction(down, exact, false, depth, warnings, independent);
+        timing.put("downstreamMs", elapsed(stage));
+        Map<String, Object> result = map("target", exact, "maxDepth", depth, "warnings", warnings, "upstream", upstream, "downstream", downstream);
         warnings.add("静态分析候选路径；受模板过滤、深度及数量限制影响，不保证完整。Feign 不跨服务。");
         if (independent == null) warnings.add("旧接口：SQL 仅返回首条已解析 XML SQL；未启用 JDBC 血缘。");
         return result;
     }
+
+    private static long elapsed(long start) { return (System.nanoTime() - start) / 1000000L; }
 
     private Map<String, Object> direction(String dir, String signature, boolean up, int depth, List<String> warnings, SqlLineageService independent) {
         Map<String, ? extends List<? extends MethodCallLineData>> graphs = engine.run(dir, signature, up, depth);

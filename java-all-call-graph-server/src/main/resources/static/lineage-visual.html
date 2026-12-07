@@ -592,6 +592,7 @@ select {
         for (const id of ['method', 'file']) grow($(id))
     });
     $('locate').onclick = () => work(async () => {
+        const locateStarted = performance.now();
         options([]);
         let rows;
         if ($('mode').value === 'method') {
@@ -622,7 +623,7 @@ select {
         }
         options(rows);
         if (!rows.length) { noMethod(); return; }
-        if (rows.length === 1) await query(); else showStatus('info', '找到 ' + rows.length + ' 个候选方法', ['请选择具体方法签名，再点击「分析所选方法」。']);
+        if (rows.length === 1) await query(performance.now() - locateStarted); else showStatus('info', '找到 ' + rows.length + ' 个候选方法', ['请选择具体方法签名，再点击「分析所选方法」。']);
     });
     $('query').onclick = () => work(query);
 
@@ -643,12 +644,24 @@ select {
         return showStatus('warning', d.failed ? '血缘分析完成，存在解析失败的 SQL' : '血缘分析完成，存在未完整解析的 SQL', lines);
     }
 
-    async function query() {
+    async function query(locateMs = 0) {
         if (!$('candidate').value) throw Error('请先定位方法');
         showStatus('info', '方法定位成功，正在分析血缘…');
+        const started = performance.now();
         const result = await req('query', {method: $('candidate').value, depth: $('depth').value});
+        const received = performance.now();
         render(result);
-        showSqlQueryStatus(result);
+        const finished = performance.now();
+        result.clientPerformance = {locateMs: Math.round(locateMs), requestMs: Math.round(received - started), renderMs: Math.round(finished - received), totalMs: Math.round(finished - started + locateMs)};
+        const st = showSqlQueryStatus(result), cp = result.clientPerformance, bp = result.performance || {}, sp = bp.serviceStages || {};
+        el('span', ' · 总耗时：' + (cp.totalMs / 1000).toFixed(3) + ' 秒' + (typeof bp.sqlCacheHit === 'boolean' ? ' · SQL 缓存' + (bp.sqlCacheHit ? '命中' : '未命中') : ''), st);
+        const details = el('details', '', st);
+        el('summary', '查看耗时明细', details);
+        const rows = [['方法定位（前端）', cp.locateMs], ['接口请求及 JSON 解码', cp.requestMs], ['前端同步渲染', cp.renderMs], ['后端总耗时（含锁等待）', bp.serverMs], ['Controller 锁等待', bp.controllerLockWaitMs], ['项目快照校验', bp.snapshotMs], ['方法匹配', bp.methodLookupMs], ['SQL 缓存获取或扫描', bp.sqlCacheMs], ['上下文初始化', bp.contextMs], ['血缘服务总耗时', bp.serviceMs], ['服务内方法匹配', sp.lookupMs], ['上游调用链及元数据', sp.upstreamMs], ['下游调用链及元数据', sp.downstreamMs], ['JDBC 识别', sp.jdbcMs], ['SQL 影响组装', sp.impactMs], ['其他资源识别', sp.resourceMs], ['结果校验及组装', bp.verifyAndResponseMs]];
+        for (const [label, ms] of rows) if (Number.isFinite(ms)) el('p', label + '：' + ms + ' ms', details);
+        const count = key => ['upstream','downstream'].reduce((n,k)=>n+(result[k]?.[key]?.length || 0),0);
+        el('p', '原始调用链节点：' + count('nodes') + '；边：' + count('edges') + '（上下游分别计数）', details);
+        el('p', '各层耗时包含关系，不应直接相加；前端渲染不含浏览器最终绘制。', details);
 
     }
 
