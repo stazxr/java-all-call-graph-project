@@ -310,6 +310,12 @@ section, .workspace > * {
     overflow: auto
 }
 
+#status[data-tone] { margin-top: 10px; padding: 10px 14px; border: 1px solid #dce2e8; border-radius: 6px; background: #f5f7fa; color: #475569; }
+#status[data-tone="warning"] { background: #fffbeb; border-color: #e9ce93; color: #92400e; }
+#status[data-tone="error"] { background: #fef2f2; border-color: #fecaca; color: #b42318; }
+#status[data-tone="info"] { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+#status[data-tone="success"] { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+#status p { margin: 5px 0; }
 #status details {
     margin-top: 8px
 }
@@ -449,17 +455,33 @@ select {
         for (const id of ['metrics', 'graph', 'resources', 'warnings', 'detail']) $(id).replaceChildren()
     }
 
+    function showStatus(tone, title, lines = []) {
+        const st = $('status');
+        st.dataset.tone = tone;
+        st.replaceChildren();
+        el('strong', title, st);
+        for (const line of lines) el('p', line, st);
+        return st;
+    }
+    function noMethod() {
+        return showStatus('warning', '未找到匹配的方法', [
+            '当前项目的静态分析结果中未找到：' + $('method').value.trim(),
+            '1. 检查完整类名及方法名是否正确。',
+            '2. 确认新增代码已重新编译打包，且项目指向最新 JAR。',
+            '3. 确认已使用最新 JAR 完成静态分析。',
+            '4. 检查 JavaCG2 Class / Method 及归档过滤规则是否排除了该方法。',
+            '检查后再次点击「定位并分析」。'
+        ]);
+    }
     async function work(fn) {
         $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = true;
         for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = true;
-        $('status').textContent = '正在查询静态分析数据…';
+        showStatus('info', '正在查询静态分析数据…');
         clear();
         try {
             await fn();
-            $('status').textContent = '完成'
         } catch (e) {
-            const st = $('status');
-            st.textContent = e.message;
+            const st = showStatus(e.locateResult ? 'warning' : 'error', e.locateResult ? '未找到可查询的源码方法' : '查询失败', [e.message]);
             if (e.locateResult) {
                 const r = e.locateResult;
                 for (const m of r.changedMethods || []) {
@@ -474,7 +496,8 @@ select {
             }
         } finally {
             for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
-            $('locate').disabled = $('query').disabled = !ready;
+            $('locate').disabled = !ready;
+            $('query').disabled = !ready || !$('candidate').value;
             $('projectSelect').disabled = $('refreshProject').disabled = false
         }
     }
@@ -498,7 +521,8 @@ select {
         $('candidate').replaceChildren();
         candidatePreview();
         clear();
-        $('status').textContent = '请重新定位'
+        $('query').disabled = true;
+        showStatus('neutral', ready ? '查询条件已修改，请点击「定位并分析」' : '请先完成项目配置及静态分析')
     }
 
     $('mode').onchange = () => {
@@ -532,7 +556,20 @@ select {
     $('locate').onclick = () => work(async () => {
         options([]);
         let rows;
-        if ($('mode').value === 'method') rows = await req('methods', {method: $('method').value.trim()}); else {
+        if ($('mode').value === 'method') {
+            const method = $('method').value.trim();
+            if (!method || !/^[^:\s]+:[^:\s]+/.test(method)) {
+                showStatus('warning', '请输入正确的方法查询条件', ['格式：完整类名:方法名，例如 demo.lineage.controller.ComplexSqlScenarioController:join']);
+                return;
+            }
+            showStatus('info', '正在定位方法，请稍候…');
+            rows = await req('methods', {method});
+        } else {
+            if (!$('file').value.trim() || !Number.isInteger(Number($('line').value)) || Number($('line').value) < 1) {
+                showStatus('warning', '请输入 Java 文件相对路径及有效行号');
+                return;
+            }
+            showStatus('info', '正在定位源码方法，请稍候…');
             const r = await req('locate', {
                 file: $('file').value.trim(),
                 line: $('line').value,
@@ -546,14 +583,16 @@ select {
             }
         }
         options(rows);
-        if (!rows.length) throw Error('未找到方法，请输入完整类名');
-        if (rows.length === 1) await query(); else el('p', '存在多个候选，请选择方法后点击分析。', $('detail'))
+        if (!rows.length) { noMethod(); return; }
+        if (rows.length === 1) await query(); else showStatus('info', '找到 ' + rows.length + ' 个候选方法', ['请选择具体方法签名，再点击「分析所选方法」。']);
     });
     $('query').onclick = () => work(query);
 
     async function query() {
         if (!$('candidate').value) throw Error('请先定位方法');
-        render(await req('query', {method: $('candidate').value, depth: $('depth').value}))
+        showStatus('info', '方法定位成功，正在分析血缘…');
+        render(await req('query', {method: $('candidate').value, depth: $('depth').value}));
+        showStatus('success', '血缘分析完成')
     }
 
     function svg(tag, attrs, parent) {
@@ -1074,13 +1113,15 @@ select {
             ready = c.ready;
             activeExec = c.execId || null;
             $('project').textContent = (c.name || c.projectId) + ' · ' + c.dialect + ' · ' + (ready ? '分析批次 ' + c.execId + ' · ' + (c.sourceReady ? '源码已配置' : '源码未就绪') : '不可查询：' + c.message) + ' · 源码根目录：' + (c.sourceRoot || '未配置');
-            $('status').textContent = ready ? '请选择查询方式' : '请先完成项目配置及静态分析';
+            showStatus(ready ? 'neutral' : 'warning', ready ? '请输入查询条件，点击「定位并分析」' : '请先完成项目配置及静态分析');
         } catch (e) {
             $('project').textContent = e.message;
             $('visualSummary').textContent = '配置读取失败';
+            showStatus('error', '项目配置读取失败', [e.message]);
         } finally {
             for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = false;
-            $('locate').disabled = $('query').disabled = !ready;
+            $('locate').disabled = !ready;
+            $('query').disabled = !ready || !$('candidate').value;
             $('projectSelect').disabled = $('refreshProject').disabled = false
         }
     }
@@ -1113,6 +1154,7 @@ select {
         } catch (e) {
             $('project').textContent = e.message;
             $('visualSummary').textContent = '配置读取失败';
+            showStatus('error', '项目配置读取失败', [e.message]);
             $('projectSelect').disabled = $('refreshProject').disabled = false
         }
     }
