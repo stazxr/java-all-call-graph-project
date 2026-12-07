@@ -9,12 +9,6 @@ import java.util.*;
 
 import static com.github.adrninistrator.jacgserver.lineage.LineageService.map;
 
-/*
--Dlineage.upDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
--Dlineage.downDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4er"
--Dlineage.jdbc.demoJar="D:/jacg/lineage-test-demo-1.0.0.jar"
--Dlineage.mixed.result=target/lineage-mixed-acceptance.json
- */
 /**
  * Integrate only execution points visible in the downstream graph.
  */
@@ -103,6 +97,6 @@ final class JdbcLineageIntegration {
     }
 
     private static boolean jdbc(String m) {
-        return m != null && (m.startsWith("java.sql.Statement:") || m.startsWith("java.sql.PreparedStatement:") || m.startsWith("java.sql.CallableStatement:"));
+        return JdbcExtractor.isJdbcCall(m);
     }
 }

@@ -18,6 +18,27 @@ public final class JdbcExtractor {
         return c.method.startsWith("java.sql.Statement:") || c.method.startsWith("java.sql.PreparedStatement:") || c.method.startsWith("java.sql.CallableStatement:");
     }
 
+    private static final Set<String> SPRING_OWNERS = new HashSet<>(Arrays.asList(
+            "org.springframework.jdbc.core.JdbcTemplate",
+            "org.springframework.jdbc.core.JdbcOperations",
+            "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate",
+            "org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations"));
+    private static final Set<String> SPRING_METHODS = new HashSet<>(Arrays.asList(
+            "query", "queryForList", "queryForObject", "queryForMap", "queryForRowSet",
+            "queryForStream", "update", "batchUpdate", "execute"));
+
+    public static boolean springExecution(String method) {
+        if (method == null) return false;
+        int colon = method.indexOf(':'), paren = method.indexOf('(');
+        return colon > 0 && paren > colon && SPRING_OWNERS.contains(method.substring(0, colon))
+                && SPRING_METHODS.contains(method.substring(colon + 1, paren));
+    }
+
+    public static boolean isJdbcCall(String method) {
+        return method != null && (springExecution(method) || method.startsWith("java.sql.Statement:")
+                || method.startsWith("java.sql.PreparedStatement:") || method.startsWith("java.sql.CallableStatement:"));
+    }
+
     private static boolean prepare(Call c) {
         return c.method.startsWith("java.sql.Connection:prepareStatement(java.lang.String") || c.method.startsWith("java.sql.Connection:prepareCall(java.lang.String");
     }
@@ -85,6 +106,13 @@ public final class JdbcExtractor {
         Set<String> uncertain = new HashSet<>();
         for (Call c : calls) {
             if (seen.put(c.id, c) != null) throw new IllegalArgumentException("Duplicate call ID " + c.id);
+            if (springExecution(c.method)) {
+                // Only scalar String SQL in argument 1; callbacks and String[] are not SQL strings.
+                if (c.method.substring(c.method.indexOf('(')).startsWith("(java.lang.String,")
+                        || c.method.endsWith("(java.lang.String)")) emit(r, c, c, resolver);
+                else r.warn(c, "SPRING_JDBC_OVERLOAD_UNSUPPORTED");
+                continue;
+            }
             if (!statement(c)) continue;
             String n = name(c), key = c.receiver.identity();
             if (n.equals("addBatch")) {

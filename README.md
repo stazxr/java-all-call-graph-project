@@ -498,6 +498,8 @@ SQL 方言用于指定血缘分析引擎解析业务 SQL 时采用的数据库�
 | MYSQL | MySQL SQL 语法解析 | 默认选项，适用于 MySQL 业务系统 |
 | GAUSS | Gauss 类数据库 SQL 语法解析 | 根据业务数据库类型选择，具体语法覆盖以实际解析结果为准 |
 
+![SQL 血缘解析框架](docs/images/lineage-jg-01.png)
+
 #### 5.2.1 与 JACG 分析数据库的区别
 
 SQL 方言与 JACG 分析数据库属于两个不同的配置概念。

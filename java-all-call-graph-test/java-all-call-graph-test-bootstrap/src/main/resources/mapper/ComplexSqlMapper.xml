@@ -2,17 +2,62 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="demo.lineage.mapper.ComplexSqlMapper">
     <sql id="columns">o.id, o.amount</sql>
-    <select id="join" resultType="map">SELECT u.id, SUM(o.amount) total FROM demo_user u JOIN demo_order o ON o.user_id=u.id LEFT JOIN demo_order_item i ON i.order_id=o.id GROUP BY u.id HAVING SUM(o.amount)>0</select>
-    <select id="subquery" resultType="map">SELECT u.id FROM demo_user u WHERE EXISTS (SELECT 1 FROM demo_order o WHERE o.user_id=u.id AND o.id IN (SELECT order_id FROM demo_order_item))</select>
-    <select id="union" resultType="map">SELECT user_id FROM demo_order UNION ALL SELECT user_id FROM demo_order_history</select>
-    <select id="cte" resultType="map">WITH totals AS (SELECT user_id, SUM(amount) total FROM demo_order GROUP BY user_id) SELECT u.id,t.total FROM demo_user u JOIN totals t ON t.user_id=u.id</select>
-    <select id="derived" resultType="map">SELECT t.user_id FROM (SELECT user_id, MAX(amount) max_amount FROM demo_order GROUP BY user_id) t JOIN demo_user u ON u.id=t.user_id</select>
-    <insert id="insertSelect">INSERT INTO demo_order_history(id,user_id,amount) SELECT id,user_id,amount FROM demo_order WHERE amount > 0</insert>
-    <update id="updateJoin">UPDATE demo_order o JOIN demo_user u ON u.id=o.user_id SET o.amount=o.amount+1 WHERE u.id=#{id}</update>
-    <delete id="deleteExists">DELETE FROM demo_order_item WHERE EXISTS (SELECT 1 FROM demo_order o WHERE o.id=demo_order_item.order_id AND o.user_id=#{id})</delete>
-    <insert id="upsert">INSERT INTO demo_user(id,user_name) VALUES(#{id},#{name}) ON DUPLICATE KEY UPDATE user_name=VALUES(user_name)</insert>
-    <select id="dynamic" resultType="map">SELECT <include refid="columns"/> FROM demo_order o <where><if test="id != null">o.user_id=#{id}</if><choose><when test="name != null">AND EXISTS (SELECT 1 FROM demo_user u WHERE u.id=o.user_id AND u.user_name=#{name})</when><otherwise>AND o.amount > 0</otherwise></choose><if test="ids != null and ids.size() > 0">AND o.id IN <foreach collection="ids" item="v" open="(" close=")" separator=",">#{v}</foreach></if></where></select>
-    <update id="dynamicUpdate">UPDATE demo_user <set><if test="name != null">user_name=#{name},</if>id=id</set> WHERE id=#{id}</update>
-    <select id="dynamicTable" resultType="map">SELECT id FROM ${table} WHERE id=#{id}</select>
-    <select id="window" resultType="map">SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY amount DESC) rn FROM demo_order</select>
+    <select id="join" resultType="map">SELECT u.id, SUM(o.amount) total FROM demo_user u JOIN demo_order o ON
+        o.user_id=u.id LEFT JOIN demo_order_item i ON i.order_id=o.id GROUP BY u.id HAVING SUM(o.amount)>0
+    </select>
+    <select id="subquery" resultType="map">SELECT u.id FROM demo_user u WHERE EXISTS (SELECT 1 FROM demo_order o WHERE
+        o.user_id=u.id AND o.id IN (SELECT order_id FROM demo_order_item))
+    </select>
+    <select id="union" resultType="map">SELECT user_id FROM demo_order UNION ALL SELECT user_id FROM
+        demo_order_history
+    </select>
+    <select id="cte" resultType="map">
+        WITH totals AS (
+            SELECT user_id, SUM(amount) total FROM demo_order GROUP BY user_id
+        ) SELECT u.id,t.total FROM demo_user u JOIN totals t ON t.user_id=u.id
+    </select>
+    <select id="derived" resultType="map">
+        SELECT t.user_id FROM (
+            SELECT user_id, MAX(amount) max_amount FROM demo_order GROUP BY user_id
+        ) t JOIN demo_user u ON u.id=t.user_id
+    </select>
+    <insert id="insertSelect">INSERT INTO demo_order_history(id,user_id,amount) SELECT id,user_id,amount FROM demo_order
+        WHERE amount > 0
+    </insert>
+    <update id="updateJoin">UPDATE demo_order o JOIN demo_user u ON u.id=o.user_id SET o.amount=o.amount+1 WHERE
+        u.id=#{id}
+    </update>
+    <delete id="deleteExists">DELETE FROM demo_order_item WHERE EXISTS (SELECT 1 FROM demo_order o WHERE
+        o.id=demo_order_item.order_id AND o.user_id=#{id})
+    </delete>
+    <insert id="upsert">INSERT INTO demo_user(id,user_name) VALUES(#{id},#{name}) ON DUPLICATE KEY UPDATE
+        user_name=VALUES(user_name)
+    </insert>
+    <select id="dynamic" resultType="map">SELECT
+        <include refid="columns"/>
+        FROM demo_order o
+        <where>
+            <if test="id != null">o.user_id=#{id}</if>
+            <choose>
+                <when test="name != null">AND EXISTS (SELECT 1 FROM demo_user u WHERE u.id=o.user_id AND
+                    u.user_name=#{name})
+                </when>
+                <otherwise>AND o.amount > 0</otherwise>
+            </choose>
+            <if test="ids != null and ids.size() > 0">AND o.id IN
+                <foreach collection="ids" item="v" open="(" close=")" separator=",">#{v}</foreach>
+            </if>
+        </where>
+    </select>
+    <update id="dynamicUpdate">UPDATE demo_user
+        <set><if test="name != null">user_name=#{name},</if>id=id
+        </set>
+        WHERE id=#{id}
+    </update>
+    <select id="dynamicTable" resultType="map">
+        SELECT id FROM ${table} WHERE id=#{id}
+    </select>
+    <select id="window" resultType="map">
+        SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY amount DESC) rn FROM demo_order
+    </select>
 </mapper>

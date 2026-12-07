@@ -311,6 +311,12 @@ section, .workspace > * {
 }
 
 #status[data-tone] { margin-top: 10px; padding: 10px 14px; border: 1px solid #dce2e8; border-radius: 6px; background: #f5f7fa; color: #475569; }
+.sql-diagnostic { margin: 10px 0; padding: 10px 14px; border: 1px solid #e9ce93; border-radius: 6px; background: #fffbeb; color: #92400e; }
+.diagnostic-ok { color: #16733b; }
+.diagnostic-warn { color: #92400e; }
+#warnings details { margin: 10px 0; }
+#warnings details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
+#warnings .diagnostic-location { margin: 12px 0; }
 #status[data-tone="warning"] { background: #fffbeb; border-color: #e9ce93; color: #92400e; }
 #status[data-tone="error"] { background: #fef2f2; border-color: #fecaca; color: #b42318; }
 #status[data-tone="info"] { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
@@ -588,11 +594,30 @@ select {
     });
     $('query').onclick = () => work(query);
 
+    function sqlDiagnostics(r) {
+        const details = (r.impactSummary?.sqlEvidence || []).map(e => e.detail || {});
+        const provider = details.filter(d => (d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED')).length;
+        const partial = details.filter(d => d.parseStatus === 'PARTIAL').length;
+        const failed = details.filter(d => d.parseStatus === 'FAILED').length;
+        return {provider, partial, failed, details: details.filter(d => d.parseStatus === 'PARTIAL' || d.parseStatus === 'FAILED' || (d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED'))};
+    }
+
+    function showSqlQueryStatus(r) {
+        const d = sqlDiagnostics(r);
+        if (!d.details.length) return showStatus('success', '血缘分析完成');
+        const lines = ['当前查询 SQL 证据：部分解析 ' + d.partial + ' 条，解析失败 ' + d.failed + ' 条。'];
+        if (d.provider) lines.push('检测到 MyBatis Provider SQL（' + d.provider + ' 条证据），当前版本暂不支持还原 Provider 方法生成的 SQL。');
+        lines.push('数据库表影响可能不完整；数据库表为 0 不代表没有数据库访问。请查看下方「分析边界与未解析诊断」。');
+        return showStatus('warning', d.failed ? '血缘分析完成，存在解析失败的 SQL' : '血缘分析完成，存在未完整解析的 SQL', lines);
+    }
+
     async function query() {
         if (!$('candidate').value) throw Error('请先定位方法');
         showStatus('info', '方法定位成功，正在分析血缘…');
-        render(await req('query', {method: $('candidate').value, depth: $('depth').value}));
-        showStatus('success', '血缘分析完成')
+        const result = await req('query', {method: $('candidate').value, depth: $('depth').value});
+        render(result);
+        showSqlQueryStatus(result);
+
     }
 
     function svg(tag, attrs, parent) {
@@ -677,7 +702,8 @@ select {
                 for (const w of ev.warnings || []) el('p', '诊断：' + w, p);
             } else {
                 if (d.source) el('p', '来源：' + d.source, p);
-                if (d.parseStatus) el('p', '解析状态：' + d.parseStatus, p);
+                if (d.parseStatus) el('p', '解析状态：' + d.parseStatus + ({PARTIAL:'（部分解析）', FAILED:'（解析失败）', SUCCESS:'（解析成功）'}[d.parseStatus] || ''), p);
+                if ((d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED')) el('p', 'MyBatis Provider SQL 暂不支持还原，数据库表影响可能不完整。', p);
                 for (const [name, ops] of Object.entries(d.tables || {})) el('p', '表：' + name + ' · ' + ops.join(' / '), p);
                 for (const name of d.procedures || []) el('p', '存储过程：' + name, p);
                 if (d.sql) el('pre', d.sql, p);
@@ -983,7 +1009,20 @@ select {
         if (nodes.size === 1) el('p', '当前查询范围内未发现可展示的API 或下游数据库资源。', $('detail'));
         $('viewport').scrollTop = 0;
         $('viewport').scrollLeft = 0;
-        if (r.resourcesLocation) el('pre', '本次配置目录：' + JSON.stringify(r.resourcesLocation, null, 2), $('warnings'));
+        if (r.resourcesLocation) {
+            const loc = r.resourcesLocation;
+            const panel = el('div', '', $('warnings'));
+            panel.className = 'diagnostic-location';
+            const count = Array.isArray(loc.diagnostics) ? loc.diagnostics.length : 0;
+            const resolved = loc.status === 'RESOLVED';
+            const states = {NOT_FOUND:'未找到资源目录', AMBIGUOUS:'存在多个候选目录，请手动指定', INVALID:'配置目录无效', ERROR:'目录访问或定位异常'};
+            const label = el('strong', resolved ? '源码配置目录定位成功' : '源码配置目录：' + (states[loc.status] || '尚未获得明确定位结果'), panel);
+            label.className = resolved && !count ? 'diagnostic-ok' : 'diagnostic-warn';
+            if (resolved) el('span', count ? ' · 存在 ' + count + ' 条定位诊断信息' : ' · 未发现目录定位异常', panel);
+            const more = el('details', '', panel);
+            el('summary', '查看源码配置目录定位详情', more);
+            el('pre', JSON.stringify(loc, null, 2), more);
+        }
         const scan = r.sqlScan || {};
         const modules = r.nestedScanDetails || [];
         el('p', '扫描模式：' + (r.scanMode || '未知') + '；发现 ' + modules.length + ' 个嵌套模块，选中 ' + modules.filter(x => x.selected).length + ' 个（选中不等于解析成功）', $('scanStats'));
@@ -1062,9 +1101,33 @@ select {
             const td = el('td', '当前方法没有汇总到资源', tr);
             td.colSpan = 3;
         }
+        const sqlDiag = sqlDiagnostics(r);
+        if (sqlDiag.details.length) {
+            const panel = el('div', '', $('warnings'));
+            panel.className = 'sql-diagnostic';
+            el('strong', '当前查询 SQL 解析诊断', panel);
+            el('p', '部分解析：' + sqlDiag.partial + ' 条；解析失败：' + sqlDiag.failed + ' 条（按 SQL 证据统计）。', panel);
+            if (sqlDiag.provider) el('p', 'MyBatis Provider SQL 暂不支持还原（' + sqlDiag.provider + ' 条证据）。数据库表影响可能不完整。', panel);
+            el('p', '数据库表为 0 不代表没有数据库访问。', panel);
+            if (sqlDiag.provider) el('p', '诊断代码：PROVIDER_SQL_UNRESOLVED', panel);
+            const more = el('details', '', panel);
+            el('summary', '查看未完整解析的 SQL 原始证据（' + sqlDiag.details.length + ' 条）', more);
+            for (const d of sqlDiag.details) el('pre', JSON.stringify(d, null, 2), more);
+        } else {
+            const panel = el('div', '', $('warnings'));
+            const hasSql = (s.sqlEvidence || []).length > 0;
+            el('strong', hasSql ? '当前查询未发现 SQL 解析异常' : '当前查询未发现 SQL 证据', panel).className = hasSql ? 'diagnostic-ok' : '';
+            el('p', '部分解析：0 条；解析失败：0 条（按 SQL 证据统计）。', panel);
+        }
         for (const w of r.warnings || []) el('p', w, $('warnings'));
-        for (const u of s.unresolvedResources || []) el('pre', JSON.stringify(u, null, 2), $('warnings'));
-        if (!(s.unresolvedResources || []).length) el('p', '当前查询未报告未解析资源（不代表完整覆盖）。', $('warnings'))
+        const unresolved = s.unresolvedResources || [];
+        if (unresolved.length) {
+            const panel = el('div', '', $('warnings'));
+            el('p', '当前查询存在 ' + unresolved.length + ' 条未解析资源诊断（按诊断记录统计，可能与 SQL 诊断重叠）。', panel).className = 'diagnostic-warn';
+            const more = el('details', '', panel);
+            el('summary', '查看原始未解析资源诊断 JSON（' + unresolved.length + ' 条）', more);
+            for (const u of unresolved) el('pre', JSON.stringify(u, null, 2), more);
+        } else if (!sqlDiag.details.length) el('p', '当前查询未报告未解析资源（不代表完整覆盖）。', $('warnings'));
     }
 
     let ready = false, activeExec = null;

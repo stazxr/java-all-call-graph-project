@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="demo.lineage.mapper.SpecialDmlMapper">
+    <insert id="mysqlUpsertXml">INSERT INTO demo_user(id,user_name) VALUES(1,'demo') ON DUPLICATE KEY UPDATE user_name=VALUES(user_name)</insert>
+    <insert id="mysqlReplaceXml">REPLACE INTO demo_user(id,user_name) VALUES(1,'demo')</insert>
+    <insert id="mysqlIgnoreXml">INSERT IGNORE INTO demo_user(id,user_name) VALUES(1,'demo')</insert>
+    <insert id="mysqlNegativeXml">INSERT INTO demo_user(id,user_name) VALUES(1,'ON DUPLICATE KEY UPDATE')</insert>
+    <update id="gaussMergeBothXml">MERGE INTO demo_user t USING demo_user_stage s ON (t.id=s.id) WHEN MATCHED THEN UPDATE SET t.user_name=s.user_name WHEN NOT MATCHED THEN INSERT (id,user_name) VALUES (s.id,s.user_name)</update>
+    <update id="gaussMergeUpdateXml">MERGE INTO demo_user t USING demo_user_stage s ON (t.id=s.id) WHEN MATCHED THEN UPDATE SET t.user_name=s.user_name</update>
+    <update id="gaussMergeInsertXml">MERGE INTO demo_user t USING demo_user_stage s ON (t.id=s.id) WHEN NOT MATCHED THEN INSERT (id,user_name) VALUES (s.id,s.user_name)</update>
+    <update id="gaussMergeSubqueryXml">MERGE INTO demo_user t USING (SELECT id,user_name FROM demo_user_stage WHERE id IN (SELECT user_id FROM demo_order)) s ON (t.id=s.id) WHEN MATCHED THEN UPDATE SET t.user_name=s.user_name WHEN NOT MATCHED THEN INSERT (id,user_name) VALUES (s.id,s.user_name)</update>
+    <update id="gaussMergeDeleteXml">MERGE INTO demo_user t USING demo_user_stage s ON (t.id=s.id) WHEN MATCHED THEN UPDATE SET t.user_name=s.user_name DELETE WHERE (t.id=1)</update>
+    <insert id="gaussConflictUpdateXml">INSERT INTO demo_user(id,user_name) VALUES(1,'demo') ON CONFLICT (id) DO UPDATE SET user_name=EXCLUDED.user_name</insert>
+    <insert id="gaussConflictNothingXml">INSERT INTO demo_user(id,user_name) VALUES(1,'demo') ON CONFLICT (id) DO NOTHING</insert>
+</mapper>
