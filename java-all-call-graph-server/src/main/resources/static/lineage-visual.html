@@ -368,7 +368,7 @@ select {
         <div id="status" role="status"></div>
     </section>
     <div id="metrics"></div>
-    <p class="help">统计说明：上游 API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
+    <p class="help">统计说明：API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace">
         <section id="graphPanel"><h2>有效上下游血缘</h2><div id="graphLegend"></div><small>无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。SQL 证据仅为统计项。</small>
@@ -564,7 +564,7 @@ select {
     }
 
     const palette = {
-        API: ['上游 API', '#2563eb', '#eff6ff'],
+        API: ['API', '#2563eb', '#eff6ff'],
         TABLE: ['数据库表', '#16a34a', '#f0fdf4'],
         PROCEDURE: ['存储过程', '#0d9488', '#f0fdfa'],
         SQL: ['SQL 证据', '#64748b', '#f1f5f9'],
@@ -941,7 +941,7 @@ select {
             }
         }
         if (nodes.has(root)) detail(nodes.get(root));
-        if (nodes.size === 1) el('p', '当前查询范围内未发现可展示的上游 API 或下游数据库资源。', $('detail'));
+        if (nodes.size === 1) el('p', '当前查询范围内未发现可展示的API 或下游数据库资源。', $('detail'));
         $('viewport').scrollTop = 0;
         $('viewport').scrollLeft = 0;
         if (r.resourcesLocation) el('pre', '本次配置目录：' + JSON.stringify(r.resourcesLocation, null, 2), $('warnings'));
