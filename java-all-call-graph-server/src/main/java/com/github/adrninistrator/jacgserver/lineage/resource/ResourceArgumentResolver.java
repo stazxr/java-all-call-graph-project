@@ -100,7 +100,9 @@ public final class ResourceArgumentResolver {
                 } else if ("mcrci".equals(t)) {
                     found = true;
                     ret(f, Integer.parseInt(x.getTheValue()), r, depth + 1, active);
-                } else if (!"nov".equals(t)) r.warnings.add("UNSUPPORTED_ARG_TYPE:" + t);
+                // Type metadata describes the same candidate as its value/source row.
+                // It is not a competing value and must not invalidate a constant.
+                } else if (!"nov".equals(t) && !"t".equals(t)) r.warnings.add("UNSUPPORTED_ARG_TYPE:" + t);
             }
             if (!found) r.warnings.add("ARG_SOURCE_UNRESOLVED:" + id + ":" + seq);
         }
