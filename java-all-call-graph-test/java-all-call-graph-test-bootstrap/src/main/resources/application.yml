@@ -35,3 +35,6 @@ lineage:
       prefix: /E00303CTX
       version: v2
       url: http://127.0.0.1:19096
+
+liteflow:
+  rule-source: flow/lineage-demo.xml

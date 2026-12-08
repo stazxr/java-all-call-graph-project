@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<flow>
+    <chain name="lfDirect">THEN(lfRead, lfCache);</chain>
+    <chain name="lfNested">THEN(lfDirect, lfWrite);</chain>
+    <chain name="lfParallel">WHEN(lfRead, lfWrite);</chain>
+    <chain name="lfConditional">IF(lfChoice, lfRead, lfWrite);</chain>
+    <chain name="lfLifecycle">THEN(PRE(lfCache), lfRead, FINALLY(lfProcedure));</chain>
+    <chain name="lfAllResources">THEN(lfAll, lfProcedure);</chain>
+</flow>
