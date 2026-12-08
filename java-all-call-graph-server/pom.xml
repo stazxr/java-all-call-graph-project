@@ -13,7 +13,7 @@
     </parent>
 
     <artifactId>java-all-call-graph-server</artifactId>
-    <version>0.7.5.3</version>
+    <version>0.7.6</version>
     <packaging>jar</packaging>
 
     <name>java-all-call-graph-server</name>

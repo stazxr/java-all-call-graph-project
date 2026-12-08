@@ -69,7 +69,8 @@ public final class EnterpriseFeignMetadata {
                         full = resolvedUrl.trim().replaceAll("/+$", "") + joined;
                     } else if (resolvedUrl != null && resolvedServiceName != null && !resolvedServiceName.trim().isEmpty()) {
                         if ("GATEWAY".equals(entryType)) {
-                            if (targetServiceCode != null) full = "http://" + resolvedServiceName + joinPath(targetServiceCode, requestContext, apiPath);
+                            // Gateway routing is already encoded in the configured request context.
+                            full = "http://" + resolvedServiceName + joinPath(requestContext, apiPath);
                         } else full = "http://" + resolvedServiceName + apiPath;
                     }
                     requests.add(new RequestPath(requestContext, apiPath, full));

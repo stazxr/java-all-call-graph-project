@@ -166,6 +166,12 @@ svg g[role=button] {
     cursor: pointer
 }
 
+/* SVG focus outlines vary between browser engines. Use the node's own ring. */
+#graph g[data-node]:focus { outline: none; }
+#graph g[data-node]:focus > rect { stroke-width: 3; }
+#graph text { font-family: Arial, "Microsoft YaHei", sans-serif; }
+
+
 table {
     border-collapse: collapse;
     width: 100%
@@ -371,7 +377,7 @@ select {
 .raw-json .json-boolean { color: #7e22ce; }
 .raw-json .json-null { color: #64748b; font-style: italic; }
 </style>
-<header>全链路血缘分析 <small>Server V0.7.5 · JACG V4.1.2</small></header>
+<header>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
@@ -939,6 +945,29 @@ select {
         return resource ? chars.slice(0, 15).join('') + '…' + chars.slice(-11).join('') : chars.slice(0, 26).join('') + '…';
     }
 
+    // Fit using the actual SVG font metrics, not only character count.
+    function fitGraphText(text, value, middle) {
+        const chars = Array.from(String(value || ''));
+        text.textContent = chars.join('');
+        const maxWidth = 192;
+        if (typeof text.getComputedTextLength !== 'function') {
+            text.textContent = compactGraphTitle(chars.join(''), middle);
+            return;
+        }
+        try {
+            if (text.getComputedTextLength() <= maxWidth) return;
+            for (let count = chars.length - 1; count >= 0; count--) {
+                const left = middle ? Math.ceil(count * 0.58) : count;
+                const right = count - left;
+                text.textContent = chars.slice(0, left).join('') + '…' +
+                    (right ? chars.slice(-right).join('') : '');
+                if (text.getComputedTextLength() <= maxWidth) return;
+            }
+        } catch (e) {
+            text.textContent = compactGraphTitle(chars.join(''), middle);
+        }
+    }
+
     function nodeSubtitle(n, method) {
         if (n.resourceType === 'FEIGN') {
             const enterprise = n.details?.find(d => d.resourceEvidence?.resourceType === 'FEIGN')?.resourceEvidence?.feignMetadata?.enterprise;
@@ -1429,6 +1458,7 @@ select {
                 'marker-end': e.resource && b.resource ? 'url(#arr-' + paintKind(b) + ')' : 'url(#arr)'
             }, g)
         }
+        let clipIndex = 0;
         for (const n of nodes.values()) {
             const kind = nodeKind(n), issue = nodeState(n), [, color, background] = palette[paintKind(n)];
             const a = svg('g', {role: 'button', tabindex: 0, 'data-node': n.id}, g);
@@ -1443,28 +1473,36 @@ select {
                 'stroke-width': n.id === root ? 3 : issue ? 2.5 : 1.5
             }, a);
             const method = n.method || '', apiLabels = (n.details || []).filter(d => d.type === 'API').flatMap(d => apiEndpoints({apiEndpoints: d.apiEndpoints, apis: d.uris}).map(a => a.httpMethod + ' ' + a.uri)), short = graphNodeTitle(n, apiLabels);
-            svg('text', {
+            const clipId = 'graph-label-clip-' + (++clipIndex);
+            const clip = svg('clipPath', {id: clipId, clipPathUnits: 'userSpaceOnUse'}, defs);
+            svg('rect', {x: n.x - 96, y: n.y - 25, width: 192, height: 50}, clip);
+            const titleText = svg('text', {
+                'clip-path': 'url(#' + clipId + ')',
                 x: n.x,
                 y: n.y - 4,
                 'text-anchor': 'middle',
                 fill: kind === 'METHOD' ? '#475569' : color,
                 'font-size': 13,
                 'font-weight': 600
-            }, a).textContent = compactGraphTitle(short, n.resource);
-            svg('text', {
+            }, a);
+            fitGraphText(titleText, compactGraphTitle(short, n.resource), n.resource);
+            const subtitleText = svg('text', {
+                'clip-path': 'url(#' + clipId + ')',
                 x: n.x,
                 y: n.y + 15,
                 'text-anchor': 'middle',
                 fill: issue ? color : '#64748b',
                 'font-size': 11
-            }, a).textContent = issue ? palette[kind][0] + ' · ' + palette[issue][0] : nodeSubtitle(n, method);
+            }, a);
+            fitGraphText(subtitleText, issue ? palette[kind][0] + ' · ' + palette[issue][0] : nodeSubtitle(n, method), false);
             svg('title', {}, a).textContent = [...new Set([short, method, ...apiLabels].filter(Boolean))].join('\n');
             a.onclick = () => {
                 detail(n);
                 highlight(n.id)
             };
             a.onkeydown = e => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
                     detail(n);
                     highlight(n.id)
                 }

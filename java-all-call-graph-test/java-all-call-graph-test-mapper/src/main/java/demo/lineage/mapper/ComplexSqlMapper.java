@@ -4,7 +4,6 @@ import org.apache.ibatis.annotations.*;
 
 import java.util.*;
 
-@Mapper
 public interface ComplexSqlMapper {
     List<Map<String, Object>> join(@Param("id") Long id, @Param("name") String name, @Param("ids") List<Long> ids, @Param("table") String table);
 
