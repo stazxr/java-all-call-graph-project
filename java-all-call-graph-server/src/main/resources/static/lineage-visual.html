@@ -657,11 +657,15 @@ select {
         const finished = performance.now();
         result.clientPerformance = {locateMs: Math.round(locateMs), requestMs: Math.round(received - started), renderMs: Math.round(finished - received), totalMs: Math.round(finished - started + locateMs)};
         const st = showSqlQueryStatus(result), cp = result.clientPerformance, bp = result.performance || {}, sp = bp.serviceStages || {};
-        el('span', ' · 总耗时：' + (cp.totalMs / 1000).toFixed(3) + ' 秒' + (typeof bp.sqlCacheHit === 'boolean' ? ' · SQL 缓存' + (bp.sqlCacheHit ? '命中' : '未命中') : ''), st);
+        el('span', ' · 总耗时：' + (cp.totalMs / 1000).toFixed(3) + ' 秒', st);
         const details = el('details', '', st);
         el('summary', '查看耗时明细', details);
         const rows = [['方法定位（前端）', cp.locateMs], ['接口请求及 JSON 解码', cp.requestMs], ['前端同步渲染', cp.renderMs], ['后端总耗时（含锁等待）', bp.serverMs], ['Controller 锁等待', bp.controllerLockWaitMs], ['项目快照校验', bp.snapshotMs], ['方法匹配', bp.methodLookupMs], ['SQL 缓存获取或扫描', bp.sqlCacheMs], ['上下文初始化', bp.contextMs], ['血缘服务总耗时', bp.serviceMs], ['服务内方法匹配', sp.lookupMs], ['上游调用链及元数据', sp.upstreamMs], ['下游调用链及元数据', sp.downstreamMs], ['JDBC 识别', sp.jdbcMs], ['SQL 影响组装', sp.impactMs], ['其他资源识别', sp.resourceMs], ['结果校验及组装', bp.verifyAndResponseMs]];
-        for (const [label, ms] of rows) if (Number.isFinite(ms)) el('p', label + '：' + ms + ' ms', details);
+        for (const [label, ms] of rows) {
+            const cacheStatus = label === 'SQL 缓存获取或扫描' && typeof bp.sqlCacheHit === 'boolean' ? (bp.sqlCacheHit ? '缓存命中' : '缓存未命中') : '';
+            if (Number.isFinite(ms)) el('p', label + '：' + ms + ' ms' + (cacheStatus ? '（' + cacheStatus + '）' : ''), details);
+            else if (cacheStatus) el('p', label + '：' + cacheStatus, details);
+        }
         const count = key => ['upstream','downstream'].reduce((n,k)=>n+(result[k]?.[key]?.length || 0),0);
         el('p', '原始调用链节点：' + count('nodes') + '；边：' + count('edges') + '（上下游分别计数）', details);
         el('p', '各层耗时包含关系，不应直接相加；前端渲染不含浏览器最终绘制。', details);
@@ -836,13 +840,13 @@ select {
     function partialKeyLabel(ev) {
         const warnings = ev.warnings || [];
         if (warnings.some(w => w.startsWith('BATCH_KEY_NOT_EXPANDED:'))) return '批量 Key';
-        if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) return '动态拼接 Key';
-        return '动态 Key';
+        if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) return ev.resourceType === 'TDMQ' ? '动态拼接 Topic' : '动态拼接 Key';
+        return ev.resourceType === 'TDMQ' ? '动态 Topic' : '动态 Key';
     }
     function renderCompactResource(d, p, resourceNode) {
         const ev = d.resourceEvidence, call = ev.evidence || {}, rule = ev.matchedRule;
         const section = el('section', '', p); section.className = 'compact-resource';
-        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ev.resourceType === 'CRS' ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
+        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['CRS','TDMQ'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
         if (!resourceNode) el('p', ev.resourceType, section);
         const status = ev.resourceResolveStatus;
         const state = el('p', '资源解析：' + (({RESOLVED:'解析成功', UNRESOLVED:'解析失败', PARTIAL:'部分解析', NOT_APPLICABLE:'不适用'})[status] || status || '未知'), section);
@@ -859,9 +863,9 @@ select {
             else if (warnings.includes('MULTIPLE_RESOURCE_NAME_CANDIDATES')) el('p', '存在多个候选资源名称，无法唯一确定。', issue);
             else el('p', '请检查参数来源、动态取值及识别规则。', issue);
         }
-        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ev.resourceType === 'CRS' ? partialKeyLabel(ev) : '静态分析未解析')), section);
-        for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', 'Key 来源：' + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
-        for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', 'Key 来源：' + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
+        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['CRS','TDMQ'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
+        for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
+        for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
         el('p', '操作类型：' + (ev.operation ?? '未知'), section);
         const rd = el('details', '', section); el('summary', '命中规则：' + (ev.ruleId || '未知'), rd);
         if (rule) {
@@ -1265,7 +1269,7 @@ select {
             const meta = ev.feignMetadata || {};
             const resourceName = ev.resourceName;
             const operation = ev.operation || '';
-            const fallback = type === 'CRS' && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
+            const fallback = ['CRS','TDMQ'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
             const displayName = resourceName || fallback;
             const id = 'middleware:' + type + ':' + String(anchorId) + ':' + index;
             const nodeDetails = [{
@@ -1475,7 +1479,7 @@ select {
             const fm = ev.feignMetadata || {};
             const name = ev.resourceName ||
                 
-                (type === 'CRS' && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+                (['CRS','TDMQ'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
             const operation = ev.operation || '操作未解析';
             const status = ev.resourceResolveStatus || '解析状态未知';
             const tr = el('tr', '', table);

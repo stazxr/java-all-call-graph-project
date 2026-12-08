@@ -126,4 +126,53 @@ class ResourceArgumentMetadataTest {
         assertNull(evidence(r).resourceName);
         assertTrue(r.warnings.contains("STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()"));
     }
+    private List<Integer> longPath(int length) {
+        List<Integer> path = new ArrayList<>();
+        for (int i = 1; i <= length; i++) {
+            call(i, "m" + (i - 1), "m" + i);
+            path.add(i);
+        }
+        return path;
+    }
+    @Test void longPathConstant() {
+        List<Integer> path = longPath(50);
+        List<WriteDbData4MethodCallInfo> rows = Collections.singletonList(value(0,"topic-fixed"));
+        when(info.queryMethodCallInfo(50)).thenReturn(rows);
+        ResourceArgumentResolver.Resolution r = resolver.resolve("m0",path,1);
+        assertEquals(Collections.singleton("topic-fixed"),r.values);
+        assertTrue(r.warnings.isEmpty());
+    }
+    @Test void pathTooLong() {
+        List<Integer> path = new ArrayList<>();
+        for (int i = 1; i <= 51; i++) path.add(i);
+        assertTrue(resolver.resolve("m0",path,1).warnings.contains("INVALID_CALL_PATH"));
+    }
+    @Test void longPathForwardingAndDepthLimit() {
+        List<Integer> path = longPath(30);
+        List<WriteDbData4MethodCallInfo> forward = Collections.singletonList(row(1,0,"mas","","1"));
+        List<WriteDbData4MethodCallInfo> fixed = Collections.singletonList(value(0,"topic-fixed"));
+        for (int i = 20; i <= 30; i++) when(info.queryMethodCallInfo(i)).thenReturn(forward);
+        when(info.queryMethodCallInfo(20)).thenReturn(fixed);
+        assertEquals(Collections.singleton("topic-fixed"),resolver.resolve("m0",path,1).values);
+        when(info.queryMethodCallInfo(20)).thenReturn(forward);
+        assertTrue(resolver.resolve("m0",path,1).warnings.contains("SOURCE_LIMIT"));
+    }
+    @Test void invalidLongPathStillRejected() {
+        List<Integer> path = longPath(20);
+        call(15,"wrong","m15");
+        assertTrue(resolver.resolve("m0",path,1).warnings.contains("INVALID_SOURCE_CALL:15"));
+    }
+    @Test void tdmqPartialOnlyForKnownSources() {
+        String owner = "example.Sender", signature = owner + ":send(java.lang.String)";
+        ResourceRule rule = new ResourceRule("topic",ResourceType.TDMQ,owner,"send",signature,"customSend",1);
+        ResourceCall c = new ResourceCall(ResourceCall.Direction.DOWNSTREAM,"caller",signature,1,1,Collections.singletonList(1));
+        for (String warning : Arrays.asList("DYNAMIC_KEY_SOURCE:example.Message:getTopicName()", "STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()", "SOURCE_LIMIT")) {
+            ResourceArgumentResolver.Resolution r = new ResourceArgumentResolver.Resolution();
+            r.warnings.add(warning);
+            ResourceEvidence e = new RuleResourceDetector(ResourceType.TDMQ,Collections.singletonList(rule),(a,b)->r).detect(c).get(0);
+            assertEquals(warning.equals("SOURCE_LIMIT") ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.PARTIAL,e.resourceResolveStatus);
+            assertNull(e.resourceName);
+            assertEquals("customSend",e.operation);
+        }
+    }
 }

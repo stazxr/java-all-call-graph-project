@@ -11,6 +11,10 @@ import java.util.*;
  * Resolves a string argument along one already-verified downstream call path.
  */
 public final class ResourceArgumentResolver {
+    private static final int MAX_CALL_PATH_LENGTH = 50;
+    private static final int MAX_SOURCE_DEPTH = 10;
+    private static final int MAX_SOURCE_NODES = 1000;
+    private static final int MAX_RESOURCE_CANDIDATES = 64;
     private final MethodCallHandler calls;
     private final MethodCallInfoHandler info;
     private final MethodArgReturnHandler returns;
@@ -28,7 +32,7 @@ public final class ResourceArgumentResolver {
             return out;
         }
         Frame frame = new Frame(rootMethodHash, null, null);
-        if (path == null || path.isEmpty() || path.size() > 10) {
+        if (path == null || path.isEmpty() || path.size() > MAX_CALL_PATH_LENGTH) {
             out.warnings.add("INVALID_CALL_PATH");
             return out;
         }
@@ -91,7 +95,7 @@ public final class ResourceArgumentResolver {
     }
 
     private boolean limit(Resolution r, int depth) {
-        if (depth > 10 || ++r.nodes > 1000) {
+        if (depth > MAX_SOURCE_DEPTH || ++r.nodes > MAX_SOURCE_NODES) {
             r.warnings.add("SOURCE_LIMIT");
             return true;
         }
@@ -137,7 +141,7 @@ public final class ResourceArgumentResolver {
             r.warnings.add("EMPTY_RESOURCE_VALUE");
             return;
         }
-        if (r.values.size() >= 64 && !r.values.contains(value)) {
+        if (r.values.size() >= MAX_RESOURCE_CANDIDATES && !r.values.contains(value)) {
             r.warnings.add("CANDIDATE_LIMIT");
             return;
         }
