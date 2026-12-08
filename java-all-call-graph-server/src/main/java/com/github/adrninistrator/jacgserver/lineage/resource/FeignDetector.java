@@ -61,7 +61,16 @@ public final class FeignDetector implements ResourceDetector {
     }
 
     public boolean matches(ResourceCall c) {
-        return c.direction == ResourceCall.Direction.DOWNSTREAM && reader.client(c).containsKey(FEIGN);
+        // JACG may attribute Object.getClass() to the Feign receiver type
+        // for a bound Java method reference. It is not a remote invocation.
+        return c.direction == ResourceCall.Direction.DOWNSTREAM
+                && !isObjectGetClass(c.calleeMethod)
+                && reader.client(c).containsKey(FEIGN);
+    }
+
+    private static boolean isObjectGetClass(String fullMethod) {
+        int separator = fullMethod.indexOf(':');
+        return separator >= 0 && "getClass()".equals(fullMethod.substring(separator + 1));
     }
 
     public List<ResourceEvidence> detect(ResourceCall c) {
