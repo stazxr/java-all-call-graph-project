@@ -162,11 +162,23 @@ class ResourceArgumentMetadataTest {
         call(15,"wrong","m15");
         assertTrue(resolver.resolve("m0",path,1).warnings.contains("INVALID_SOURCE_CALL:15"));
     }
+    @Test void rootArgumentPartial() {
+        call(639,"root","cache");
+        List<WriteDbData4MethodCallInfo> rows = Arrays.asList(type(0),row(1,0,"mas","","1"));
+        when(info.queryMethodCallInfo(639)).thenReturn(rows);
+        ResourceArgumentResolver.Resolution r = resolver.resolve("root",Collections.singletonList(639),1);
+        assertTrue(r.values.isEmpty());
+        assertTrue(r.warnings.contains("ROOT_ARG_UNRESOLVED:1"));
+        assertEquals(ResourceEvidence.ResolveStatus.PARTIAL,evidence(r).resourceResolveStatus);
+        assertNull(evidence(r).resourceName);
+        r.warnings.add("SOURCE_LIMIT");
+        assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED,evidence(r).resourceResolveStatus);
+    }
     @Test void tdmqPartialOnlyForKnownSources() {
         String owner = "example.Sender", signature = owner + ":send(java.lang.String)";
         ResourceRule rule = new ResourceRule("topic",ResourceType.TDMQ,owner,"send",signature,"customSend",1);
         ResourceCall c = new ResourceCall(ResourceCall.Direction.DOWNSTREAM,"caller",signature,1,1,Collections.singletonList(1));
-        for (String warning : Arrays.asList("DYNAMIC_KEY_SOURCE:example.Message:getTopicName()", "STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()", "SOURCE_LIMIT")) {
+        for (String warning : Arrays.asList("DYNAMIC_KEY_SOURCE:example.Message:getTopicName()", "STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()", "ROOT_ARG_UNRESOLVED:1", "SOURCE_LIMIT")) {
             ResourceArgumentResolver.Resolution r = new ResourceArgumentResolver.Resolution();
             r.warnings.add(warning);
             ResourceEvidence e = new RuleResourceDetector(ResourceType.TDMQ,Collections.singletonList(rule),(a,b)->r).detect(c).get(0);

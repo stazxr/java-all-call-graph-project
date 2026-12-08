@@ -70,7 +70,7 @@ public final class RuleResourceDetector implements ResourceDetector {
                     if (names.size() > 1) warnings.add("MULTIPLE_RESOURCE_NAME_CANDIDATES");
                     if (names.isEmpty() && warnings.isEmpty()) warnings.add("RESOURCE_NAME_UNRESOLVED");
                     out.add(new ResourceEvidence(type, null, r.operation, r.method, r.id, (type == ResourceType.CRS || type == ResourceType.TDMQ) && names.isEmpty() && !warnings.isEmpty()
-                            && warnings.stream().allMatch(w -> w.startsWith("DYNAMIC_KEY_SOURCE:") || (type == ResourceType.CRS && w.startsWith("BATCH_KEY_NOT_EXPANDED:")) || w.startsWith("STRING_BUILDER_KEY_SOURCE:"))
+                            && warnings.stream().allMatch(w -> w.startsWith("ROOT_ARG_UNRESOLVED:") || w.startsWith("DYNAMIC_KEY_SOURCE:") || (type == ResourceType.CRS && w.startsWith("BATCH_KEY_NOT_EXPANDED:")) || w.startsWith("STRING_BUILDER_KEY_SOURCE:"))
                             ? ResourceEvidence.ResolveStatus.PARTIAL : ResourceEvidence.ResolveStatus.UNRESOLVED, c, warnings, null, r));
                 }
             }

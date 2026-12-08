@@ -50,4 +50,38 @@ class JvmCacheDetectorAcceptanceTest {
         assertFalse(new JvmCacheDetector(mapOnly, provider("nsf", "this:set")).matches(c));
         assertTrue(new JvmCacheDetector(both, provider("nsf", "this:set")).matches(c));
     }
+    @Test
+    void hutoolKeyAndMaintenance() {
+        JvmCacheDetector d = new JvmCacheDetector(JvmCacheOptions.defaults(), id -> Collections.emptyList(), Collections.emptyList(), (c, pos) -> {
+            assertEquals(1, pos);
+            ResourceArgumentResolver.Resolution r = new ResourceArgumentResolver.Resolution();
+            r.values.add("hutool:timed");
+            return r;
+        });
+        ResourceEvidence put = d.detect(call("cn.hutool.cache.impl.TimedCache:put(java.lang.Object,java.lang.Object)", 1174)).get(0);
+        assertEquals("hutool:timed", put.resourceName);
+        assertEquals(ResourceEvidence.ResolveStatus.RESOLVED, put.resourceResolveStatus);
+        assertTrue(put.warnings.isEmpty());
+        assertEquals("READ", d.detect(call("cn.hutool.cache.impl.TimedCache:containsKey(java.lang.Object)", 2)).get(0).operation);
+        for (String method : Arrays.asList("clear()", "prune()", "schedulePrune(long)", "cancelPruneSchedule()")) {
+            ResourceEvidence ev = d.detect(call("cn.hutool.cache.impl.TimedCache:" + method, 3)).get(0);
+            assertNull(ev.resourceName);
+            assertEquals(ResourceEvidence.ResolveStatus.PARTIAL, ev.resourceResolveStatus);
+            assertTrue(ev.warnings.contains("CACHE_WIDE_OPERATION"));
+        }
+    }
+
+    @Test
+    void dynamicAndUnknownRemainDistinct() {
+        for (String warning : Arrays.asList("DYNAMIC_KEY_SOURCE:demo.Bo:getKey()", "STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()", "ROOT_ARG_UNRESOLVED:1", "INVALID_CALL_PATH")) {
+            JvmCacheDetector d = new JvmCacheDetector(JvmCacheOptions.defaults(), id -> Collections.emptyList(), Collections.emptyList(), (c, pos) -> {
+                ResourceArgumentResolver.Resolution r = new ResourceArgumentResolver.Resolution();
+                r.warnings.add(warning);
+                return r;
+            });
+            ResourceEvidence ev = d.detect(call("cn.hutool.cache.Cache:get(java.lang.Object)", 1)).get(0);
+            assertNull(ev.resourceName);
+            assertEquals(warning.equals("INVALID_CALL_PATH") ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.PARTIAL, ev.resourceResolveStatus);
+        }
+    }
 }

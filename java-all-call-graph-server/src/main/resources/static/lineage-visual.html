@@ -364,6 +364,12 @@ select {
 .sql-status-card {flex:1;min-width:140px;text-align:left;background:white;border:1px solid #cbd5e1;margin:0;padding:12px;border-radius:8px}
 .sql-status-card strong {display:block;font-size:24px;margin:4px 0}
 .sql-status-card[aria-expanded=true] {box-shadow:inset 0 0 0 2px currentColor;background:#f8fafc}
+.raw-json { background: #f1f5f9; color: #334155; white-space: pre-wrap; overflow-wrap: anywhere; }
+.raw-json .json-key { color: #1d4ed8; }
+.raw-json .json-string { color: #166534; }
+.raw-json .json-number { color: #92400e; }
+.raw-json .json-boolean { color: #7e22ce; }
+.raw-json .json-null { color: #64748b; font-style: italic; }
 </style>
 <header>全链路血缘分析 <small>Server V0.7.5 · JACG V4.1.2</small></header>
 <main>
@@ -820,7 +826,7 @@ select {
         if (enterprise.resolvedContextId || fm.contextId) el('p', 'Context ID：' + (enterprise.resolvedContextId || fm.contextId), tech);
         const raw = el('details', '', tech);
         el('summary', '原始证据（展开查看）', raw);
-        el('pre', JSON.stringify(d, null, 2), raw);
+        renderRawJson(raw, d);
     }
 
     const compactTypes = new Set(['CRS', 'TDMQ', 'JVM_CACHE']);
@@ -837,16 +843,34 @@ select {
             } catch (e) { b.textContent = '复制失败，请手动复制'; }
         };
     }
+    function renderRawJson(parent, value) {
+        const json = JSON.stringify(value, null, 2);
+        copyDetail(parent, '复制 JSON', json);
+        const pre = el('pre', '', parent); pre.className = 'raw-json';
+        const tokens = /"(?:\\.|[^"\\])*"(?:\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+        let end = 0;
+        for (const match of json.matchAll(tokens)) {
+            pre.appendChild(document.createTextNode(json.slice(end, match.index)));
+            const token = match[0];
+            const span = el('span', token, pre);
+            span.className = 'json-' + (token.startsWith('"') ? (token.endsWith(':') ? 'key' : 'string') : token === 'null' ? 'null' : /^(true|false)$/.test(token) ? 'boolean' : 'number');
+            end = match.index + token.length;
+        }
+        pre.appendChild(document.createTextNode(json.slice(end)));
+    }
     function partialKeyLabel(ev) {
+        if (ev.evidence?.source === 'METHOD_ANNOTATION') return '缓存名称未解析';
         const warnings = ev.warnings || [];
+        if (warnings.includes('CACHE_WIDE_OPERATION')) return '整体缓存操作';
         if (warnings.some(w => w.startsWith('BATCH_KEY_NOT_EXPANDED:'))) return '批量 Key';
         if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) return ev.resourceType === 'TDMQ' ? '动态拼接 Topic' : '动态拼接 Key';
+        if (warnings.some(w => w.startsWith('ROOT_ARG_UNRESOLVED:'))) return ev.resourceType === 'TDMQ' ? '入参 Topic' : '入参 Key';
         return ev.resourceType === 'TDMQ' ? '动态 Topic' : '动态 Key';
     }
     function renderCompactResource(d, p, resourceNode) {
         const ev = d.resourceEvidence, call = ev.evidence || {}, rule = ev.matchedRule;
         const section = el('section', '', p); section.className = 'compact-resource';
-        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['CRS','TDMQ'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
+        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['CRS','TDMQ','JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
         if (!resourceNode) el('p', ev.resourceType, section);
         const status = ev.resourceResolveStatus;
         const state = el('p', '资源解析：' + (({RESOLVED:'解析成功', UNRESOLVED:'解析失败', PARTIAL:'部分解析', NOT_APPLICABLE:'不适用'})[status] || status || '未知'), section);
@@ -856,17 +880,26 @@ select {
             issue.style.background = palette[evidenceState(d)][2]; issue.style.color = palette[evidenceState(d)][1];
             el('p', '已识别资源调用，但静态证据不足以完整确定资源名称。', issue);
             const warnings = ev.warnings || [];
-            if (warnings.includes('RESOURCE_ARGUMENT_NOT_CONFIGURED')) el('p', '规则未配置资源参数位置，请检查 resourceArg。', issue);
+            if (warnings.includes('CACHE_WIDE_OPERATION')) el('p', '该操作作用于整体缓存，不涉及单个 Key；缓存实例未静态确定。', issue);
+            else if (warnings.includes('RESOURCE_ARGUMENT_NOT_CONFIGURED')) el('p', '规则未配置资源参数位置，请检查 resourceArg。', issue);
             else if (warnings.some(w => w.startsWith('BATCH_KEY_NOT_EXPANDED:'))) el('p', '该操作可能涉及多个 Key，当前版本不展开具体 Key。', issue);
             else if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) el('p', '资源名称来自字符串构造过程，当前版本不还原完整拼接表达式。', issue);
+            else if (warnings.some(w => w.startsWith('ROOT_ARG_UNRESOLVED:'))) el('p', '资源名称来自当前分析起点的方法入参，当前版本不继续向上游追踪参数值。', issue);
             else if (warnings.some(w => w.startsWith('UNSUPPORTED_ARG_TYPE:'))) el('p', '存在暂不支持的参数来源，请查看诊断信息。', issue);
             else if (warnings.includes('MULTIPLE_RESOURCE_NAME_CANDIDATES')) el('p', '存在多个候选资源名称，无法唯一确定。', issue);
             else el('p', '请检查参数来源、动态取值及识别规则。', issue);
         }
-        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['CRS','TDMQ'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
+        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['CRS','TDMQ','JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
         for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
         for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
+        for (const w of new Set(ev.warnings || [])) if (w.startsWith('ROOT_ARG_UNRESOLVED:')) el('p', '资源来源：目标方法第 ' + w.substring('ROOT_ARG_UNRESOLVED:'.length) + ' 个参数', section);
         el('p', '操作类型：' + (ev.operation ?? '未知'), section);
+        if (call.source === 'METHOD_ANNOTATION') {
+            el('p', '识别依据：@' + ev.originalOperation, section);
+            el('p', '逻辑缓存名称已识别时不代表已确定底层缓存介质。', section);
+            if (call.keyExpression) el('p', 'Key 表达式：' + call.keyExpression, section);
+            if (call.cacheManager) el('p', 'CacheManager：' + call.cacheManager, section);
+        }
         const rd = el('details', '', section); el('summary', '命中规则：' + (ev.ruleId || '未知'), rd);
         if (rule) {
             el('p', '规则来源：项目配置规则', rd);
@@ -878,20 +911,20 @@ select {
             el('p', '配置文件：lineage-resource-rules.json', rd);
             copyDetail(rd, '复制规则 JSON', JSON.stringify(rule, null, 2));
         } else {
-            el('p', '识别依据：' + ((ev.warnings || []).find(w => ['FRAMEWORK_API','MEMBER_CONTAINER','SPRING_CACHE_LOCAL_MANAGER'].includes(w)) || '未返回完整规则配置'), rd);
+            el('p', '识别依据：' + ((ev.warnings || []).find(w => ['FRAMEWORK_API','MEMBER_CONTAINER','SPRING_CACHE_LOCAL_MANAGER'].includes(w)) || (ev.ruleId?.startsWith('JVM_CACHE_API_') ? 'FRAMEWORK_API' : ev.ruleId?.startsWith('JVM_CACHE_MEMBER_') ? 'MEMBER_CONTAINER' : ev.ruleId === 'SPRING_CACHE_ANNOTATION' ? 'SPRING_CACHE_LOCAL_MANAGER' : '未返回完整规则配置')), rd);
             if (call.calleeMethod) el('p', '实际命中方法：' + call.calleeMethod, rd);
             el('p', '未提供配置规则 JSON，不推测参数位置。', rd);
         }
-        const ed = el('details', '', section); el('summary', '调用证据（1）', ed);
+        const ed = el('details', '', section); el('summary', call.source === 'METHOD_ANNOTATION' ? '注解证据（1）' : '调用证据（1）', ed);
         if (call.callerMethod) el('p', '调用方：' + call.callerMethod, ed);
-        if (call.calleeMethod) el('p', '被调用方法：' + call.calleeMethod, ed);
+        if (call.calleeMethod) el('p', (call.source === 'METHOD_ANNOTATION' ? '注解声明方法：' : '被调用方法：') + call.calleeMethod, ed);
         if (call.callId != null) el('p', '调用编号：' + call.callId + ' · 行：' + (call.lineNumber ?? '未知'), ed);
         if (ev.warnings?.length) {
             const diagnostics = el('details', '', section);
             el('summary', '诊断信息（' + ev.warnings.length + '）', diagnostics);
             for (const w of ev.warnings) el('p', w, diagnostics);
         }
-        const raw = el('details', '', section); el('summary', '原始证据', raw); el('pre', JSON.stringify(d, null, 2), raw);
+        const raw = el('details', '', section); el('summary', '原始证据', raw); renderRawJson(raw, d);
     }
 
     function graphNodeTitle(n, apiLabels) {
@@ -984,7 +1017,7 @@ select {
             }
             const more = el('details', '', p);
             el('summary', '原始证据（展开查看）', more);
-            el('pre', JSON.stringify(d, null, 2), more)
+            renderRawJson(more, d)
         }
         if (!n.details?.length) el('p', n.id === 'root' ? '目标方法' : '有效调用路径节点', p)
     }
@@ -1269,7 +1302,7 @@ select {
             const meta = ev.feignMetadata || {};
             const resourceName = ev.resourceName;
             const operation = ev.operation || '';
-            const fallback = ['CRS','TDMQ'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
+            const fallback = ['CRS','TDMQ','JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
             const displayName = resourceName || fallback;
             const id = 'middleware:' + type + ':' + String(anchorId) + ':' + index;
             const nodeDetails = [{
@@ -1479,7 +1512,7 @@ select {
             const fm = ev.feignMetadata || {};
             const name = ev.resourceName ||
                 
-                (['CRS','TDMQ'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+                (['CRS','TDMQ','JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
             const operation = ev.operation || '操作未解析';
             const status = ev.resourceResolveStatus || '解析状态未知';
             const tr = el('tr', '', table);
@@ -1508,7 +1541,7 @@ select {
             el('summary', '查看未完整解析的 SQL 原始证据（' + sqlDiag.details.length + ' 条）', more);
             for (const d of sqlDiag.details) {
                 showEvidenceIssue(d, more);
-                el('pre', JSON.stringify(d, null, 2), more);
+                renderRawJson(more, d);
             }
         } else {
             const panel = el('div', '', $('warnings'));

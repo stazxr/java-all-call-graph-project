@@ -10,6 +10,7 @@ import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodReturnFieldInfo;
 import com.adrninistrator.jacg.dto.writedb.WriteDbData4SpringBean;
 import com.adrninistrator.jacg.dto.annotation.BaseAnnotationAttribute;
 import com.adrninistrator.jacg.dto.annotation.StringAnnotationAttribute;
+import com.adrninistrator.jacg.dto.annotation.ListStringAnnotationAttribute;
 import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodCall;
 import com.github.adrninistrator.jacgserver.lineage.resource.*;
 
@@ -171,40 +172,7 @@ final class ResourceLineageIntegration {
                     return cacheInfo.queryObjectInfo(callId);
                 }
 
-                @Override
-                public boolean isSpringLocalCache(ResourceCall call) {
-                    String full = call.calleeMethod;
-                    int colon = full.indexOf(':');
-                    if (colon <= 0) return false;
-                    String owner = full.substring(0, colon);
-                    WriteDbData4MethodCall targetCall = c.queryMethodCallByCallId(call.callId);
-                    if (targetCall == null) return false;
-                    Map<String, Map<String, BaseAnnotationAttribute>> methodAnn = a.queryAnnotationMap4MethodWithReturnType(full, targetCall.getRawReturnType());
-                    if (methodAnn == null || !(methodAnn.containsKey("org.springframework.cache.annotation.Cacheable") ||
-                            methodAnn.containsKey("org.springframework.cache.annotation.CachePut") ||
-                            methodAnn.containsKey("org.springframework.cache.annotation.CacheEvict") ||
-                            methodAnn.containsKey("org.springframework.cache.annotation.Caching"))) return false;
-                    String manager = annotationString(methodAnn, "org.springframework.cache.annotation.Cacheable", "cacheManager");
-                    if (manager.isEmpty())
-                        manager = annotationString(methodAnn, "org.springframework.cache.annotation.CachePut", "cacheManager");
-                    if (manager.isEmpty())
-                        manager = annotationString(methodAnn, "org.springframework.cache.annotation.CacheEvict", "cacheManager");
-                    if (manager.isEmpty()) {
-                        Map<String, Map<String, BaseAnnotationAttribute>> classAnn = a.queryAnnotationMap4Class(owner);
-                        manager = annotationString(classAnn, "org.springframework.cache.annotation.CacheConfig", "cacheManager");
-                    }
-                    if (manager.isEmpty())
-                        return false; // default manager is not proven from this call's static evidence
-                    List<WriteDbData4SpringBean> beans = sh.querySpringBeanByBeanName(manager);
-                    if (beans == null) return false;
-                    for (WriteDbData4SpringBean bean : beans) {
-                        String type = bean.getClassName();
-                        if (type != null && (type.equals("org.springframework.cache.concurrent.ConcurrentMapCacheManager") ||
-                                type.equals("org.springframework.cache.caffeine.CaffeineCacheManager") ||
-                                type.equals("org.springframework.cache.guava.GuavaCacheManager"))) return true;
-                    }
-                    return false;
-                }
+
             };
             ResourceArgumentResolver resourceArguments = new ResourceArgumentResolver(c, ci, ar);
             String rootMethodHash = null;
@@ -219,27 +187,71 @@ final class ResourceLineageIntegration {
                 }
             }
             ResourceRuleConfig ruleConfig = loadProjectRules(dir, diagnostics);
+            final String rootHash = rootMethodHash;
+            RuleResourceDetector.NameResolver nameResolver = (call, position) -> {
+                if (rootHash == null) {
+                    ResourceArgumentResolver.Resolution unresolved = new ResourceArgumentResolver.Resolution();
+                    unresolved.warnings.add("RESOURCE_ROOT_UNRESOLVED");
+                    return unresolved;
+                }
+                return resourceArguments.resolve(rootHash, call.callPath, position);
+            };
             List<ResourceDetector> configuredDetectors = new ArrayList<>(Arrays.asList(
                     new FeignDetector(new FeignAnnotationReader(a, c), properties),
-                    new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider)));
+                    new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider, Collections.emptyList(), nameResolver)));
             for (ResourceType type : Arrays.asList(ResourceType.TDMQ, ResourceType.CRS)) {
                 List<ResourceRule> rules = ruleConfig.rules(type);
-                if (!rules.isEmpty()) {
-                    final String rootHash = rootMethodHash;
-                    configuredDetectors.add(new RuleResourceDetector(type, rules, (call, position) -> {
-                        if (rootHash == null) {
-                            ResourceArgumentResolver.Resolution unresolved = new ResourceArgumentResolver.Resolution();
-                            unresolved.warnings.add("RESOURCE_ROOT_UNRESOLVED");
-                            return unresolved;
-                        }
-                        return resourceArguments.resolve(rootHash, call.callPath, position);
-                    }));
-                }
+                if (!rules.isEmpty()) configuredDetectors.add(new RuleResourceDetector(type, rules, nameResolver));
             }
             ResourceDetectorRegistry registry = new ResourceDetectorRegistry(configuredDetectors);
             ResourceDetectorRegistry.Result detected = registry.detect(calls, complete);
             states.putAll(detected.involvement);
             diagnostics.addAll(detected.diagnostics);
+            JvmCacheOptions cacheOptions = JvmCacheOptions.defaults();
+            if (cacheOptions.enabled && cacheOptions.springCache) {
+                Map<String, Map<String, Map<String, BaseAnnotationAttribute>>> methodAnnotations = new HashMap<>();
+                Map<String, Map<String, BaseAnnotationAttribute>> classDefaults = new HashMap<>();
+                for (Map<String, Object> n : nodes) {
+                    if (!paths.containsKey(n.get("id"))) continue;
+                    String full = (String) n.get("method"), ret = (String) n.get("returnType");
+                    if (full == null || ret == null || full.indexOf(':') <= 0) continue;
+                    try {
+                        Map<String, Map<String, BaseAnnotationAttribute>> anns = methodAnnotations.computeIfAbsent(full + "\n" + ret,
+                                k -> a.queryAnnotationMap4MethodWithReturnType(full, ret));
+                        if (anns == null || !hasCacheAnnotation(anns)) continue;
+                        String owner = full.substring(0, full.indexOf(':'));
+                        Map<String, BaseAnnotationAttribute> defaults = classDefaults.computeIfAbsent(owner,
+                                k -> a.queryAnnotationAttributes4Class(owner, CACHE_PREFIX + "CacheConfig"));
+                        for (Map<String, Object> ev : springCacheEvidence(full, anns, defaults, paths.get(n.get("id")))) {
+                            Object id = n.get("id");
+                            List<Object> details = new ArrayList<>((List<Object>) n.get("details"));
+                            details.add(map("type", "JVM_CACHE", "method", full, "resourceEvidence", ev));
+                            n.put("details", details);
+                            List<String> types = new ArrayList<>((List<String>) n.get("types"));
+                            if (!types.contains("JVM_CACHE")) types.add("JVM_CACHE");
+                            n.put("types", types);
+                            List<Object> ids = new ArrayList<>();
+                            Object cursor = id;
+                            while (cursor != null) {
+                                ids.add(cursor);
+                                Map<String, Object> edge = incoming.get(cursor);
+                                cursor = edge == null ? null : edge.get("source");
+                            }
+                            Collections.reverse(ids);
+                            List<Map<String, Object>> graphPaths = LineageImpactAssembler.rows(down, "paths");
+                            if (graphPaths.stream().noneMatch(x -> Objects.equals(x.get("endpointId"), id) && ((List<?>) x.get("types")).contains("JVM_CACHE")))
+                                graphPaths.add(map("nodeIds", ids, "endpointId", id, "types", types));
+                            evidence.add(map("nodeId", id, "detail", ev));
+                            states.put(ResourceType.JVM_CACHE, ResourceDetectorRegistry.Involvement.INVOLVED);
+                        }
+                    } catch (RuntimeException ex) {
+                        complete = false;
+                        diagnostics.add("SPRING_CACHE_ANNOTATION_QUERY_FAILED:" + full + ":" + ex.getClass().getSimpleName());
+                        if (states.get(ResourceType.JVM_CACHE) != ResourceDetectorRegistry.Involvement.INVOLVED)
+                            states.put(ResourceType.JVM_CACHE, ResourceDetectorRegistry.Involvement.UNKNOWN);
+                    }
+                }
+            }
             for (ResourceEvidence ev : detected.evidence) {
                 Map<String, Object> n = endpoints.get(ev.evidence);
                 if (n == null) {
@@ -311,13 +323,47 @@ final class ResourceLineageIntegration {
                 nativeCall.getCallId(), nativeCall.getCallerLineNumber(), path);
     }
 
-    private static String annotationString(Map<String, Map<String, BaseAnnotationAttribute>> annotations, String annotation, String key) {
-        if (annotations == null) return "";
-        Map<String, BaseAnnotationAttribute> attrs = annotations.get(annotation);
-        if (attrs == null) return "";
-        BaseAnnotationAttribute value = attrs.get(key);
-        if (value instanceof StringAnnotationAttribute) return ((StringAnnotationAttribute) value).getAttributeString();
-        return "";
+    private static final String CACHE_PREFIX = "org.springframework.cache.annotation.";
+    private static boolean hasCacheAnnotation(Map<String, Map<String, BaseAnnotationAttribute>> anns) {
+        return Arrays.asList("Cacheable", "CachePut", "CacheEvict").stream().anyMatch(x -> anns.containsKey(CACHE_PREFIX + x));
     }
-
+    private static String attr(Map<String, BaseAnnotationAttribute> attrs, String key) {
+        BaseAnnotationAttribute v = attrs == null ? null : attrs.get(key);
+        return v instanceof StringAnnotationAttribute ? ((StringAnnotationAttribute) v).getAttributeString() : "";
+    }
+    private static List<String> names(Map<String, BaseAnnotationAttribute> attrs) {
+        Set<String> names = new LinkedHashSet<>();
+        if (attrs != null) for (String key : Arrays.asList("cacheNames", "value")) {
+            BaseAnnotationAttribute v = attrs.get(key);
+            if (v instanceof ListStringAnnotationAttribute) names.addAll(((ListStringAnnotationAttribute) v).getAttributeList());
+            else if (v instanceof StringAnnotationAttribute) names.add(((StringAnnotationAttribute) v).getAttributeString());
+        }
+        names.removeIf(x -> x == null || x.trim().isEmpty());
+        return new ArrayList<>(names);
+    }
+    static List<Map<String, Object>> springCacheEvidence(String method, Map<String, Map<String, BaseAnnotationAttribute>> anns,
+            Map<String, BaseAnnotationAttribute> defaults, List<Integer> path) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String annotation : Arrays.asList("Cacheable", "CachePut", "CacheEvict")) {
+            Map<String, BaseAnnotationAttribute> attrs = anns.get(CACHE_PREFIX + annotation);
+            if (attrs == null) continue;
+            String op = "Cacheable".equals(annotation) ? "READ_OR_LOAD" : "CachePut".equals(annotation) ? "WRITE" :
+                    "true".equalsIgnoreCase(attr(attrs, "allEntries")) ? "CLEAR" : "DELETE";
+            List<String> names = names(attrs);
+            if (names.isEmpty()) names = names(defaults);
+            if (names.isEmpty()) names = Collections.singletonList(null);
+            for (String name : names) {
+                List<String> warnings = new ArrayList<>();
+                warnings.add("SPRING_CACHE_BACKEND_UNDETERMINED");
+                if (name == null) warnings.add("SPRING_CACHE_NAME_UNRESOLVED");
+                result.add(map("resourceType", "JVM_CACHE", "resourceName", name, "operation", op,
+                        "originalOperation", annotation, "ruleId", "SPRING_CACHE_ANNOTATION_" + annotation,
+                        "resourceResolveStatus", name == null ? "PARTIAL" : "RESOLVED", "warnings", warnings,
+                        "involvementStatus", "INVOLVED", "evidence", map("direction", "DOWNSTREAM", "calleeMethod", method,
+                        "callPath", path, "source", "METHOD_ANNOTATION", "annotation", CACHE_PREFIX + annotation,
+                        "keyExpression", attr(attrs, "key"), "cacheManager", attr(attrs, "cacheManager").isEmpty() ? attr(defaults, "cacheManager") : attr(attrs, "cacheManager"))));
+            }
+        }
+        return result;
+    }
 }

@@ -32,16 +32,23 @@ public final class JvmCacheDetector implements ResourceDetector {
         add("cn.hutool.cache.Cache", "remove", "DELETE");
         add("cn.hutool.cache.Cache", "clear", "CLEAR");
         add("cn.hutool.cache.Cache", "prune", "EXPIRE_CLEANUP");
+        add("cn.hutool.cache.Cache", "containsKey", "READ");
     }
 
     private final JvmCacheOptions options;
     private final JvmCacheCallInfoProvider callInfo;
     private final List<ResourceRule> customRules;
+    private final RuleResourceDetector.NameResolver resolver;
     public JvmCacheDetector(JvmCacheOptions options, JvmCacheCallInfoProvider callInfo) {
         this(options, callInfo, Collections.emptyList());
     }
 
     public JvmCacheDetector(JvmCacheOptions options, JvmCacheCallInfoProvider callInfo, List<ResourceRule> customRules) {
+        this(options, callInfo, customRules, null);
+    }
+
+    public JvmCacheDetector(JvmCacheOptions options, JvmCacheCallInfoProvider callInfo, List<ResourceRule> customRules, RuleResourceDetector.NameResolver resolver) {
+        this.resolver = resolver;
         this.options = Objects.requireNonNull(options);
         this.callInfo = Objects.requireNonNull(callInfo);
         List<ResourceRule> copy = new ArrayList<>(Objects.requireNonNull(customRules));
@@ -78,8 +85,11 @@ public final class JvmCacheDetector implements ResourceDetector {
             if ("invalidateAll".equals(method)) return signatureTail.startsWith("()") ? "CLEAR" : "DELETE";
             if ("refresh".equals(method)) return "REFRESH";
         }
-        if (owner.startsWith("cn.hutool.cache.") && ("get".equals(method) || "put".equals(method) || "remove".equals(method) || "clear".equals(method) || "prune".equals(method)))
-            return "get".equals(method) ? "READ_OR_LOAD" : API.get("cn.hutool.cache.Cache:" + method);
+        if (owner.startsWith("cn.hutool.cache.")) {
+            if ("schedulePrune".equals(method) && "(long)".equals(signatureTail)) return "SCHEDULE_CLEANUP";
+            if ("cancelPruneSchedule".equals(method) && "()".equals(signatureTail)) return "CANCEL_CLEANUP";
+            return API.get("cn.hutool.cache.Cache:" + method);
+        }
         return null;
     }
 
@@ -124,11 +134,46 @@ public final class JvmCacheDetector implements ResourceDetector {
         Classification c = classify(call);
         if (!options.enabled || c == null) return Collections.emptyList();
         List<String> warnings = new ArrayList<>();
-        warnings.add(c.source);
-        if (c.unresolved) warnings.add("CACHE_RESOURCE_NAME_UNRESOLVED");
-        return Collections.singletonList(new ResourceEvidence(ResourceType.JVM_CACHE, null,
-                c.operation, c.method, c.ruleId, ResourceEvidence.ResolveStatus.UNRESOLVED,
-                call, warnings, null, customRules.stream().filter(r -> r.id.equals(c.ruleId) && r.matches(call)).findFirst().orElse(null)));
+        ResourceRule rule = customRules.stream().filter(r -> r.id.equals(c.ruleId) && r.matches(call)).findFirst().orElse(null);
+        String name = null;
+        ResourceEvidence.ResolveStatus status = ResourceEvidence.ResolveStatus.UNRESOLVED;
+        Integer position = rule == null ? null : rule.resourceArg;
+        if ("FRAMEWORK_API".equals(c.source)) {
+            String tail = call.calleeMethod.substring(call.calleeMethod.indexOf('('));
+            if (Arrays.asList("clear", "prune", "schedulePrune", "cancelPruneSchedule").contains(c.method)
+                    || ("invalidateAll".equals(c.method) && "()".equals(tail))) {
+                warnings.add("CACHE_WIDE_OPERATION");
+                status = ResourceEvidence.ResolveStatus.PARTIAL;
+            } else if ("invalidateAll".equals(c.method)) {
+                warnings.add("BATCH_KEY_NOT_EXPANDED:" + call.calleeMethod);
+                status = ResourceEvidence.ResolveStatus.PARTIAL;
+            } else if (Arrays.asList("get", "getIfPresent", "put", "remove", "containsKey", "invalidate", "refresh").contains(c.method)
+                    && (tail.startsWith("(java.lang.Object,") || tail.equals("(java.lang.Object)"))) {
+                position = 1;
+            }
+        }
+        if (position != null && status == ResourceEvidence.ResolveStatus.UNRESOLVED) {
+            if (resolver == null) warnings.add("RESOURCE_RESOLVER_NOT_CONFIGURED");
+            else try {
+                ResourceArgumentResolver.Resolution r = resolver.resolve(call, position);
+                if (r == null) warnings.add("RESOURCE_RESOLUTION_RETURNED_NULL");
+                else {
+                    warnings.addAll(r.warnings);
+                    if (r.values.size() == 1 && warnings.isEmpty()) {
+                        name = r.values.iterator().next();
+                        status = ResourceEvidence.ResolveStatus.RESOLVED;
+                    } else if (r.values.isEmpty() && !warnings.isEmpty() && warnings.stream().allMatch(w -> w.startsWith("ROOT_ARG_UNRESOLVED:") || w.startsWith("DYNAMIC_KEY_SOURCE:") || w.startsWith("STRING_BUILDER_KEY_SOURCE:"))) {
+                        status = ResourceEvidence.ResolveStatus.PARTIAL;
+                    } else if (r.values.size() > 1) warnings.add("MULTIPLE_RESOURCE_NAME_CANDIDATES");
+                }
+            } catch (RuntimeException ex) {
+                warnings.add("RESOURCE_RESOLUTION_FAILED:" + ex.getClass().getSimpleName());
+            }
+        }
+        if (status == ResourceEvidence.ResolveStatus.UNRESOLVED && warnings.isEmpty()) warnings.add("CACHE_RESOURCE_NAME_UNRESOLVED");
+        // Recognition basis is encoded by ruleId, not a failure warning.
+        return Collections.singletonList(new ResourceEvidence(ResourceType.JVM_CACHE, name,
+                c.operation, c.method, c.ruleId, status, call, warnings, null, rule));
     }
 
     private Classification classify(ResourceCall call) {
