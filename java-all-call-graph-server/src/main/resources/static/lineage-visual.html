@@ -106,6 +106,9 @@ button:disabled {
     overflow-wrap: anywhere
 }
 
+#detail .compact-resource { border: 1px solid #dce4ee; border-radius: 7px; padding: 12px; margin-top: 10px; }
+#detail .compact-resource details, #detail > details { margin-top: 10px; }
+#detail .detail-copy { font-size: 12px; padding: 4px 8px; margin: 4px 0; }
 #detail .feign-detail { border-top: 1px solid #dce4ee; padding-top: 8px; margin-top: 8px; }
 #detail .feign-path { background: #f5f3ff; color: #5b21b6; padding: 9px; border-radius: 5px; overflow-wrap: anywhere; }
 #detail .feign-path button { display: block; margin: 8px 0 0 auto; font-size: 12px; padding: 4px 8px; }
@@ -816,23 +819,110 @@ select {
         el('pre', JSON.stringify(d, null, 2), raw);
     }
 
+    const compactTypes = new Set(['CRS', 'TDMQ', 'JVM_CACHE']);
+    function copyDetail(parent, label, value) {
+        const b = el('button', label, parent); b.type = 'button'; b.className = 'detail-copy';
+        b.onclick = async () => {
+            try {
+                if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
+                else {
+                    const t = el('textarea', '', parent); t.value = value; t.select();
+                    try { if (!document.execCommand('copy')) throw new Error('copy'); } finally { t.remove(); }
+                }
+                b.textContent = '已复制';
+            } catch (e) { b.textContent = '复制失败，请手动复制'; }
+        };
+    }
+    function partialKeyLabel(ev) {
+        const warnings = ev.warnings || [];
+        if (warnings.some(w => w.startsWith('BATCH_KEY_NOT_EXPANDED:'))) return '批量 Key';
+        if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) return '动态拼接 Key';
+        return '动态 Key';
+    }
+    function renderCompactResource(d, p, resourceNode) {
+        const ev = d.resourceEvidence, call = ev.evidence || {}, rule = ev.matchedRule;
+        const section = el('section', '', p); section.className = 'compact-resource';
+        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ev.resourceType === 'CRS' ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
+        if (!resourceNode) el('p', ev.resourceType, section);
+        const status = ev.resourceResolveStatus;
+        const state = el('p', '资源解析：' + (({RESOLVED:'解析成功', UNRESOLVED:'解析失败', PARTIAL:'部分解析', NOT_APPLICABLE:'不适用'})[status] || status || '未知'), section);
+        state.style.color = status === 'RESOLVED' ? '#15803d' : status === 'UNRESOLVED' ? '#b91c1c' : '#64748b';
+        if (evidenceState(d)) {
+            const issue = el('div', '', section); issue.className = 'parse-issue';
+            issue.style.background = palette[evidenceState(d)][2]; issue.style.color = palette[evidenceState(d)][1];
+            el('p', '已识别资源调用，但静态证据不足以完整确定资源名称。', issue);
+            const warnings = ev.warnings || [];
+            if (warnings.includes('RESOURCE_ARGUMENT_NOT_CONFIGURED')) el('p', '规则未配置资源参数位置，请检查 resourceArg。', issue);
+            else if (warnings.some(w => w.startsWith('BATCH_KEY_NOT_EXPANDED:'))) el('p', '该操作可能涉及多个 Key，当前版本不展开具体 Key。', issue);
+            else if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) el('p', '资源名称来自字符串构造过程，当前版本不还原完整拼接表达式。', issue);
+            else if (warnings.some(w => w.startsWith('UNSUPPORTED_ARG_TYPE:'))) el('p', '存在暂不支持的参数来源，请查看诊断信息。', issue);
+            else if (warnings.includes('MULTIPLE_RESOURCE_NAME_CANDIDATES')) el('p', '存在多个候选资源名称，无法唯一确定。', issue);
+            else el('p', '请检查参数来源、动态取值及识别规则。', issue);
+        }
+        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ev.resourceType === 'CRS' ? partialKeyLabel(ev) : '静态分析未解析')), section);
+        for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', 'Key 来源：' + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
+        for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', 'Key 来源：' + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
+        el('p', '操作类型：' + (ev.operation ?? '未知'), section);
+        const rd = el('details', '', section); el('summary', '命中规则：' + (ev.ruleId || '未知'), rd);
+        if (rule) {
+            el('p', '规则来源：项目配置规则', rd);
+            el('p', '匹配类：' + rule.owner, rd); el('p', '匹配方法：' + rule.method, rd);
+            el('p', '匹配方式：' + (rule.signature ? '精确签名' : '类名 + 方法名'), rd);
+            if (rule.signature) el('p', '匹配签名：' + rule.signature, rd);
+            el('p', '资源参数位置：' + (rule.resourceArg == null ? (rule.owner === 'org.springframework.data.redis.core.BoundValueOperations' && ['get','set'].includes(rule.method) ? '绑定对象来源' : '未配置') : '第 ' + rule.resourceArg + ' 个参数'), rd);
+            el('p', '操作类型：' + rule.operation, rd);
+            el('p', '配置文件：lineage-resource-rules.json', rd);
+            copyDetail(rd, '复制规则 JSON', JSON.stringify(rule, null, 2));
+        } else {
+            el('p', '识别依据：' + ((ev.warnings || []).find(w => ['FRAMEWORK_API','MEMBER_CONTAINER','SPRING_CACHE_LOCAL_MANAGER'].includes(w)) || '未返回完整规则配置'), rd);
+            if (call.calleeMethod) el('p', '实际命中方法：' + call.calleeMethod, rd);
+            el('p', '未提供配置规则 JSON，不推测参数位置。', rd);
+        }
+        const ed = el('details', '', section); el('summary', '调用证据（1）', ed);
+        if (call.callerMethod) el('p', '调用方：' + call.callerMethod, ed);
+        if (call.calleeMethod) el('p', '被调用方法：' + call.calleeMethod, ed);
+        if (call.callId != null) el('p', '调用编号：' + call.callId + ' · 行：' + (call.lineNumber ?? '未知'), ed);
+        if (ev.warnings?.length) {
+            const diagnostics = el('details', '', section);
+            el('summary', '诊断信息（' + ev.warnings.length + '）', diagnostics);
+            for (const w of ev.warnings) el('p', w, diagnostics);
+        }
+        const raw = el('details', '', section); el('summary', '原始证据', raw); el('pre', JSON.stringify(d, null, 2), raw);
+    }
+
+    function graphNodeTitle(n, apiLabels) {
+        const method = n.method || n.label || '';
+        if (n.resource) return n.label || method;
+        return apiLabels[0] || (method.includes(':') ? method.split(':')[1].split('(')[0] : method);
+    }
+
+    function compactGraphTitle(value, resource) {
+        const chars = Array.from(value);
+        if (chars.length <= 27) return value;
+        return resource ? chars.slice(0, 15).join('') + '…' + chars.slice(-11).join('') : chars.slice(0, 26).join('') + '…';
+    }
+
     function nodeSubtitle(n, method) {
         if (n.resourceType === 'FEIGN') {
             const enterprise = n.details?.find(d => d.resourceEvidence?.resourceType === 'FEIGN')?.resourceEvidence?.feignMetadata?.enterprise;
             return ['FEIGN', feignEntryLabel(enterprise)].filter(Boolean).join(' · ');
         }
+        if (compactTypes.has(n.resourceType)) return [n.resourceType, ...new Set((n.details || []).map(d => d.resourceEvidence?.operation).filter(Boolean))].join(' · ');
         if (n.resourceType) return palette[n.resourceType]?.[0] || n.resourceType;
         if (n.resource) return '数据库资源';
         if (n.id === 'root') return '目标方法';
-        if (n.types?.includes('FEIGN') && !n.types.includes('API')) return method.split(':')[0].split('.').pop().slice(0, 28);
+        if (n.types?.some(t => t === 'FEIGN' || compactTypes.has(t)) && !n.types.includes('API')) return method.split(':')[0].split('.').pop().slice(0, 28);
         return (n.types || []).join('/') || method.split(':')[0].split('.').pop().slice(0, 28);
     }
 
     function detail(n) {
         const p = $('detail');
         p.replaceChildren();
-        const heading = el('h2', n.method || n.label, p);
         const kind = nodeKind(n);
+        const full = n.method || n.label;
+        const shortMethod = kind === 'METHOD' && full.includes(':') ? full.split(':')[0].split('.').pop() + '.' + full.split(':')[1].split('(')[0] : full;
+        const heading = el('h2', shortMethod, p);
+        if (shortMethod !== full) { heading.title = full; copyDetail(p, '复制完整签名', full); }
         heading.style.color = kind === 'METHOD' ? '#475569' : palette[paintKind(n)][1];
         if (kind !== 'FEIGN') {
             const category = el('p', palette[kind][0], p);
@@ -841,14 +931,15 @@ select {
         if (n.incoming?.length) {
             const groups = groupIncoming(n.incoming);
             const count = groups.reduce((sum, group) => sum + group.calls.length, 0);
-            el('h3', '上游调用关系', p);
-            el('p', '调用方数量：' + groups.length + ' · 调用位置数量：' + count, p);
-            if ($('simple').checked) el('p', '调用位置按简化前的有效直接调用统计。', p);
+            const incomingPanel = el('details', '', p);
+            el('summary', '上游调用关系（' + groups.length + ' 个调用方 · ' + count + ' 处）', incomingPanel);
+            el('p', '调用方数量：' + groups.length + ' · 调用位置数量：' + count, incomingPanel);
+            if ($('simple').checked) el('p', '调用位置按简化前的有效直接调用统计。', incomingPanel);
             for (const group of groups) {
-                const heading = el('p', group.caller + '（' + group.calls.length + ' 处）', p);
+                const heading = el('p', group.caller + '（' + group.calls.length + ' 处）', incomingPanel);
                 heading.style.fontWeight = '600';
                 heading.style.overflowWrap = 'anywhere';
-                for (const e of group.calls) el('p', '调用编号 ' + (e.callId ?? '未知') + ' · 行 ' + (e.lineNumber ?? '未知'), p);
+                for (const e of group.calls) el('p', '调用编号 ' + (e.callId ?? '未知') + ' · 行 ' + (e.lineNumber ?? '未知'), incomingPanel);
             }
         }
         for (const d of n.details || []) {
@@ -856,6 +947,7 @@ select {
                 renderFeignDetail(d, p, n.resourceType === 'FEIGN');
                 continue;
             }
+            if (compactTypes.has(d.resourceEvidence?.resourceType)) { renderCompactResource(d, p, compactTypes.has(n.resourceType)); continue; }
             showEvidenceIssue(d, p);
             const evidenceHeading = el('h3', d.type || '资源证据', p);
             const evidenceKind = d.resourceEvidence?.resourceType || (d.sql || d.tables || d.procedures ? 'SQL' : d.type);
@@ -1173,7 +1265,7 @@ select {
             const meta = ev.feignMetadata || {};
             const resourceName = ev.resourceName;
             const operation = ev.operation || '';
-            const fallback = type === 'JVM_CACHE' ? (operation || '缓存资源未解析') : '资源名称未解析';
+            const fallback = type === 'CRS' && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
             const displayName = resourceName || fallback;
             const id = 'middleware:' + type + ':' + String(anchorId) + ':' + index;
             const nodeDetails = [{
@@ -1313,7 +1405,7 @@ select {
                 stroke: color,
                 'stroke-width': n.id === root ? 3 : issue ? 2.5 : 1.5
             }, a);
-            const method = n.method || '', apiLabels = (n.details || []).filter(d => d.type === 'API').flatMap(d => apiEndpoints({apiEndpoints: d.apiEndpoints, apis: d.uris}).map(a => a.httpMethod + ' ' + a.uri)), short = apiLabels[0] || (method.includes(':') ? method.split(':')[1].split('(')[0] : method);
+            const method = n.method || '', apiLabels = (n.details || []).filter(d => d.type === 'API').flatMap(d => apiEndpoints({apiEndpoints: d.apiEndpoints, apis: d.uris}).map(a => a.httpMethod + ' ' + a.uri)), short = graphNodeTitle(n, apiLabels);
             svg('text', {
                 x: n.x,
                 y: n.y - 4,
@@ -1321,7 +1413,7 @@ select {
                 fill: kind === 'METHOD' ? '#475569' : color,
                 'font-size': 13,
                 'font-weight': 600
-            }, a).textContent = short.length > 27 ? short.slice(0, 26) + '…' : short;
+            }, a).textContent = compactGraphTitle(short, n.resource);
             svg('text', {
                 x: n.x,
                 y: n.y + 15,
@@ -1329,7 +1421,7 @@ select {
                 fill: issue ? color : '#64748b',
                 'font-size': 11
             }, a).textContent = issue ? palette[kind][0] + ' · ' + palette[issue][0] : nodeSubtitle(n, method);
-            svg('title', {}, a).textContent = [method, ...apiLabels].join('\n');
+            svg('title', {}, a).textContent = [...new Set([short, method, ...apiLabels].filter(Boolean))].join('\n');
             a.onclick = () => {
                 detail(n);
                 highlight(n.id)
@@ -1383,7 +1475,7 @@ select {
             const fm = ev.feignMetadata || {};
             const name = ev.resourceName ||
                 
-                (type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+                (type === 'CRS' && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
             const operation = ev.operation || '操作未解析';
             const status = ev.resourceResolveStatus || '解析状态未知';
             const tr = el('tr', '', table);

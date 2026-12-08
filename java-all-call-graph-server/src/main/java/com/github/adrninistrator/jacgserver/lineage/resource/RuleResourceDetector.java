@@ -38,13 +38,21 @@ public final class RuleResourceDetector implements ResourceDetector {
             if (r.matches(c)) {
                 Set<String> names = new LinkedHashSet<>();
                 List<String> warnings = new ArrayList<>();
-                if (r.resourceArg == null) warnings.add("RESOURCE_ARGUMENT_NOT_CONFIGURED");
+                boolean bound = type == ResourceType.CRS && r.resourceArg == null
+                        && "org.springframework.data.redis.core.BoundValueOperations".equals(r.owner)
+                        && ("set".equals(r.method) || "get".equals(r.method));
+                if (r.resourceArg == null && !bound) warnings.add("RESOURCE_ARGUMENT_NOT_CONFIGURED");
+                else if (type == ResourceType.CRS && Integer.valueOf(1).equals(r.resourceArg)
+                        && ("org.springframework.data.redis.core.ValueOperations:multiGet(java.util.Collection)".equals(c.calleeMethod)
+                        || "org.springframework.data.redis.core.ValueOperations:multiSet(java.util.Map)".equals(c.calleeMethod))) {
+                    warnings.add("BATCH_KEY_NOT_EXPANDED:" + c.calleeMethod);
+                }
                 else if (resolver == null) warnings.add("RESOURCE_RESOLVER_NOT_CONFIGURED");
                 else {
                     // L1 is established by the rule match above. L2 is best-effort:
                     // resolver failures must never erase the resource involvement evidence.
                     try {
-                        ResourceArgumentResolver.Resolution resolved = resolver.resolve(c, r.resourceArg);
+                        ResourceArgumentResolver.Resolution resolved = resolver.resolve(c, bound ? 0 : r.resourceArg);
                         if (resolved == null) {
                             warnings.add("RESOURCE_RESOLUTION_RETURNED_NULL");
                         } else {
@@ -57,11 +65,13 @@ public final class RuleResourceDetector implements ResourceDetector {
                 }
                 if (names.size() == 1 && warnings.isEmpty()) {
                     String name = names.iterator().next();
-                    out.add(new ResourceEvidence(type, name, r.operation, r.method, r.id, ResourceEvidence.ResolveStatus.RESOLVED, c, warnings));
+                    out.add(new ResourceEvidence(type, name, r.operation, r.method, r.id, ResourceEvidence.ResolveStatus.RESOLVED, c, warnings, null, r));
                 } else {
                     if (names.size() > 1) warnings.add("MULTIPLE_RESOURCE_NAME_CANDIDATES");
                     if (names.isEmpty() && warnings.isEmpty()) warnings.add("RESOURCE_NAME_UNRESOLVED");
-                    out.add(new ResourceEvidence(type, null, r.operation, r.method, r.id, ResourceEvidence.ResolveStatus.UNRESOLVED, c, warnings));
+                    out.add(new ResourceEvidence(type, null, r.operation, r.method, r.id, type == ResourceType.CRS && names.isEmpty() && !warnings.isEmpty()
+                            && warnings.stream().allMatch(w -> w.startsWith("DYNAMIC_KEY_SOURCE:") || w.startsWith("BATCH_KEY_NOT_EXPANDED:") || w.startsWith("STRING_BUILDER_KEY_SOURCE:"))
+                            ? ResourceEvidence.ResolveStatus.PARTIAL : ResourceEvidence.ResolveStatus.UNRESOLVED, c, warnings, null, r));
                 }
             }
         return out;

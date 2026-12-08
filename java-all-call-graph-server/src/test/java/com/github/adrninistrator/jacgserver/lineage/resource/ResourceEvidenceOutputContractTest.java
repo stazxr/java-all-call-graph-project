@@ -42,6 +42,9 @@ public class ResourceEvidenceOutputContractTest {
         assertEquals("SEND", row.operation);
         assertEquals("send", row.originalOperation);
         assertEquals("rule-1", row.ruleId);
+        assertNotNull(row.matchedRule);
+        assertEquals(Integer.valueOf(1), row.matchedRule.resourceArg);
+        assertEquals(call.calleeMethod, row.matchedRule.signature);
         assertTrue(row.warnings.isEmpty());
         assertEquals("INVOLVED", row.getInvolvementStatus());
     }
@@ -64,6 +67,7 @@ public class ResourceEvidenceOutputContractTest {
         assertEquals("INVOLVED", row.getInvolvementStatus());
         assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED, row.resourceResolveStatus);
         assertNull(row.resourceName);
+        assertNotNull(row.matchedRule);
         assertEquals("SEND", row.operation);
         assertEquals("send", row.originalOperation);
         assertTrue(row.warnings.contains("ARG_SOURCE_MISSING:11:1"));
@@ -85,6 +89,7 @@ public class ResourceEvidenceOutputContractTest {
 
         assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED, row.resourceResolveStatus);
         assertNull(row.resourceName);
+        assertNotNull(row.matchedRule);
         assertTrue(row.warnings.contains("MULTIPLE_RESOURCE_NAME_CANDIDATES"));
     }
 

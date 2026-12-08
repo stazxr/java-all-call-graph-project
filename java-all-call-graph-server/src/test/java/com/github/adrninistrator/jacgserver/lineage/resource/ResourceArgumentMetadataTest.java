@@ -69,7 +69,8 @@ class ResourceArgumentMetadataTest {
         assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED,evidence(r).resourceResolveStatus);
     }
     @Test void argumentForwarding() {
-        when(info.queryMethodCallInfo(383)).thenReturn(Arrays.asList(type(0),value(0,"redis:forward")));
+        List<WriteDbData4MethodCallInfo> forwardedRows = Arrays.asList(type(0),value(0,"redis:forward"));
+        when(info.queryMethodCallInfo(383)).thenReturn(forwardedRows);
         ResourceArgumentResolver.Resolution r=resolve(type(0),row(1,0,"mas","","1"));
         assertEquals(Collections.singleton("redis:forward"),r.values);
         assertTrue(r.warnings.isEmpty());
@@ -83,5 +84,46 @@ class ResourceArgumentMetadataTest {
         ResourceArgumentResolver.Resolution r=resolve(type(0),row(1,0,"mcrci","","1468"));
         assertEquals(Collections.singleton("redis:return"),r.values);
         assertTrue(r.warnings.isEmpty());
+    }
+    @Test void boundReceiver() {
+        call(1493,"root","redis");
+        WriteDbData4MethodCall factory = call(1491,"root","factory");
+        when(factory.getCalleeFullMethod()).thenReturn("org.springframework.data.redis.core.StringRedisTemplate:boundValueOps(java.lang.Object)");
+        List<WriteDbData4MethodCallInfo> receiverRows = Arrays.asList(row(0,0,"nov","","ops"),row(0,0,"mcrci","","1491"),value(0,"not-a-key"));
+        when(info.queryMethodCallInfo(1493)).thenReturn(receiverRows);
+        List<WriteDbData4MethodCallInfo> factoryRows = Collections.singletonList(value(0,"redis:bound"));
+        when(info.queryMethodCallInfo(1491)).thenReturn(factoryRows);
+        ResourceArgumentResolver.Resolution r = resolver.resolve("root",Collections.singletonList(1493),0);
+        assertEquals(Collections.singleton("redis:bound"),r.values);
+        assertTrue(r.warnings.isEmpty());
+    }
+    @Test void dynamicGetter() {
+        WriteDbData4MethodCall getter = call(1474,"service","getter");
+        when(getter.getCalleeFullMethod()).thenReturn("demo.lineage.interfaces.enterprise.RedisBo:getKey()");
+        ResourceArgumentResolver.Resolution r = resolve(type(0),row(1,0,"mcrci","","1474"));
+        assertTrue(r.values.isEmpty());
+        assertEquals(ResourceEvidence.ResolveStatus.PARTIAL,evidence(r).resourceResolveStatus);
+    }
+    @Test void batchKeyNotExpanded() {
+        for (String method : Arrays.asList("multiGet", "multiSet")) {
+            String signature = OWNER + ":" + method + (method.equals("multiGet") ? "(java.util.Collection)" : "(java.util.Map)");
+            ResourceRule rule = new ResourceRule("batch", ResourceType.CRS, OWNER, method, signature, "CUSTOM", 1);
+            ResourceCall c = new ResourceCall(ResourceCall.Direction.DOWNSTREAM, "caller", signature, 1414, 45, Collections.singletonList(1414));
+            List<ResourceEvidence> result = new RuleResourceDetector(ResourceType.CRS, Collections.singletonList(rule), (a,b) -> { throw new AssertionError("Batch must not expand"); }).detect(c);
+            assertEquals(1, result.size());
+            assertEquals(ResourceEvidence.ResolveStatus.PARTIAL, result.get(0).resourceResolveStatus);
+            assertNull(result.get(0).resourceName);
+            assertEquals("CUSTOM", result.get(0).operation);
+            assertTrue(result.get(0).warnings.contains("BATCH_KEY_NOT_EXPANDED:" + signature));
+        }
+    }
+    @Test void builderKeyNotExpanded() {
+        WriteDbData4MethodCall builder = call(1481,"service","builder");
+        when(builder.getCalleeFullMethod()).thenReturn("java.lang.StringBuilder:toString()");
+        ResourceArgumentResolver.Resolution r = resolve(type(0),row(1,0,"mcrci","","1481"));
+        assertTrue(r.values.isEmpty());
+        assertEquals(ResourceEvidence.ResolveStatus.PARTIAL,evidence(r).resourceResolveStatus);
+        assertNull(evidence(r).resourceName);
+        assertTrue(r.warnings.contains("STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()"));
     }
 }

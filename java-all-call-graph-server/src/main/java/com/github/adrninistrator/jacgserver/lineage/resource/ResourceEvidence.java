@@ -9,11 +9,17 @@ public final class ResourceEvidence {
     public final ResourceCall evidence;
     public final List<String> warnings;
     public final FeignMetadata feignMetadata;
+    public final ResourceRule matchedRule;
     public ResourceEvidence(ResourceType type, String name, String operation, String originalOperation, String ruleId, ResolveStatus status, ResourceCall call, List<String> warnings) {
         this(type, name, operation, originalOperation, ruleId, status, call, warnings, null);
     }
 
     public ResourceEvidence(ResourceType type, String name, String operation, String originalOperation, String ruleId, ResolveStatus status, ResourceCall call, List<String> warnings, FeignMetadata metadata) {
+        this(type, name, operation, originalOperation, ruleId, status, call, warnings, metadata, null);
+    }
+
+    public ResourceEvidence(ResourceType type, String name, String operation, String originalOperation, String ruleId, ResolveStatus status, ResourceCall call, List<String> warnings, FeignMetadata metadata, ResourceRule matchedRule) {
+        this.matchedRule = matchedRule;
         this.feignMetadata = metadata;
         this.resourceType = Objects.requireNonNull(type);
         this.resourceResolveStatus = Objects.requireNonNull(status);
@@ -31,5 +37,5 @@ public final class ResourceEvidence {
         return "INVOLVED";
     }
 
-    public enum ResolveStatus {RESOLVED, UNRESOLVED, NOT_APPLICABLE}
+    public enum ResolveStatus {RESOLVED, PARTIAL, UNRESOLVED, NOT_APPLICABLE}
 }

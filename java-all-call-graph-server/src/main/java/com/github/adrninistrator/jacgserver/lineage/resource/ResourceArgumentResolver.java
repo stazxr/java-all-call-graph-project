@@ -23,7 +23,7 @@ public final class ResourceArgumentResolver {
 
     public Resolution resolve(String rootMethodHash, List<Integer> path, int argumentSeq) {
         Resolution out = new Resolution();
-        if (argumentSeq < 1) {
+        if (argumentSeq < 0) {
             out.warnings.add("INVALID_RESOURCE_ARGUMENT_POSITION");
             return out;
         }
@@ -56,9 +56,33 @@ public final class ResourceArgumentResolver {
             out.warnings.add("ARG_SOURCE_CALLSITE_NOT_FOUND");
             return out;
         }
-        arg(source.parent, source.entry.getCallId(), argumentSeq, out, 0, new HashSet<String>());
+        if (argumentSeq == 0) {
+            bound(source.parent, source.entry, out);
+        } else {
+            arg(source.parent, source.entry.getCallId(), argumentSeq, out, 0, new HashSet<String>());
+        }
         if (out.values.isEmpty() && out.warnings.isEmpty()) out.warnings.add("RESOURCE_ARGUMENT_UNRESOLVED");
         return out;
+    }
+
+    private void bound(Frame f, WriteDbData4MethodCall call, Resolution out) {
+        List<WriteDbData4MethodCallInfo> rows = info.queryMethodCallInfo(call.getCallId());
+        Set<Integer> origins = new LinkedHashSet<>();
+        if (rows != null) for (WriteDbData4MethodCallInfo row : rows) {
+            if (row.getObjArgsSeq() != 0) continue;
+            if ("mcrci".equals(row.getType())) origins.add(Integer.parseInt(row.getTheValue()));
+            else if (!"t".equals(row.getType()) && !"nov".equals(row.getType()))
+                out.warnings.add("BOUND_RECEIVER_SOURCE_UNSUPPORTED:" + row.getType());
+        }
+        if (origins.size() != 1) { out.warnings.add("BOUND_RECEIVER_SOURCE_AMBIGUOUS"); return; }
+        int id = origins.iterator().next();
+        WriteDbData4MethodCall origin = verifiedCall(f, id);
+        String signature = origin == null ? "" : origin.getCalleeFullMethod();
+        if (!("org.springframework.data.redis.core.StringRedisTemplate:boundValueOps(java.lang.Object)".equals(signature)
+                || "org.springframework.data.redis.core.RedisTemplate:boundValueOps(java.lang.Object)".equals(signature))) {
+            out.warnings.add("BOUND_FACTORY_UNSUPPORTED"); return;
+        }
+        arg(f, id, 1, out, 0, new HashSet<String>());
     }
 
     private WriteDbData4MethodCall verifiedCall(Frame frame, int id) {
@@ -127,6 +151,10 @@ public final class ResourceArgumentResolver {
             r.warnings.add("INVALID_RETURN_CALL:" + id);
             return;
         }
+        if ("java.lang.StringBuilder:toString()".equals(c.getCalleeFullMethod())) {
+            r.warnings.add("STRING_BUILDER_KEY_SOURCE:" + c.getCalleeFullMethod());
+            return;
+        }
         String hash = c.getCalleeMethodHash();
         if (!active.add(hash)) {
             r.warnings.add("RETURN_CYCLE:" + hash);
@@ -154,8 +182,11 @@ public final class ResourceArgumentResolver {
                 else ret(child, a.getReturnCallId(), r, depth + 1, active);
             }
             List<WriteDbData4MethodReturnFieldInfo> fields = returns.queryMethodReturnFieldInfo(c.getCalleeFullMethod(), c.getRawReturnType());
-            if (fields != null && !fields.isEmpty()) r.warnings.add("RETURN_FIELD_UNSUPPORTED");
-            if (!found) r.warnings.add("RETURN_SOURCE_UNRESOLVED:" + id);
+            if (found && fields != null && !fields.isEmpty()) r.warnings.add("RETURN_FIELD_UNSUPPORTED");
+            if (!found && c.getCalleeFullMethod() != null
+                    && c.getCalleeFullMethod().matches(".+:get[A-Z][^()]*\\(\\)")) {
+                r.warnings.add("DYNAMIC_KEY_SOURCE:" + c.getCalleeFullMethod());
+            } else if (!found) r.warnings.add("RETURN_SOURCE_UNRESOLVED:" + id);
         } finally {
             active.remove(hash);
         }

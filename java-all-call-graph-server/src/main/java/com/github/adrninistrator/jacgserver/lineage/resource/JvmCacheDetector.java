@@ -128,7 +128,7 @@ public final class JvmCacheDetector implements ResourceDetector {
         if (c.unresolved) warnings.add("CACHE_RESOURCE_NAME_UNRESOLVED");
         return Collections.singletonList(new ResourceEvidence(ResourceType.JVM_CACHE, null,
                 c.operation, c.method, c.ruleId, ResourceEvidence.ResolveStatus.UNRESOLVED,
-                call, warnings));
+                call, warnings, null, customRules.stream().filter(r -> r.id.equals(c.ruleId) && r.matches(call)).findFirst().orElse(null)));
     }
 
     private Classification classify(ResourceCall call) {
