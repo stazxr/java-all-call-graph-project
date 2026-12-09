@@ -15,13 +15,18 @@ public class LineageEngineAdapter {
     }
 
     public Map<String, ? extends List<? extends MethodCallLineData>> run(String directory, String signature, boolean up, int depth) {
+        return runBatch(directory, Collections.singleton(signature), up, depth);
+    }
+
+    public Map<String, ? extends List<? extends MethodCallLineData>> runBatch(String directory, Set<String> signatures, boolean up, int depth) {
+        if (signatures.isEmpty()) return Collections.emptyMap();
         ConfigureWrapper w = configuration(directory);
         w.setMainConfig(ConfigKeyEnum.CKE_CALL_GRAPH_WRITE_TO_FILE, "false");
         w.setMainConfig(ConfigKeyEnum.CKE_CALL_GRAPH_RETURN_IN_MEMORY, "true");
         w.setMainConfig(ConfigKeyEnum.CKE_CALL_GRAPH_GEN_JSON_CALLER, "false");
         w.setMainConfig(ConfigKeyEnum.CKE_GEN_CALL_GRAPH_DEPTH_LIMIT, String.valueOf(depth));
         w.setMainConfig(ConfigKeyEnum.CKE_GEN_CALL_GRAPH_NUM_LIMIT, "10000");
-        w.setOtherConfigSet(up ? OtherConfigFileUseSetEnum.OCFUSE_METHOD_CLASS_4CALLEE : OtherConfigFileUseSetEnum.OCFUSE_METHOD_CLASS_4CALLER, new LinkedHashSet<>(Collections.singletonList(signature)));
+        w.setOtherConfigSet(up ? OtherConfigFileUseSetEnum.OCFUSE_METHOD_CLASS_4CALLEE : OtherConfigFileUseSetEnum.OCFUSE_METHOD_CLASS_4CALLER, new LinkedHashSet<>(signatures));
         if (up) {
             RunnerGenAllGraph4Callee r = new RunnerGenAllGraph4Callee(w);
             if (!r.run()) throw new IllegalStateException("向上 Runner 执行失败，请查看日志");

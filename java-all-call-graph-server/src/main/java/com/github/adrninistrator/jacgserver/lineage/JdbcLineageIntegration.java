@@ -9,6 +9,12 @@ import java.util.*;
 
 import static com.github.adrninistrator.jacgserver.lineage.LineageService.map;
 
+/*
+-Dlineage.upDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4ee"
+-Dlineage.downDir="D:/ProjectCode/workspace/thomas/java-all-call-graph-project/project_conf/20261202095856874/templates/default_template_4er"
+-Dlineage.jdbc.demoJar="D:/jacg/lineage-test-demo-1.0.0.jar"
+-Dlineage.mixed.result=target/lineage-mixed-acceptance.json
+ */
 /**
  * Integrate only execution points visible in the downstream graph.
  */
@@ -36,6 +42,8 @@ final class JdbcLineageIntegration {
             for (Map<String, Object> n : nodes) {
                 Map<Integer, Map<String, Object>> visible = new LinkedHashMap<>();
                 for (Map<String, Object> e : outgoing.getOrDefault(n.get("id"), Collections.emptyList())) {
+                    if (NativeResourceContext.isBoundary(e)) continue;
+                    if (!(e.get("callId") instanceof Number)) continue;
                     int id = ((Number) e.get("callId")).intValue();
                     WriteDbData4MethodCall c = ch.queryMethodCallByCallId(id);
                     if (c != null && jdbc(c.getCalleeFullMethod())) visible.put(id, byId.get(e.get("target")));
@@ -45,12 +53,14 @@ final class JdbcLineageIntegration {
                 Map<String, Object> cursor = n;
                 while (incoming.containsKey(cursor.get("id"))) {
                     Map<String, Object> e = incoming.get(cursor.get("id"));
+                    if (NativeResourceContext.isBoundary(e)) break;
+                    if (!(e.get("callId") instanceof Number)) { cursor = null; break; }
                     path.add(((Number) e.get("callId")).intValue());
                     cursor = byId.get(e.get("source"));
                 }
                 Collections.reverse(path);
-                String root = (String) cursor.get("methodHash"), hash = root;
-                boolean valid = path.size() <= 10;
+                String root = cursor == null ? null : (String) cursor.get("methodHash"), hash = root;
+                boolean valid = root != null && path.size() <= 10;
                 for (int id : path) {
                     if (!valid) break;
                     WriteDbData4MethodCall c = ch.queryMethodCallByCallId(id);

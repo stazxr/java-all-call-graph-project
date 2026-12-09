@@ -1,10 +1,15 @@
 package com.github.adrninistrator.jacgserver.lineage;
+
 import com.adrninistrator.jacg.dto.annotation.*;
 import org.junit.jupiter.api.Test;
+
 import java.util.*;
+
 import static org.junit.jupiter.api.Assertions.*;
+
 class SpringCacheAnnotationEvidenceTest {
-    @Test void rootClearAndInheritedName() {
+    @Test
+    void rootClearAndInheritedName() {
         Map<String, BaseAnnotationAttribute> attrs = new HashMap<>();
         attrs.put("allEntries", new StringAnnotationAttribute("true"));
         Map<String, BaseAnnotationAttribute> defaults = Collections.singletonMap("cacheNames", new ListStringAnnotationAttribute(Collections.singletonList("lineage-users")));
@@ -14,7 +19,9 @@ class SpringCacheAnnotationEvidenceTest {
         assertEquals("RESOLVED", ev.get("resourceResolveStatus"));
         assertFalse(((Map<?, ?>) ev.get("evidence")).containsKey("callId"));
     }
-    @Test void cacheableNames() {
+
+    @Test
+    void cacheableNames() {
         Map<String, BaseAnnotationAttribute> attrs = Collections.singletonMap("value", new ListStringAnnotationAttribute(Arrays.asList("a", "b")));
         List<Map<String, Object>> ev = ResourceLineageIntegration.springCacheEvidence("demo.Cache:read()", Collections.singletonMap("org.springframework.cache.annotation.Cacheable", attrs), null, Collections.emptyList());
         assertEquals(2, ev.size());

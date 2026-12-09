@@ -24,6 +24,8 @@ import static com.github.adrninistrator.jacgserver.lineage.LineageService.map;
  * Downstream only; no additional graph traversal outside the returned graph.
  */
 final class ResourceLineageIntegration {
+    private static final String CACHE_PREFIX = "org.springframework.cache.annotation.";
+
     @SuppressWarnings("unchecked")
     static void attach(Map<String, Object> result, String dir, LineageEngineAdapter engine) {
         attach(result, dir, engine, null);
@@ -39,7 +41,8 @@ final class ResourceLineageIntegration {
         for (ResourceType t : Arrays.asList(ResourceType.FEIGN, ResourceType.JVM_CACHE, ResourceType.TDMQ, ResourceType.CRS))
             states.put(t, ResourceDetectorRegistry.Involvement.UNKNOWN);
         Map<Object, Map<String, Object>> byId = new HashMap<>(), incoming = new HashMap<>();
-        Map<Object, List<Integer>> paths = new HashMap<>();
+        Map<Object, NativeResourceContext> paths = new HashMap<>();
+        Map<ResourceCall, String> roots = new IdentityHashMap<>();
         Map<ResourceCall, Map<String, Object>> endpoints = new IdentityHashMap<>();
         List<ResourceCall> calls = new ArrayList<>();
         boolean complete = !nodes.isEmpty();
@@ -51,7 +54,7 @@ final class ResourceLineageIntegration {
                 if (incoming.put(e.get("target"), e) != null)
                     throw new IllegalStateException("Multiple incoming edges");
             Map<Integer, WriteDbData4MethodCall> cache = new HashMap<>();
-            Set<List<Integer>> seenPaths = new HashSet<>();
+            Map<Object, Set<Integer>> seenCalls = new HashMap<>();
             Object depthValue = result.get("maxDepth");
             if (!(depthValue instanceof Integer) || (Integer) depthValue < 1)
                 throw new IllegalStateException("Missing or invalid maxDepth");
@@ -63,28 +66,37 @@ final class ResourceLineageIntegration {
                     if (!Objects.equals(n.get("level"), 0)) {
                         complete = false;
                         diagnostics.add("MISSING_PARENT:" + id);
-                    } else paths.put(id, Collections.emptyList());
+                    } else if (n.get("methodHash") instanceof String)
+                        paths.put(id, NativeResourceContext.root((String) n.get("methodHash")));
+                    else {
+                        complete = false;
+                        diagnostics.add("MISSING_ROOT_HASH:" + id);
+                    }
                     continue;
                 }
                 Object parent = edge.get("source");
-                List<Integer> prefix = paths.get(parent);
+                NativeResourceContext prefix = paths.get(parent);
                 try {
-                    if (prefix == null) throw new IllegalStateException("Unverified parent path");
+                    NativeResourceContext context = NativeResourceContext.advance(prefix, edge, n, maxDepth);
+                    if (NativeResourceContext.isBoundary(edge)) {
+                        paths.put(id, context);
+                        continue;
+                    }
                     int callId = ((Number) edge.get("callId")).intValue();
                     WriteDbData4MethodCall nativeCall = cache.computeIfAbsent(callId, c::queryMethodCallByCallId);
                     Map<String, Object> caller = byId.get(parent);
-                    if (nativeCall == null || nativeCall.getEnabled() != 1 || caller == null || !Objects.equals(caller.get("methodHash"), nativeCall.getCallerMethodHash()) || !Objects.equals(n.get("methodHash"), nativeCall.getCalleeMethodHash()) || !Objects.equals(caller.get("method"), nativeCall.getCallerFullMethod()) || !Objects.equals(n.get("method"), nativeCall.getCalleeFullMethod()))
+                    if (nativeCall == null || nativeCall.getCallId() != callId || nativeCall.getEnabled() != 1 || caller == null || !Objects.equals(caller.get("methodHash"), nativeCall.getCallerMethodHash()) || !Objects.equals(n.get("methodHash"), nativeCall.getCalleeMethodHash()) || !Objects.equals(caller.get("method"), nativeCall.getCallerFullMethod()) || !Objects.equals(n.get("method"), nativeCall.getCalleeFullMethod()))
                         throw new IllegalStateException("Native call mismatch");
-                    List<Integer> path = new ArrayList<>(prefix);
-                    path.add(callId);
+                    List<Integer> path = context.callPath;
                     ResourceCall call = new ResourceCall(ResourceCall.Direction.DOWNSTREAM, nativeCall.getCallerFullMethod(), nativeCall.getCalleeFullMethod(), callId, nativeCall.getCallerLineNumber(), path);
-                    paths.put(id, path);
+                    paths.put(id, context);
                     // _ITF rows are synthetic interface-dispatch links, not bytecode
                     // invocations. Keep them in the verified graph path for descendants,
                     // but never treat the implementation hop as a second resource call.
-                    if (path.size() <= maxDepth && !isSyntheticInterfaceDispatch(nativeCall) && seenPaths.add(path)) {
+                    if (!isSyntheticInterfaceDispatch(nativeCall) && seenCalls.computeIfAbsent(parent, k -> new HashSet<>()).add(callId)) {
                         calls.add(call);
                         endpoints.put(call, n);
+                        roots.put(call, context.rootHash);
                     }
                 } catch (RuntimeException ex) {
                     complete = false;
@@ -96,13 +108,13 @@ final class ResourceLineageIntegration {
             // for returned business nodes strictly inside maxDepth so detection is not limited to
             // graph edges that have a visible callee node.
             for (Map<String, Object> n : nodes) {
-                List<Integer> prefix = paths.get(n.get("id"));
+                NativeResourceContext prefix = paths.get(n.get("id"));
                 if (prefix == null) {
                     complete = false;
                     diagnostics.add("DIRECT_CALL_PATH_UNVERIFIED:" + n.get("id"));
                     continue;
                 }
-                if (!canAppendDirectCall(prefix, maxDepth)) continue;
+                if (!prefix.canAppend(maxDepth)) continue;
                 Object hashValue = n.get("methodHash");
                 Object methodValue = n.get("method");
                 if (!(hashValue instanceof String) || !(methodValue instanceof String)) {
@@ -128,8 +140,9 @@ final class ResourceLineageIntegration {
                             diagnostics.add("DIRECT_CALL_IDENTITY_MISMATCH:" + n.get("id") + ":" + nativeCall.getCallId());
                             continue;
                         }
-                        ResourceCall call = createDirectResourceCall(nativeCall, prefix);
-                        if (!seenPaths.add(call.callPath)) continue;
+                        ResourceCall call = createDirectResourceCall(nativeCall, prefix.callPath);
+                        if (!seenCalls.computeIfAbsent(n.get("id"), k -> new HashSet<>()).add(call.callId)) continue;
+                        roots.put(call, prefix.rootHash);
                         calls.add(call);
                         // A library API may not have a rendered graph node. Anchor its
                         // resource evidence to the business method that made the call.
@@ -175,20 +188,9 @@ final class ResourceLineageIntegration {
 
             };
             ResourceArgumentResolver resourceArguments = new ResourceArgumentResolver(c, ci, ar);
-            String rootMethodHash = null;
-            for (Map<String, Object> node : nodes) {
-                if (Objects.equals(node.get("level"), 0) && node.get("methodHash") instanceof String) {
-                    if (rootMethodHash != null && !rootMethodHash.equals(node.get("methodHash"))) {
-                        rootMethodHash = null;
-                        diagnostics.add("RESOURCE_ROOT_AMBIGUOUS");
-                        break;
-                    }
-                    rootMethodHash = (String) node.get("methodHash");
-                }
-            }
             ResourceRuleConfig ruleConfig = loadProjectRules(dir, diagnostics);
-            final String rootHash = rootMethodHash;
             RuleResourceDetector.NameResolver nameResolver = (call, position) -> {
+                String rootHash = roots.get(call);
                 if (rootHash == null) {
                     ResourceArgumentResolver.Resolution unresolved = new ResourceArgumentResolver.Resolution();
                     unresolved.warnings.add("RESOURCE_ROOT_UNRESOLVED");
@@ -212,7 +214,7 @@ final class ResourceLineageIntegration {
                 Map<String, Map<String, Map<String, BaseAnnotationAttribute>>> methodAnnotations = new HashMap<>();
                 Map<String, Map<String, BaseAnnotationAttribute>> classDefaults = new HashMap<>();
                 for (Map<String, Object> n : nodes) {
-                    if (!paths.containsKey(n.get("id"))) continue;
+                    if (!paths.containsKey(n.get("id")) || paths.get(n.get("id")).rootHash == null) continue;
                     String full = (String) n.get("method"), ret = (String) n.get("returnType");
                     if (full == null || ret == null || full.indexOf(':') <= 0) continue;
                     try {
@@ -222,7 +224,7 @@ final class ResourceLineageIntegration {
                         String owner = full.substring(0, full.indexOf(':'));
                         Map<String, BaseAnnotationAttribute> defaults = classDefaults.computeIfAbsent(owner,
                                 k -> a.queryAnnotationAttributes4Class(owner, CACHE_PREFIX + "CacheConfig"));
-                        for (Map<String, Object> ev : springCacheEvidence(full, anns, defaults, paths.get(n.get("id")))) {
+                        for (Map<String, Object> ev : springCacheEvidence(full, anns, defaults, paths.get(n.get("id")).callPath)) {
                             Object id = n.get("id");
                             List<Object> details = new ArrayList<>((List<Object>) n.get("details"));
                             details.add(map("type", "JVM_CACHE", "method", full, "resourceEvidence", ev));
@@ -323,26 +325,30 @@ final class ResourceLineageIntegration {
                 nativeCall.getCallId(), nativeCall.getCallerLineNumber(), path);
     }
 
-    private static final String CACHE_PREFIX = "org.springframework.cache.annotation.";
     private static boolean hasCacheAnnotation(Map<String, Map<String, BaseAnnotationAttribute>> anns) {
         return Arrays.asList("Cacheable", "CachePut", "CacheEvict").stream().anyMatch(x -> anns.containsKey(CACHE_PREFIX + x));
     }
+
     private static String attr(Map<String, BaseAnnotationAttribute> attrs, String key) {
         BaseAnnotationAttribute v = attrs == null ? null : attrs.get(key);
         return v instanceof StringAnnotationAttribute ? ((StringAnnotationAttribute) v).getAttributeString() : "";
     }
+
     private static List<String> names(Map<String, BaseAnnotationAttribute> attrs) {
         Set<String> names = new LinkedHashSet<>();
         if (attrs != null) for (String key : Arrays.asList("cacheNames", "value")) {
             BaseAnnotationAttribute v = attrs.get(key);
-            if (v instanceof ListStringAnnotationAttribute) names.addAll(((ListStringAnnotationAttribute) v).getAttributeList());
-            else if (v instanceof StringAnnotationAttribute) names.add(((StringAnnotationAttribute) v).getAttributeString());
+            if (v instanceof ListStringAnnotationAttribute)
+                names.addAll(((ListStringAnnotationAttribute) v).getAttributeList());
+            else if (v instanceof StringAnnotationAttribute)
+                names.add(((StringAnnotationAttribute) v).getAttributeString());
         }
         names.removeIf(x -> x == null || x.trim().isEmpty());
         return new ArrayList<>(names);
     }
+
     static List<Map<String, Object>> springCacheEvidence(String method, Map<String, Map<String, BaseAnnotationAttribute>> anns,
-            Map<String, BaseAnnotationAttribute> defaults, List<Integer> path) {
+                                                         Map<String, BaseAnnotationAttribute> defaults, List<Integer> path) {
         List<Map<String, Object>> result = new ArrayList<>();
         for (String annotation : Arrays.asList("Cacheable", "CachePut", "CacheEvict")) {
             Map<String, BaseAnnotationAttribute> attrs = anns.get(CACHE_PREFIX + annotation);
@@ -360,8 +366,8 @@ final class ResourceLineageIntegration {
                         "originalOperation", annotation, "ruleId", "SPRING_CACHE_ANNOTATION_" + annotation,
                         "resourceResolveStatus", name == null ? "PARTIAL" : "RESOLVED", "warnings", warnings,
                         "involvementStatus", "INVOLVED", "evidence", map("direction", "DOWNSTREAM", "calleeMethod", method,
-                        "callPath", path, "source", "METHOD_ANNOTATION", "annotation", CACHE_PREFIX + annotation,
-                        "keyExpression", attr(attrs, "key"), "cacheManager", attr(attrs, "cacheManager").isEmpty() ? attr(defaults, "cacheManager") : attr(attrs, "cacheManager"))));
+                                "callPath", path, "source", "METHOD_ANNOTATION", "annotation", CACHE_PREFIX + annotation,
+                                "keyExpression", attr(attrs, "key"), "cacheManager", attr(attrs, "cacheManager").isEmpty() ? attr(defaults, "cacheManager") : attr(attrs, "cacheManager"))));
             }
         }
         return result;
