@@ -8,6 +8,10 @@ import static com.github.adrninistrator.jacgserver.lineage.framework.liteflow.Li
  * Pure assembly, independent of database and traversal engine.
  */
 public final class LiteFlowIndexBuilder {
+    private static boolean standard(Entry e) {
+        return e.result.callee.startsWith("com.yomahub.liteflow.core.FlowExecutor:execute2Resp(");
+    }
+
     private static void add(List<LiteFlowIndex.Row> r, LiteFlowIndex.Kind k, String f, String t, String e) {
         r.add(new LiteFlowIndex.Row(k, f, t, e));
     }
@@ -46,11 +50,23 @@ public final class LiteFlowIndexBuilder {
             degree.remove(n);
         }
         for (String n : degree.keySet()) diag(rows, n, "CHAIN_CYCLE_OR_DOWNSTREAM");
+        // Only suppress custom entry candidates backed by a longer standard entry
+        // in the same root and chain context. Keep diagnostics and independent calls.
+        Set<List<?>> delegated = new HashSet<>();
+        for (Entry e : entries) {
+            if (!standard(e) || !e.result.diagnostics.isEmpty()) continue;
+            for (String chain : e.result.chains) {
+                for (int length = 1; length < e.path.size(); length++) {
+                    delegated.add(Arrays.asList(e.rootHash, chain, e.path.subList(0, length)));
+                }
+            }
+        }
         for (Entry e : entries) {
             String from = "methodHash:" + e.rootHash;
             String evidence = e.path.toString() + " | " + e.result.callerHash + " | " + e.result.callee;
             for (String c : e.result.chains)
-                if (counts.getOrDefault(c, 0) == 1) add(rows, ENTRY, from, "chain:" + c, evidence);
+                if (counts.getOrDefault(c, 0) == 1 && (standard(e) || !e.result.diagnostics.isEmpty() || !delegated.contains(Arrays.asList(e.rootHash, c, e.path))))
+                    add(rows, ENTRY, from, "chain:" + c, evidence);
             for (String d : e.result.diagnostics) diag(rows, from, evidence + " | " + d);
         }
         return new LiteFlowIndex(rows);

@@ -20,6 +20,31 @@ class LiteFlowIndexTest {
         return new LiteFlowIndexBuilder().build(scan, c, Collections.singletonList(new LiteFlowIndexBuilder.Entry("root", Arrays.asList(11, 12), r)), Collections.emptyList());
     }
 
+    private static LiteFlowIndexBuilder.Entry entry(String root, List<Integer> path, boolean standard, String... chains) {
+        LiteFlowEntryResolver.Result r = new LiteFlowEntryResolver.Result(path.get(path.size() - 1), "caller", standard ? "com.yomahub.liteflow.core.FlowExecutor:execute2Resp(java.lang.String,java.lang.Object)" : "demo.W:execute(java.lang.String)");
+        r.chains.addAll(Arrays.asList(chains));
+        return new LiteFlowIndexBuilder.Entry(root, path, r);
+    }
+
+    @Test
+    void delegatedEntryKeepsIndependentCalls() {
+        LiteFlowXmlScanner.Result scan = new LiteFlowXmlScanner.Result();
+        for (String chain : Arrays.asList("a", "b"))
+            scan.chains.add(new LiteFlowXmlScanner.Chain(chain, "x", "THEN(n)", new LiteFlowElParser().parse("THEN(n)")));
+        List<LiteFlowIndexBuilder.Entry> entries = Arrays.asList(
+                entry("root", Arrays.asList(11), false, "a", "b"),
+                entry("root", Arrays.asList(11, 12), true, "a"),
+                entry("root", Arrays.asList(11, 13), true, "a"),
+                entry("root", Arrays.asList(21), false, "a"),
+                entry("other", Arrays.asList(11), false, "a"));
+        LiteFlowIndex index = new LiteFlowIndexBuilder().build(scan,
+                new LiteFlowComponentResolver(Collections.emptyList(), Collections.emptyList()), entries, Collections.emptyList());
+        assertEquals(3, index.reverse("chain:a").stream().filter(r -> r.kind == LiteFlowIndex.Kind.ENTRY && r.from.equals("methodHash:root")).count());
+        assertEquals(1, index.forward("methodHash:other").size());
+        assertEquals(1, index.reverse("chain:b").stream().filter(r -> r.kind == LiteFlowIndex.Kind.ENTRY).count());
+        assertFalse(index.forward("methodHash:root").stream().anyMatch(r -> r.to.equals("chain:a") && r.evidence.startsWith("[11] |")));
+    }
+
     @Test
     void graphAndCodec() throws Exception {
         LiteFlowIndex i = fixture();

@@ -54,6 +54,11 @@ class LiteFlowFullResourceDemoTest {
         String up = Objects.requireNonNull(System.getProperty("lineage.upDir"), "lineage.upDir");
         String down = Objects.requireNonNull(System.getProperty("lineage.downDir"), "lineage.downDir");
         Path jar = Paths.get(Objects.requireNonNull(System.getProperty("lineage.jar"), "lineage.jar"));
+        String resourcesArg = System.getProperty("lineage.resourcesDir");
+        assertNotNull(resourcesArg, "Set -Dlineage.resourcesDir to the Demo bootstrap src/main/resources directory");
+        assertFalse(resourcesArg.trim().isEmpty(), "lineage.resourcesDir must not be empty");
+        Path resources = Paths.get(resourcesArg).toRealPath();
+        assertTrue(Files.isDirectory(resources), "Invalid resources directory: " + resources);
         LiteFlowXmlScanner.Result scan = new LiteFlowXmlScanner().scan(jar, n -> false);
         assertEquals(6, scan.chains.size());
         LiteFlowIndex index;
@@ -64,7 +69,13 @@ class LiteFlowFullResourceDemoTest {
                     Collections.singletonList(new LiteFlowEntryResolver.Rule("demo.lineage.controller.flow.BaseFlowController", "execute", null, 1)),
                     Collections.singletonList(new LiteFlowComponentResolver.Rule("demo.lineage.service.flow.AbstractBusinessAction", "execute()")));
         }
-        ServiceLineageContext context = ServiceLineageContext.scan("demo", jar, SqlDialect.MYSQL, up, down, n -> false);
+        ServiceLineageContext context = ServiceLineageContext.scanWithResources("demo", jar, SqlDialect.MYSQL, up, down, n -> false, resources);
+        assertEquals("RESOLVED", context.resourcesLocation.status.name());
+        assertTrue(context.properties.getLoadedFileCount() > 0, "No configuration files loaded");
+        assertTrue(context.properties.getDiagnostics().isEmpty(), context.properties.getDiagnostics().toString());
+        assertNotNull(context.properties.property("spring.application.name").value, "Missing application name");
+        String expectedOrderName = context.properties.property("lineage.feignClient.order.name").value;
+        assertNotNull(expectedOrderName, "Missing Demo Feign order name");
         LineageService service = new LineageService(null, null, null);
         String controller = "demo.lineage.controller.flow.FlowScenarioController:";
         String all = controller + "all(java.lang.Long,javax.servlet.http.HttpServletRequest)";
@@ -77,7 +88,7 @@ class LiteFlowFullResourceDemoTest {
         com.fasterxml.jackson.databind.JsonNode json = mapper.valueToTree(result);
         com.fasterxml.jackson.databind.JsonNode summary = json.path("impactSummary");
         assertTrue(hasBoundary(result, "downstream"));
-        assertTrue(nodes(result, "downstream").stream().anyMatch(n -> "chain:lfAllResources".equals(n.get("method"))));
+        assertEquals(1L, nodes(result, "downstream").stream().filter(n -> "chain:lfAllResources".equals(n.get("method"))).count(), "duplicate framework entry");
         assertTrue(summary.path("apis").size() > 0, "API");
         assertTrue(summary.path("tables").size() > 0, "TABLE");
         assertTrue(summary.path("procedures").size() > 0, "PROCEDURE");
@@ -127,6 +138,22 @@ class LiteFlowFullResourceDemoTest {
             }
             assertTrue(found, "missing framework-connected evidence: " + type);
         }
+        assertEquals("RESOLVED", json.path("resourcesLocation").path("status").asText());
+        Map<String, Integer> counts = new TreeMap<>();
+        boolean resolvedOrder = false;
+        for (com.fasterxml.jackson.databind.JsonNode e : summary.path("middleware").path("evidence")) {
+            com.fasterxml.jackson.databind.JsonNode detail = e.path("detail");
+            String type = detail.path("resourceType").asText();
+            String status = detail.path("resourceResolveStatus").asText();
+            counts.merge(type + ":" + status, 1, Integer::sum);
+            if ("FEIGN".equals(type)) {
+                assertFalse(detail.toString().contains("CONFIG_INDEX_INCOMPLETE"), "Incomplete Feign configuration index");
+                if (anchored.contains(e.path("nodeId").asText()) && "RESOLVED".equals(status)
+                        && expectedOrderName.equals(detail.path("resourceName").asText())) resolvedOrder = true;
+            }
+        }
+        System.out.println("LF-04-03B-06-FIX-01 resources files=" + context.properties.getLoadedFileCount() + " counts=" + counts);
+        assertTrue(resolvedOrder, "Missing resolved framework-connected Feign order resource");
         assertTrue(hasAnchoredSql(summary, anchored, false), "missing framework-connected SQL");
         assertTrue(hasAnchoredSql(summary, anchored, true), "missing framework-connected procedure");
         System.out.println("LF-04-03B-06 DEMO PASS report=" + output);
