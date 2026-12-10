@@ -1,0 +1,41 @@
+/* Layout density only: never scale SVG coordinates or the page. */
+:root { --density-font:13px; --density-pad:12px; --density-gap:10px; --density-control:6px; --density-title:16px; --density-number:24px; --density-note:12px; }
+:root[data-density="standard"] { --density-font:14px; --density-pad:16px; --density-gap:14px; --density-control:9px; --density-title:18px; --density-number:28px; --density-note:12px; }
+:root[data-density="comfortable"] { --density-font:16px; --density-pad:20px; --density-gap:18px; --density-control:11px; --density-title:20px; --density-number:32px; --density-note:14px; }
+body {font-size:var(--density-font);line-height:1.5}
+header {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:var(--density-pad) calc(var(--density-pad) * 2);font-size:calc(var(--density-title) + 4px)}
+.density-control {font-size:var(--density-font);display:flex;align-items:center;gap:6px}
+.density-control select {background:white;color:#172b43;margin:0}
+main {padding:var(--density-pad)}
+section {padding:var(--density-pad);margin-bottom:var(--density-gap)}
+h2,#detail h2,#liteflowPanel h2 {font-size:var(--density-title);margin:0 0 var(--density-gap)}
+h3,#detail h3 {font-size:calc(var(--density-font) + 1px);margin:var(--density-gap) 0 6px}
+input,select,button {padding:var(--density-control) 8px;margin:3px;line-height:1.4}
+input[type=checkbox],input[type=radio] {padding:0}
+.query-text {min-height:0;padding:var(--density-control) 8px;margin:6px 0}
+.candidate-row,.candidate-preview {margin:6px 0}
+#metrics,.workspace {gap:var(--density-gap)}
+.metric {padding:var(--density-pad);min-width:100px}
+.metric strong {font-size:var(--density-number);line-height:1.2}
+.workspace {margin-top:var(--density-gap)}
+.help,#status[data-tone],.sql-diagnostic {padding:var(--density-control) var(--density-pad);margin:var(--density-gap) 0;line-height:1.5}
+.help p,#status p,#detail p {margin:4px 0}
+.toolbar button {padding:var(--density-control) 8px}
+td,th,.sql-detail-table th,.sql-detail-table td {padding:var(--density-control) 8px}
+.scan-card,.sql-status-card,.sql-detail-panel,#detail .compact-resource {padding:var(--density-pad)}
+.scan-value,.sql-status-card strong {font-size:var(--density-number)}
+#lfTabs {margin:var(--density-gap) 0;gap:4px}
+#lfTabs button {padding:var(--density-control) 12px;margin:0}
+#liteflowPanel {padding:var(--density-pad);margin:var(--density-gap) 0}
+#liteflowPanel .lf-status {gap:6px}
+#liteflowPanel .lf-status span {padding:4px 8px;font-size:var(--density-note)}
+#liteflowPanel details,#liteflowPanel .lf-note {font-size:var(--density-note);margin:5px 0}
+#liteflowPanel .lf-chain {margin-top:var(--density-gap)}
+#liteflowPanel .lf-tech-row {display:flex;flex-wrap:wrap;gap:4px 20px;padding:4px 8px;background:#f7f9fc;border-radius:4px}
+#liteflowPanel .lf-diagnostic {display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);align-items:baseline;gap:4px 12px;padding:5px 8px;margin:3px 0}
+#liteflowPanel .lf-diagnostic p {margin:0}
+#liteflowPanel .lf-canvas {padding:var(--density-pad)}
+#liteflowPanel .lf-node {padding:var(--density-control);gap:6px}
+#liteflowPanel .lf-node-title {padding:var(--density-control) 10px}
+#liteflowPanel .lf-kind {font-size:var(--density-note)}
+@media(max-width:600px){#liteflowPanel .lf-diagnostic {grid-template-columns:1fr} .metric {min-width:100px} header {padding:10px}}

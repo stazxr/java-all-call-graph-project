@@ -376,8 +376,39 @@ select {
 .raw-json .json-number { color: #92400e; }
 .raw-json .json-boolean { color: #7e22ce; }
 .raw-json .json-null { color: #64748b; font-style: italic; }
+
+#liteflowPanel { margin:12px 0; padding:16px; border:1px solid #dce5ef; border-radius:12px; background:#fff; color:#24364b; }
+#liteflowPanel[hidden], #lfTabs[hidden], .workspace[hidden], #liteflowPanel [hidden] { display:none !important; }
+#lfTabs { display:flex; gap:6px; margin:12px 0; border-bottom:1px solid #dce5ef; }
+#lfTabs button { background:transparent; color:#52647a; border:0; border-bottom:3px solid transparent; border-radius:0; padding:10px 18px; }
+#lfTabs button[aria-pressed=true] { color:#175ca7; border-bottom-color:#2563b0; background:#edf4fc; }
+#liteflowPanel .lf-diagnostic { padding:8px 12px; margin:6px 0; border-left:3px solid #b8c9dc; background:#f7f9fc; border-radius:4px; }
+#liteflowPanel .lf-diagnostic p { margin:4px 0; }
+#liteflowPanel summary { cursor:pointer; }
+#liteflowPanel h2 { margin:0 0 12px; font-size:16px; }
+#liteflowPanel .lf-status { display:flex; flex-wrap:wrap; gap:8px; }
+#liteflowPanel .lf-status span { background:#f3f6fa; padding:7px 12px; border-radius:6px; font-size:12px; }
+#liteflowPanel .lf-kind { color:#53677e; font-size:11px; }
+#liteflowPanel .lf-note { color:#64748b; overflow-wrap:anywhere; font-size:12px; }
+#liteflowPanel details { margin:8px 0; font-size:12px; }
+#liteflowPanel .lf-chain { margin-top:12px; }
+#liteflowPanel .lf-canvas { overflow:auto; padding:24px; max-height:65vh; border:1px solid #e0e7ef; border-radius:10px; background-color:#f8fafc; background-image:radial-gradient(#d6e0eb 1px,transparent 1px); background-size:18px 18px; }
+#liteflowPanel .lf-tree { display:flex; justify-content:center; min-width:max-content; }
+#liteflowPanel pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f3f6fa; padding:12px; border-radius:6px; }
+#liteflowPanel .lf-node { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px; border-radius:9px; min-width:130px; max-width:max-content; }
+#liteflowPanel .lf-node.lf-op { border:1px dashed #a9bbcf; background:#ffffffa8; }
+#liteflowPanel .lf-node-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:7px; border:1px solid #9bb8da; border-radius:7px; background:#fff; padding:10px 14px; min-width:130px; box-shadow:0 2px 5px #203a5910; }
+#liteflowPanel .lf-op > .lf-node-title { background:#eaf1f9; border-color:#c2d1e3; }
+#liteflowPanel .lf-children { display:flex; align-items:center; gap:8px; }
+#liteflowPanel .lf-vertical { flex-direction:column; }
+#liteflowPanel .lf-parallel { flex-direction:row; align-items:flex-start; }
+#liteflowPanel .lf-arrow { color:#3674b7; font-size:20px; line-height:20px; }
+#liteflowPanel .lf-order { color:#2563b0; font-weight:bold; }
+#liteflowPanel .lf-node small { font-size:10px; }
+
 </style>
-<header>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></header>
+<link rel="stylesheet" href="css/lineage-density.css?v=0505-compact">
+<header><span>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></span><label class="density-control">显示密度 <select id="displayDensity" aria-label="显示密度"><option value="compact">紧凑</option><option value="standard">标准</option><option value="comfortable">舒适</option></select></label></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
@@ -427,9 +458,11 @@ select {
         <div id="status" role="status"></div>
     </section>
     <div id="metrics"></div>
+    <nav id="lfTabs" aria-label="分析视图" hidden><button type="button" aria-pressed="true">血缘关系</button><button type="button" aria-pressed="false">LiteFlow 流程编排</button></nav>
+    <section id="liteflowPanel" hidden></section>
     <p class="help">统计说明：API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
-    <div class="workspace">
+    <div class="workspace" id="lfGraphWorkspace">
         <section id="graphPanel"><h2>有效上下游血缘</h2><div id="graphLegend"></div><small>无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。SQL 证据仅为统计项。</small>
             <div>
                 <button id="minus">−</button>
@@ -473,6 +506,8 @@ select {
         <div id="warnings"></div>
     </section>
 </main>
+<script src="js/lineage-density.js?v=0505-compact"></script>
+<script src="js/liteflow-view.js?v=0505-compact"></script>
 <script>
     const $ = id => document.getElementById(id), api = 'api/v1/lineage-visual/';
     let zoom = 1, baseW = 0, baseH = 0;
@@ -503,6 +538,7 @@ select {
     function clear() {
         current = null;
         meta = null;
+        if (window.LiteFlowView) LiteFlowView.render($('liteflowPanel'), null);
         baseW = baseH = 0;
         exportState();
         for (const id of ['metrics', 'graph', 'resources', 'warnings', 'detail']) $(id).replaceChildren()
@@ -1261,6 +1297,10 @@ select {
         };
         exportState();
         draw(r);
+        if (window.LiteFlowView) {
+            try { LiteFlowView.render($('liteflowPanel'), r); }
+            catch (e) { $('liteflowPanel').replaceChildren(); $('liteflowPanel').hidden = true; $('lfTabs').hidden = true; $('lfGraphWorkspace').hidden = false; console.warn(e); }
+        }
         if (r.sqlScan) renderScan(r);
     }
 
