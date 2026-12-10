@@ -6,4 +6,13 @@
     <chain name="lfConditional">IF(lfChoice, lfRead, lfWrite);</chain>
     <chain name="lfLifecycle">THEN(PRE(lfCache), lfRead, FINALLY(lfProcedure));</chain>
     <chain name="lfAllResources">THEN(lfAll, lfProcedure);</chain>
+    <chain name="lfSwitch">SWITCH(lfSelector).to(lfRead,lfCache);</chain>
+    <chain name="lfFixedLoop">FOR(3).DO(THEN(lfRead,lfCache));</chain>
+    <chain name="lfDynamicLoop">FOR(lfCount).DO(lfRead);</chain>
+    <chain name="lfWhileLoop">WHILE(lfStop).DO(lfRead);</chain>
+    <chain name="lfIteratorLoop">ITERATOR(lfIterator).DO(lfRead);</chain>
+    <chain name="lfMixed">THEN(lfRead,WHEN(lfCache,lfWrite),lfRead);</chain>
+    <chain name="lfTagged">THEN(lfRead,lfCache).id("group1").tag("demo");</chain>
+    <chain name="lfBreakLoop">FOR(3).DO(lfRead).BREAK(lfChoice);</chain>
+    <chain name="lfExtendedCheck">THEN(lfDynamicLoop,lfWhileLoop,lfIteratorLoop,lfMixed,lfTagged,lfBreakLoop);</chain>
 </flow>

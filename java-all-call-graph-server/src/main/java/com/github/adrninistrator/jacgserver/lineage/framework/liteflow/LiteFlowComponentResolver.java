@@ -45,6 +45,10 @@ public final class LiteFlowComponentResolver {
         for (Rule r : rules) if (ancestry.contains(r.base)) entries.add(r.signature);
         if (entries.isEmpty()) {
             if (ancestry.contains(BOOLEAN)) entries.add("processBoolean()");
+            else if (ancestry.contains("com.yomahub.liteflow.core.NodeSwitchComponent")) entries.add("processSwitch()");
+            else if (ancestry.contains("com.yomahub.liteflow.core.NodeForComponent")) entries.add("processFor()");
+            else if (ancestry.contains("com.yomahub.liteflow.core.NodeIteratorComponent"))
+                entries.add("processIterator()");
             else if (ancestry.contains(NODE)) entries.add("process()");
         }
         if (entries.size() != 1) {

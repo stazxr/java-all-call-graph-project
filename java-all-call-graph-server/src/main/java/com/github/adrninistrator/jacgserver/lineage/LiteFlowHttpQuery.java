@@ -17,6 +17,7 @@ final class LiteFlowHttpQuery {
                                    Callable<Void> verify, Consumer<Exception> log) {
         String status = config.status.name(), source = "NONE", mode = "NATIVE";
         int rows = 0;
+        List<Map<String, Object>> orchestration = Collections.emptyList();
         List<String> projectDiagnostics = new ArrayList<>(config.diagnostics);
         List<String> queryDiagnostics = new ArrayList<>();
         Map<String, Object> result = null;
@@ -45,6 +46,9 @@ final class LiteFlowHttpQuery {
                         mode = "FALLBACK";
                         queryDiagnostics.add("LITEFLOW_TRAVERSAL_DIAGNOSTICS");
                     } else {
+                        List<Map<String, Object>> candidateOrchestration = LiteFlowOrchestration.forQuery(index, candidate);
+                        verify.call();
+                        orchestration = candidateOrchestration;
                         result = candidate;
                         mode = boundary(candidate, "upstream") || boundary(candidate, "downstream") ? "FUSED" : "NATIVE";
                     }
@@ -70,7 +74,8 @@ final class LiteFlowHttpQuery {
         result.put("liteflowEnabled", config.enabled);
         result.put("liteflow", LineageService.map("status", status, "source", source, "rows", rows,
                 "indexMillis", indexMillis, "queryMode", mode, "projectDiagnostics", projectDiagnostics,
-                "queryDiagnostics", queryDiagnostics));
+                "queryDiagnostics", queryDiagnostics, "orchestrationVersion", 1,
+                "orchestration", orchestration));
         return result;
     }
 

@@ -73,6 +73,7 @@ public final class LiteFlowIndexBuilder {
     }
 
     private void walk(LiteFlowElParser.Node n, String from, String pos, String source, Map<String, Integer> counts, LiteFlowComponentResolver components, Map<String, LiteFlowComponentResolver.Result> resolved, Map<String, Set<String>> graph, List<LiteFlowIndex.Row> rows) {
+        if (n.literal) return;
         if (n.operator) {
             for (int i = 0; i < n.children.size(); i++)
                 walk(n.children.get(i), from, pos + "/" + n.value + ":" + i, source, counts, components, resolved, graph, rows);

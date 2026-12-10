@@ -324,7 +324,7 @@ public class LineageVisualController {
 
     private String liteFlowFingerprint(Snapshot p, LiteFlowConfig cfg) {
         // Length-prefix every field; no ambiguous delimiter concatenation.
-        StringBuilder key = new StringBuilder("LF05-03-v1");
+        StringBuilder key = new StringBuilder("LF05-04A-v2");
         for (Object value : Arrays.asList(cfg.fingerprint, p.jar, p.modified, p.size, p.scanMode, p.prefix, p.up, p.down)) {
             String text = String.valueOf(value);
             key.append(':').append(text.length()).append(':').append(text);

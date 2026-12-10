@@ -15,7 +15,10 @@ class LiteFlowXmlScannerTest {
         LiteFlowElParser.Node n = p.parse("THEN(PRE(a), IF(b,c,d), FINALLY(e));");
         assertEquals("PRE", n.children.get(0).value);
         assertEquals("a", n.children.get(0).children.get(0).value);
-        assertThrows(IllegalArgumentException.class, () -> p.parse("SWITCH(a).to(b,c)"));
+        assertEquals("TO", p.parse("SWITCH(a).to(b,c)").children.get(1).value);
+        assertTrue(p.parse("FOR(3).DO(a)").children.get(0).literal);
+        assertThrows(IllegalArgumentException.class, () -> p.parse("THEN(3)"));
+        assertThrows(IllegalArgumentException.class, () -> p.parse("THEN(a).unknown(b)"));
         assertThrows(IllegalArgumentException.class, () -> p.parse("THEN(a,"));
     }
 

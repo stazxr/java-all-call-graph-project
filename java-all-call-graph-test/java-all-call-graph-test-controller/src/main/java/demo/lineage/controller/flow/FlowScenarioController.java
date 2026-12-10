@@ -61,4 +61,49 @@ public class FlowScenarioController extends BaseFlowController<Long> {
     private LiteflowResponse relay(String chainId, Long id, HttpServletRequest request) {
         return super.execute(chainId, id, request);
     }
+
+    @PostMapping("/switch")
+    public LiteflowResponse switch1(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfSwitch", id);
+    }
+
+    @PostMapping("/fixedLoop")
+    public LiteflowResponse fixedLoop(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfFixedLoop", id);
+    }
+
+    @PostMapping("/dynamicLoop")
+    public LiteflowResponse dynamicLoop(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfDynamicLoop", id);
+    }
+
+    @PostMapping("/whileLoop")
+    public LiteflowResponse whileLoop(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfWhileLoop", id);
+    }
+
+    @PostMapping("/iteratorLoop")
+    public LiteflowResponse iteratorLoop(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfIteratorLoop", id);
+    }
+
+    @PostMapping("/mixed")
+    public LiteflowResponse mixed(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfMixed", id);
+    }
+
+    @PostMapping("/tagged")
+    public LiteflowResponse tagged(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfTagged", id);
+    }
+
+    @PostMapping("/breakLoop")
+    public LiteflowResponse breakLoop(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfBreakLoop", id);
+    }
+
+    @PostMapping("/extendedCheck")
+    public LiteflowResponse extendedCheck(@RequestParam Long id, HttpServletRequest request) {
+        return executor.execute2Resp("lfExtendedCheck", id);
+    }
 }
