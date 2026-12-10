@@ -1,0 +1,18 @@
+
+{
+  "version": 1,
+  "enabled": true,
+  "executionRules": [
+    {
+      "owner": "demo.lineage.controller.flow.BaseFlowController",
+      "method": "execute",
+      "chainIdArg": 1
+    }
+  ],
+  "componentRules": [
+    {
+      "baseClass": "demo.lineage.service.flow.AbstractBusinessAction",
+      "entryMethod": "execute()"
+    }
+  ]
+}

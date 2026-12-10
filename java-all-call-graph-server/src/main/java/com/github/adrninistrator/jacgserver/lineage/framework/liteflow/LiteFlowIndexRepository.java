@@ -133,4 +133,16 @@ public final class LiteFlowIndexRepository {
             if (!c.getAutoCommit()) c.commit();
         }
     }
+
+    /**
+     * Retain only the successfully published identity for this project.
+     */
+    public void retain(String project, String batch, String fingerprint) throws SQLException {
+        try (Connection c = source.getConnection(); PreparedStatement s = c.prepareStatement("DELETE FROM lineage_liteflow_snapshot WHERE project_key=? AND snapshot_key<>?")) {
+            s.setString(1, digest(project));
+            s.setString(2, key(project, batch, fingerprint));
+            s.executeUpdate();
+            if (!c.getAutoCommit()) c.commit();
+        }
+    }
 }

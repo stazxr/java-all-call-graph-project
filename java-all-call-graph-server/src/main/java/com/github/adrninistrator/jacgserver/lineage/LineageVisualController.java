@@ -1,6 +1,16 @@
 package com.github.adrninistrator.jacgserver.lineage;
 
 import com.github.adrninistrator.jacgserver.lineage.change.*;
+import com.github.adrninistrator.jacgserver.lineage.framework.liteflow.*;
+import com.github.adrninistrator.jacgserver.lineage.resource.ResourceArgumentResolver;
+import com.adrninistrator.jacg.handler.annotation.AnnotationHandler;
+import com.adrninistrator.jacg.handler.classes.ClassInfoHandler;
+import com.adrninistrator.jacg.handler.extendsimpl.JACGExtendsImplHandler;
+import com.adrninistrator.jacg.handler.method.*;
+import com.adrninistrator.jacg.handler.methodcall.*;
+
+import java.util.function.Predicate;
+
 import com.github.adrninistrator.jacgserver.lineage.sql.SqlDialect;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -10,6 +20,7 @@ import com.github.adrninistrator.jacgserver.model.vo.ProjectVO;
 import com.github.adrninistrator.jacgserver.model.entity.AnalysisExecutionRecord;
 import com.github.adrninistrator.jacgserver.model.dto.ExecutionRecordQueryDTO;
 import com.github.adrninistrator.jacgserver.constant.Constants;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +35,7 @@ import java.io.IOException;
 
 import com.github.adrninistrator.jacgserver.lineage.config.ServiceResourcesLocator;
 import com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService;
+
 import static com.github.adrninistrator.jacgserver.lineage.config.LineageVisualConfigService.*;
 
 @RestController
@@ -38,6 +50,12 @@ public class LineageVisualController {
     private final ExecutionRecordService records;
     private final LineageVisualConfigService visualConfig = new LineageVisualConfigService();
     private final ObjectMapper json = new ObjectMapper();
+    // Access under the existing controller monitor; at most two project indexes.
+    private final Map<String, CachedScan> sqlCache = new LinkedHashMap<>(4, 0.75f, true);
+    private final LiteFlowConfigLoader liteFlowConfigLoader = new LiteFlowConfigLoader();
+    @Autowired
+    private javax.sql.DataSource liteFlowDataSource;
+    private LiteFlowSnapshotManager liteFlowSnapshots;
 
     public LineageVisualController(LineageService service, ProjectService projects, ConfigService config, ExecuteServiceImpl execute, ExecutionRecordService records) {
         this.service = service;
@@ -45,6 +63,10 @@ public class LineageVisualController {
         this.config = config;
         this.execute = execute;
         this.records = records;
+    }
+
+    private static long elapsed(long start) {
+        return (System.nanoTime() - start) / 1000000L;
     }
 
     private ProjectVO project(String id) {
@@ -194,84 +216,68 @@ public class LineageVisualController {
     public Map<String, Object> query(@RequestParam("projectId") String id, @RequestParam("execId") String execId, @RequestParam("method") String method, @RequestParam(value = "depth", defaultValue = "15") int depth) throws IOException {
         long entered = System.nanoTime();
         synchronized (this) {
-        long start = System.nanoTime(), stage = start;
-        Map<String, Object> timing = new LinkedHashMap<>();
-        timing.put("controllerLockWaitMs", elapsed(entered));
-        Snapshot p = expected(id, execId);
-        timing.put("snapshotMs", elapsed(stage));
-        stage = System.nanoTime();
-        if (depth < 1 || depth > 50) throw new IllegalArgumentException("Depth must be 1-50");
-        List<Map<String, Object>> a = service.searchDirectory(p.up, method), b = service.searchDirectory(p.down, method);
-        if (a.size() != 1 || b.size() != 1 || !Objects.equals(a.get(0).get("methodHash"), b.get(0).get("methodHash")) || !Objects.equals(a.get(0).get("returnType"), b.get(0).get("returnType")))
-            throw new IllegalArgumentException("请选择唯一方法并确认上下游模板一致");
-        timing.put("methodLookupMs", elapsed(stage));
-        stage = System.nanoTime();
-        CachedScan previous = sqlCache.get(p.id);
-        CachedScan cached = scan(p, false);
-        timing.put("sqlCacheMs", elapsed(stage));
-        timing.put("sqlCacheHit", previous == cached);
-        stage = System.nanoTime();
-        ServiceLineageContext context = new ServiceLineageContext(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, cached.scan, p.resourcesLocation);
-        context.reuseReport(cached.report);
-        timing.put("contextMs", elapsed(stage));
-        stage = System.nanoTime();
-        Map<String, Object> result = service.query(context, (String) a.get(0).get("signature"), depth);
-        timing.put("serviceMs", elapsed(stage));
-        stage = System.nanoTime();
-        verify(p);
-        result.put("scanMode", p.scanMode);
-        result.put("nativeNestedPaths", cached.paths);
-        result.put("sqlScanTime", cached.time);
-        result.put("sqlScanMillis", cached.millis);
-        result.put("nestedScanDetails", context.sqlService.scanResult().nestedScanDetails);
-        result.put("projectId", id);
-        result.put("analysisExecId", p.execId);
-        timing.put("verifyAndResponseMs", elapsed(stage));
-        timing.put("serverMs", elapsed(entered));
-        timing.put("serviceStages", result.remove("serviceTiming"));
-        result.put("performance", timing);
-        LOG.info("Lineage performance projectId={} execId={} depth={} timing={}", id, execId, depth, timing);
-        return result;
+            long start = System.nanoTime(), stage = start;
+            Map<String, Object> timing = new LinkedHashMap<>();
+            timing.put("controllerLockWaitMs", elapsed(entered));
+            Snapshot p = expected(id, execId);
+            timing.put("snapshotMs", elapsed(stage));
+            stage = System.nanoTime();
+            if (depth < 1 || depth > 50) throw new IllegalArgumentException("Depth must be 1-50");
+            List<Map<String, Object>> a = service.searchDirectory(p.up, method), b = service.searchDirectory(p.down, method);
+            if (a.size() != 1 || b.size() != 1 || !Objects.equals(a.get(0).get("methodHash"), b.get(0).get("methodHash")) || !Objects.equals(a.get(0).get("returnType"), b.get(0).get("returnType")))
+                throw new IllegalArgumentException("请选择唯一方法并确认上下游模板一致");
+            timing.put("methodLookupMs", elapsed(stage));
+            stage = System.nanoTime();
+            CachedScan previous = sqlCache.get(p.id);
+            CachedScan cached = scan(p, false);
+            timing.put("sqlCacheMs", elapsed(stage));
+            timing.put("sqlCacheHit", previous == cached);
+            stage = System.nanoTime();
+            ServiceLineageContext context = new ServiceLineageContext(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, cached.scan, p.resourcesLocation);
+            context.reuseReport(cached.report);
+            timing.put("contextMs", elapsed(stage));
+            stage = System.nanoTime();
+            String signature = (String) a.get(0).get("signature");
+            LiteFlowConfig lfConfig = liteFlowConfigLoader.load(settings(id).getParent().toString());
+            Map<String, Object> result = LiteFlowHttpQuery.run(lfConfig,
+                    () -> ensureLiteFlow(p, lfConfig),
+                    () -> service.query(context, signature, depth),
+                    index -> service.query(context, signature, depth, index),
+                    () -> {
+                        verify(p);
+                        verifyLiteFlowConfig(p, lfConfig);
+                        return null;
+                    }, e -> LOG.warn("LF-05-04 fallback projectId={} execId={}", id, execId, e));
+            timing.put("serviceMs", elapsed(stage));
+            stage = System.nanoTime();
+            verify(p);
+            result.put("scanMode", p.scanMode);
+            result.put("nativeNestedPaths", cached.paths);
+            result.put("sqlScanTime", cached.time);
+            result.put("sqlScanMillis", cached.millis);
+            result.put("nestedScanDetails", context.sqlService.scanResult().nestedScanDetails);
+            result.put("projectId", id);
+            result.put("analysisExecId", p.execId);
+            timing.put("verifyAndResponseMs", elapsed(stage));
+            timing.put("serverMs", elapsed(entered));
+            timing.put("serviceStages", result.remove("serviceTiming"));
+            result.put("performance", timing);
+            LOG.info("Lineage performance projectId={} execId={} depth={} timing={}", id, execId, depth, timing);
+            return result;
         }
     }
 
-    private static long elapsed(long start) { return (System.nanoTime() - start) / 1000000L; }
-
-    // Access under the existing controller monitor; at most two project indexes.
-    private final Map<String, CachedScan> sqlCache = new LinkedHashMap<>(4, 0.75f, true);
     private List<Object> scanKey(Snapshot p) {
         return Arrays.asList(p.id, p.execId, p.jar, p.modified, p.size, p.dialect, p.scanMode, p.prefix, p.up, p.down);
     }
-    private static final class CachedScan {
-        List<Object> key;
-        com.github.adrninistrator.jacgserver.lineage.sql.MapperScanResult scan;
-        Map<String, Object> report;
-        Set<String> paths;
-        long time, millis;
-    }
+
     private CachedScan scan(Snapshot p, boolean refresh) throws IOException {
         List<Object> key = scanKey(p);
         CachedScan old = sqlCache.get(p.id);
         if (!refresh && old != null && old.key.equals(key)) return old;
         long start = System.nanoTime();
-        Set<String> paths = new HashSet<>();
-        if ("AUTO".equals(p.scanMode)) {
-            try (com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler h = new com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler(new LineageEngineAdapter().configuration(p.down))) {
-                List<com.adrninistrator.jacg.dto.writedb.WriteDbData4JarInfo> rows = h.queryJarInfoByType(com.adrninistrator.javacg2.common.JavaCG2Constants.FILE_KEY_JAR_IN_JAR);
-                if (rows == null) throw new IllegalStateException("无法读取 JACG 模块记录，请检查分析数据");
-                for (com.adrninistrator.jacg.dto.writedb.WriteDbData4JarInfo row : rows) {
-                    if (row.getJarFullPath() != null && p.jar.equals(Paths.get(row.getJarFullPath()).toRealPath()) && row.getInnerJarPath() != null)
-                        paths.add(row.getInnerJarPath().replace('\\', '/'));
-                }
-            }
-        }
-        ServiceLineageContext context = ServiceLineageContext.scanLocated(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, s -> {
-            if ("ALL".equals(p.scanMode)) return true;
-            String entry = s.replace('\\', '/');
-            if ("AUTO".equals(p.scanMode)) return paths.contains(entry);
-            String name = entry.substring(entry.lastIndexOf('/') + 1);
-            return Arrays.stream(p.prefix.split(",")).map(String::trim).filter(x -> !x.isEmpty()).anyMatch(name::startsWith);
-        }, p.resourcesLocation);
+        Set<String> paths = nestedPaths(p);
+        ServiceLineageContext context = ServiceLineageContext.scanLocated(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, nestedFilter(p, paths), p.resourcesLocation);
         CachedScan next = new CachedScan();
         next.key = key;
         next.scan = context.sqlService.scanResult();
@@ -284,7 +290,119 @@ public class LineageVisualController {
         while (sqlCache.size() > 2) sqlCache.remove(sqlCache.keySet().iterator().next());
         return next;
     }
-    /** Runs on the existing background analysis worker, outside the analysis lifecycle. */
+
+    private Set<String> nestedPaths(Snapshot p) throws IOException {
+        Set<String> paths = new HashSet<>();
+        if ("AUTO".equals(p.scanMode)) {
+            try (com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler h = new com.adrninistrator.jacg.handler.jarinfo.JarInfoHandler(new LineageEngineAdapter().configuration(p.down))) {
+                List<com.adrninistrator.jacg.dto.writedb.WriteDbData4JarInfo> rows = h.queryJarInfoByType(com.adrninistrator.javacg2.common.JavaCG2Constants.FILE_KEY_JAR_IN_JAR);
+                if (rows == null) throw new IllegalStateException("无法读取 JACG 模块记录，请检查分析数据");
+                for (com.adrninistrator.jacg.dto.writedb.WriteDbData4JarInfo row : rows) {
+                    if (row.getJarFullPath() != null && p.jar.equals(Paths.get(row.getJarFullPath()).toRealPath()) && row.getInnerJarPath() != null)
+                        paths.add(row.getInnerJarPath().replace('\\', '/'));
+                }
+            }
+        }
+        return paths;
+    }
+
+    private Predicate<String> nestedFilter(Snapshot p, Set<String> paths) {
+        return s -> {
+            if ("ALL".equals(p.scanMode)) return true;
+            String entry = s.replace('\\', '/');
+            if ("AUTO".equals(p.scanMode)) return paths.contains(entry);
+            String name = entry.substring(entry.lastIndexOf('/') + 1);
+            return Arrays.stream(p.prefix.split(",")).map(String::trim).filter(x -> !x.isEmpty()).anyMatch(name::startsWith);
+        };
+    }
+
+    private LiteFlowSnapshotManager liteFlowSnapshots() {
+        if (liteFlowSnapshots == null)
+            liteFlowSnapshots = new LiteFlowSnapshotManager(new LiteFlowIndexRepository(liteFlowDataSource));
+        return liteFlowSnapshots;
+    }
+
+    private String liteFlowFingerprint(Snapshot p, LiteFlowConfig cfg) {
+        // Length-prefix every field; no ambiguous delimiter concatenation.
+        StringBuilder key = new StringBuilder("LF05-03-v1");
+        for (Object value : Arrays.asList(cfg.fingerprint, p.jar, p.modified, p.size, p.scanMode, p.prefix, p.up, p.down)) {
+            String text = String.valueOf(value);
+            key.append(':').append(text.length()).append(':').append(text);
+        }
+        return key.toString(); // Repository hashes the complete identity.
+    }
+
+    private LiteFlowSnapshotManager.Result ensureLiteFlow(String id, String execId) throws Exception {
+        project(id);
+        LiteFlowConfig cfg = liteFlowConfigLoader.load(settings(id).getParent().toString());
+        return ensureLiteFlow(expected(id, execId), cfg);
+    }
+
+    private void verifyLiteFlowConfig(Snapshot p, LiteFlowConfig cfg) {
+        LiteFlowConfig current = liteFlowConfigLoader.load(settings(p.id).getParent().toString());
+        if (current.status != cfg.status || !Objects.equals(cfg.fingerprint, current.fingerprint))
+            throw new IllegalStateException("LiteFlow configuration changed during query/build");
+    }
+
+    private LiteFlowSnapshotManager.Result ensureLiteFlow(Snapshot p, LiteFlowConfig cfg) throws Exception {
+        if (!cfg.enabled) return liteFlowSnapshots().ensure(p.id, p.execId, "disabled", cfg, () -> null, () -> null);
+        return liteFlowSnapshots().ensure(p.id, p.execId, liteFlowFingerprint(p, cfg), cfg,
+                () -> collectLiteFlow(p, cfg), () -> {
+                    verify(p);
+                    verifyLiteFlowConfig(p, cfg);
+                    return null;
+                });
+    }
+
+    @EventListener
+    public synchronized void buildLiteFlowIndex(AnalysisCompletedEvent event) {
+        try {
+            LiteFlowSnapshotManager.Result managed = ensureLiteFlow(event.projectId, event.execId);
+            LiteFlowBuildLifecycle.Result result = managed.build;
+            LOG.info("LF-05-03 projectId={} execId={} status={} source={} rows={} millis={} diagnostics={}",
+                    event.projectId, event.execId, result.status, managed.source,
+                    result.index == null ? 0 : result.index.rows.size(), result.millis, result.diagnostics.size());
+            if (!result.diagnostics.isEmpty()) LOG.warn("LF-05-03 diagnostics projectId={} details={}", event.projectId,
+                    result.diagnostics.subList(0, Math.min(20, result.diagnostics.size())));
+        } catch (Exception e) {
+            LOG.warn("LF-05-03 event failed projectId={} execId={}", event.projectId, event.execId, e);
+        }
+    }
+
+    /**
+     * Explicit refresh/restore; ordinary queries share the same snapshot manager.
+     */
+    @PostMapping("/liteflow-index")
+    public synchronized Map<String, Object> refreshLiteFlowIndex(@RequestParam("projectId") String id,
+                                                                 @RequestParam("execId") String execId) {
+        try {
+            expected(id, execId);
+            LiteFlowSnapshotManager.Result managed = ensureLiteFlow(id, execId);
+            LiteFlowBuildLifecycle.Result r = managed.build;
+            return LineageService.map("status", r.status.name(), "source", managed.source,
+                    "rows", r.index == null ? 0 : r.index.rows.size(), "millis", r.millis, "diagnostics", r.diagnostics);
+        } catch (Exception e) {
+            LOG.warn("LF-05-03 refresh failed projectId={}", id, e);
+            return LineageService.map("status", "FAILED", "source", "NONE", "rows", 0,
+                    "diagnostics", Collections.singletonList(e.getClass().getSimpleName()));
+        }
+    }
+
+    private LiteFlowIndex collectLiteFlow(Snapshot p, LiteFlowConfig cfg) throws IOException {
+        LiteFlowXmlScanner.Result scan = new LiteFlowXmlScanner().scan(p.jar, nestedFilter(p, nestedPaths(p)));
+        try (MethodInfoHandler m = new MethodInfoHandler(new LineageEngineAdapter().configuration(p.down))) {
+            MethodCallHandler c = new MethodCallHandler(m.getDbOperWrapper());
+            ResourceArgumentResolver a = new ResourceArgumentResolver(c,
+                    new MethodCallInfoHandler(m.getDbOperWrapper()), new MethodArgReturnHandler(m.getDbOperWrapper()));
+            return new LiteFlowJacgIndexCollector(c, m, new ClassInfoHandler(m.getDbOperWrapper()),
+                    new AnnotationHandler(m.getDbOperWrapper()), new JACGExtendsImplHandler(m.getDbOperWrapper()), a)
+                    .collect(scan, cfg.executionRules, cfg.componentRules);
+        }
+    }
+
+    /**
+     * Runs on the existing background analysis worker, outside the analysis lifecycle.
+     */
     @EventListener
     public synchronized void warmSqlCache(AnalysisCompletedEvent event) {
         try {
@@ -306,12 +424,14 @@ public class LineageVisualController {
         verify(p);
         return scanResponse(p, c);
     }
+
     @PostMapping("/sql-scan")
     public synchronized Map<String, Object> refreshSqlScan(@RequestParam("projectId") String id, @RequestParam("execId") String execId) throws IOException {
         Snapshot p = expected(id, execId);
         CachedScan c = scan(p, true);
         return scanResponse(p, c);
     }
+
     private Map<String, Object> scanResponse(Snapshot p, CachedScan c) {
         return LineageService.map("available", true, "projectId", p.id, "analysisExecId", p.execId,
                 "serviceName", p.name, "sqlDialect", p.dialect, "scanMode", p.scanMode,
@@ -322,6 +442,14 @@ public class LineageVisualController {
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class, IOException.class})
     public ResponseEntity<Map<String, Object>> error(Exception e) {
         return ResponseEntity.badRequest().body(LineageService.map("message", e.getMessage()));
+    }
+
+    private static final class CachedScan {
+        List<Object> key;
+        com.github.adrninistrator.jacgserver.lineage.sql.MapperScanResult scan;
+        Map<String, Object> report;
+        Set<String> paths;
+        long time, millis;
     }
 
     private static final class Snapshot {

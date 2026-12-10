@@ -88,7 +88,8 @@
       "owner": "org.springframework.data.redis.core.ValueOperations",
       "method": "multiGet",
       "operation": "READ",
-      "signature": "org.springframework.data.redis.core.ValueOperations:multiGet(java.util.Collection)"
+      "signature": "org.springframework.data.redis.core.ValueOperations:multiGet(java.util.Collection)",
+      "resourceArg": 1
     },
     {
       "id": "redis-ValueOperations-multiSet",
@@ -96,7 +97,8 @@
       "owner": "org.springframework.data.redis.core.ValueOperations",
       "method": "multiSet",
       "operation": "WRITE",
-      "signature": "org.springframework.data.redis.core.ValueOperations:multiSet(java.util.Map)"
+      "signature": "org.springframework.data.redis.core.ValueOperations:multiSet(java.util.Map)",
+      "resourceArg": 1
     },
     {
       "id": "redis-ValueOperations-increment",
