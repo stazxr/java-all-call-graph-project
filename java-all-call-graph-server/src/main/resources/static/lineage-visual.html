@@ -77,9 +77,27 @@ button:disabled {
     border-radius: 8px
 }
 
-.resource-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 7px; vertical-align: middle; }
-#graphLegend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; }
-#graphLegend .resource-dot { margin-left: 0; margin-right: 5px; }
+.resource-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-left: 7px;
+    vertical-align: middle;
+}
+
+#graphLegend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 6px 0;
+}
+
+#graphLegend .resource-dot {
+    margin-left: 0;
+    margin-right: 5px;
+}
+
 .metric strong {
     display: block;
     font-size: 28px
@@ -106,12 +124,44 @@ button:disabled {
     overflow-wrap: anywhere
 }
 
-#detail .compact-resource { border: 1px solid #dce4ee; border-radius: 7px; padding: 12px; margin-top: 10px; }
-#detail .compact-resource details, #detail > details { margin-top: 10px; }
-#detail .detail-copy { font-size: 12px; padding: 4px 8px; margin: 4px 0; }
-#detail .feign-detail { border-top: 1px solid #dce4ee; padding-top: 8px; margin-top: 8px; }
-#detail .feign-path { background: #f5f3ff; color: #5b21b6; padding: 9px; border-radius: 5px; overflow-wrap: anywhere; }
-#detail .feign-path button { display: block; margin: 8px 0 0 auto; font-size: 12px; padding: 4px 8px; }
+#detail .compact-resource {
+    border: 1px solid #dce4ee;
+    border-radius: 7px;
+    padding: 12px;
+    margin-top: 10px;
+}
+
+#detail .compact-resource details, #detail > details {
+    margin-top: 10px;
+}
+
+#detail .detail-copy {
+    font-size: 12px;
+    padding: 4px 8px;
+    margin: 4px 0;
+}
+
+#detail .feign-detail {
+    border-top: 1px solid #dce4ee;
+    padding-top: 8px;
+    margin-top: 8px;
+}
+
+#detail .feign-path {
+    background: #f5f3ff;
+    color: #5b21b6;
+    padding: 9px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+
+#detail .feign-path button {
+    display: block;
+    margin: 8px 0 0 auto;
+    font-size: 12px;
+    padding: 4px 8px;
+}
+
 #detail h2 {
     font-size: 16px
 }
@@ -167,9 +217,17 @@ svg g[role=button] {
 }
 
 /* SVG focus outlines vary between browser engines. Use the node's own ring. */
-#graph g[data-node]:focus { outline: none; }
-#graph g[data-node]:focus > rect { stroke-width: 3; }
-#graph text { font-family: Arial, "Microsoft YaHei", sans-serif; }
+#graph g[data-node]:focus {
+    outline: none;
+}
+
+#graph g[data-node]:focus > rect {
+    stroke-width: 3;
+}
+
+#graph text {
+    font-family: Arial, "Microsoft YaHei", sans-serif;
+}
 
 
 table {
@@ -322,18 +380,75 @@ section, .workspace > * {
     overflow: auto
 }
 
-#status[data-tone] { margin-top: 10px; padding: 10px 14px; border: 1px solid #dce2e8; border-radius: 6px; background: #f5f7fa; color: #475569; }
-.sql-diagnostic { margin: 10px 0; padding: 10px 14px; border: 1px solid #e9ce93; border-radius: 6px; background: #fffbeb; color: #92400e; }
-.diagnostic-ok { color: #16733b; }
-.diagnostic-warn { color: #92400e; }
-#warnings details { margin: 10px 0; }
-#warnings details pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; }
-#warnings .diagnostic-location { margin: 12px 0; }
-#status[data-tone="warning"] { background: #fffbeb; border-color: #e9ce93; color: #92400e; }
-#status[data-tone="error"] { background: #fef2f2; border-color: #fecaca; color: #b42318; }
-#status[data-tone="info"] { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
-#status[data-tone="success"] { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
-#status p { margin: 5px 0; }
+#status[data-tone] {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1px solid #dce2e8;
+    border-radius: 6px;
+    background: #f5f7fa;
+    color: #475569;
+}
+
+.sql-diagnostic {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border: 1px solid #e9ce93;
+    border-radius: 6px;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.diagnostic-ok {
+    color: #16733b;
+}
+
+.diagnostic-warn {
+    color: #92400e;
+}
+
+#warnings details {
+    margin: 10px 0;
+}
+
+#warnings details pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 320px;
+    overflow: auto;
+}
+
+#warnings .diagnostic-location {
+    margin: 12px 0;
+}
+
+#status[data-tone="warning"] {
+    background: #fffbeb;
+    border-color: #e9ce93;
+    color: #92400e;
+}
+
+#status[data-tone="error"] {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b42318;
+}
+
+#status[data-tone="info"] {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+#status[data-tone="success"] {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+#status p {
+    margin: 5px 0;
+}
+
 #status details {
     margin-top: 8px
 }
@@ -341,74 +456,451 @@ section, .workspace > * {
 select {
     max-width: 100%
 }
-.parse-issue { margin: 8px 0; padding: 8px 10px; border: 1px solid currentColor; border-radius: 6px; overflow-wrap: anywhere; }
 
-.scan-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
-.scan-card {border:1px solid #dce4ee;border-radius:8px;padding:12px;background:#f8fafc;min-width:0}
-.scan-label {display:flex;align-items:center;gap:6px;color:#52677e}
-.scan-value {font-size:25px;font-weight:650;margin-top:5px}
-.scan-help {font-size:12px;color:#52677e;line-height:1.5;margin-top:6px}
-.scan-card details {margin-top:6px}
-.scan-card summary {cursor:pointer;color:#185eaa;font-size:12px}
-.scan-status {display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+.parse-issue {
+    margin: 8px 0;
+    padding: 8px 10px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
 
-.sql-report-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#f8fafc;border:1px solid #dce4ee;border-radius:8px;margin:10px 0 16px}
-.sql-report-bar small {display:block;color:#64748b;margin-top:4px}
-.sql-report-actions,.sql-page-controls {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.sql-report-actions button,.sql-page-controls button {margin:0;padding:8px 12px;border-radius:6px}
-.sql-report-actions .secondary,.sql-page-controls button {background:white;color:#185eaa;border:1px solid #b9c8d8}
-.sql-detail-panel {border:1px solid #dce4ee;border-radius:8px;padding:12px;margin:12px 0}
-.sql-detail-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.sql-detail-toolbar input {width:min(420px,100%);margin:0}
-.sql-table-wrap {max-height:520px;overflow:auto;margin:12px 0;border:1px solid #dce4ee;border-radius:6px}
-.sql-detail-table {width:100%;border-collapse:collapse;table-layout:fixed}
-.sql-detail-table th,.sql-detail-table td {padding:10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #e2e8f0}
-.sql-detail-table th {position:sticky;top:0;background:#edf3f9;z-index:1}
-.sql-detail-table tbody tr:nth-child(even) {background:#f8fafc}
-.sql-detail-table button {margin:0;background:white;color:#185eaa;padding:5px 8px}
-.sql-detail-table pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
-.sql-status-card {flex:1;min-width:140px;text-align:left;background:white;border:1px solid #cbd5e1;margin:0;padding:12px;border-radius:8px}
-.sql-status-card strong {display:block;font-size:24px;margin:4px 0}
-.sql-status-card[aria-expanded=true] {box-shadow:inset 0 0 0 2px currentColor;background:#f8fafc}
-.raw-json { background: #f1f5f9; color: #334155; white-space: pre-wrap; overflow-wrap: anywhere; }
-.raw-json .json-key { color: #1d4ed8; }
-.raw-json .json-string { color: #166534; }
-.raw-json .json-number { color: #92400e; }
-.raw-json .json-boolean { color: #7e22ce; }
-.raw-json .json-null { color: #64748b; font-style: italic; }
+.scan-grid {
+    display: grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 10px 0
+}
 
-#liteflowPanel { margin:12px 0; padding:16px; border:1px solid #dce5ef; border-radius:12px; background:#fff; color:#24364b; }
-#liteflowPanel[hidden], #lfTabs[hidden], .workspace[hidden], #liteflowPanel [hidden] { display:none !important; }
-#lfTabs { display:flex; gap:6px; margin:12px 0; border-bottom:1px solid #dce5ef; }
-#lfTabs button { background:transparent; color:#52647a; border:0; border-bottom:3px solid transparent; border-radius:0; padding:10px 18px; }
-#lfTabs button[aria-pressed=true] { color:#175ca7; border-bottom-color:#2563b0; background:#edf4fc; }
-#liteflowPanel .lf-diagnostic { padding:8px 12px; margin:6px 0; border-left:3px solid #b8c9dc; background:#f7f9fc; border-radius:4px; }
-#liteflowPanel .lf-diagnostic p { margin:4px 0; }
-#liteflowPanel summary { cursor:pointer; }
-#liteflowPanel h2 { margin:0 0 12px; font-size:16px; }
-#liteflowPanel .lf-status { display:flex; flex-wrap:wrap; gap:8px; }
-#liteflowPanel .lf-status span { background:#f3f6fa; padding:7px 12px; border-radius:6px; font-size:12px; }
-#liteflowPanel .lf-kind { color:#53677e; font-size:11px; }
-#liteflowPanel .lf-note { color:#64748b; overflow-wrap:anywhere; font-size:12px; }
-#liteflowPanel details { margin:8px 0; font-size:12px; }
-#liteflowPanel .lf-chain { margin-top:12px; }
-#liteflowPanel .lf-canvas { overflow:auto; padding:24px; max-height:65vh; border:1px solid #e0e7ef; border-radius:10px; background-color:#f8fafc; background-image:radial-gradient(#d6e0eb 1px,transparent 1px); background-size:18px 18px; }
-#liteflowPanel .lf-tree { display:flex; justify-content:center; min-width:max-content; }
-#liteflowPanel pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f3f6fa; padding:12px; border-radius:6px; }
-#liteflowPanel .lf-node { display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px; border-radius:9px; min-width:130px; max-width:max-content; }
-#liteflowPanel .lf-node.lf-op { border:1px dashed #a9bbcf; background:#ffffffa8; }
-#liteflowPanel .lf-node-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:7px; border:1px solid #9bb8da; border-radius:7px; background:#fff; padding:10px 14px; min-width:130px; box-shadow:0 2px 5px #203a5910; }
-#liteflowPanel .lf-op > .lf-node-title { background:#eaf1f9; border-color:#c2d1e3; }
-#liteflowPanel .lf-children { display:flex; align-items:center; gap:8px; }
-#liteflowPanel .lf-vertical { flex-direction:column; }
-#liteflowPanel .lf-parallel { flex-direction:row; align-items:flex-start; }
-#liteflowPanel .lf-arrow { color:#3674b7; font-size:20px; line-height:20px; }
-#liteflowPanel .lf-order { color:#2563b0; font-weight:bold; }
-#liteflowPanel .lf-node small { font-size:10px; }
+.scan-card {
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    padding: 12px;
+    background: #f8fafc;
+    min-width: 0
+}
 
+.scan-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #52677e
+}
+
+.scan-value {
+    font-size: 25px;
+    font-weight: 650;
+    margin-top: 5px
+}
+
+.scan-help {
+    font-size: 12px;
+    color: #52677e;
+    line-height: 1.5;
+    margin-top: 6px
+}
+
+.scan-card details {
+    margin-top: 6px
+}
+
+.scan-card summary {
+    cursor: pointer;
+    color: #185eaa;
+    font-size: 12px
+}
+
+.scan-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 10px 0
+}
+
+.sql-report-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    margin: 10px 0 16px
+}
+
+.sql-report-bar small {
+    display: block;
+    color: #64748b;
+    margin-top: 4px
+}
+
+.sql-report-actions, .sql-page-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.sql-report-actions button, .sql-page-controls button {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 6px
+}
+
+.sql-report-actions .secondary, .sql-page-controls button {
+    background: white;
+    color: #185eaa;
+    border: 1px solid #b9c8d8
+}
+
+.sql-detail-panel {
+    border: 1px solid #dce4ee;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0
+}
+
+.sql-detail-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.sql-detail-toolbar input {
+    width: min(420px, 100%);
+    margin: 0
+}
+
+.sql-table-wrap {
+    max-height: 520px;
+    overflow: auto;
+    margin: 12px 0;
+    border: 1px solid #dce4ee;
+    border-radius: 6px
+}
+
+.sql-detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed
+}
+
+.sql-detail-table th, .sql-detail-table td {
+    padding: 10px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid #e2e8f0
+}
+
+.sql-detail-table th {
+    position: sticky;
+    top: 0;
+    background: #edf3f9;
+    z-index: 1
+}
+
+.sql-detail-table tbody tr:nth-child(even) {
+    background: #f8fafc
+}
+
+.sql-detail-table button {
+    margin: 0;
+    background: white;
+    color: #185eaa;
+    padding: 5px 8px
+}
+
+.sql-detail-table pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 300px;
+    overflow: auto
+}
+
+.sql-status-card {
+    flex: 1;
+    min-width: 140px;
+    text-align: left;
+    background: white;
+    border: 1px solid #cbd5e1;
+    margin: 0;
+    padding: 12px;
+    border-radius: 8px
+}
+
+.sql-status-card strong {
+    display: block;
+    font-size: 24px;
+    margin: 4px 0
+}
+
+.sql-status-card[aria-expanded=true] {
+    box-shadow: inset 0 0 0 2px currentColor;
+    background: #f8fafc
+}
+
+.raw-json {
+    background: #f1f5f9;
+    color: #334155;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.raw-json .json-key {
+    color: #1d4ed8;
+}
+
+.raw-json .json-string {
+    color: #166534;
+}
+
+.raw-json .json-number {
+    color: #92400e;
+}
+
+.raw-json .json-boolean {
+    color: #7e22ce;
+}
+
+.raw-json .json-null {
+    color: #64748b;
+    font-style: italic;
+}
+
+#liteflowPanel {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    background: #fff;
+    color: #24364b;
+}
+
+#liteflowPanel[hidden], #lfTabs[hidden], .workspace[hidden], #liteflowPanel [hidden] {
+    display: none !important;
+}
+
+#lfTabs {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0;
+    border-bottom: 1px solid #dce5ef;
+}
+
+#lfTabs button {
+    background: transparent;
+    color: #52647a;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 10px 18px;
+}
+
+#lfTabs button[aria-pressed=true] {
+    color: #175ca7;
+    border-bottom-color: #2563b0;
+    background: #edf4fc;
+}
+
+#liteflowPanel .lf-diagnostic {
+    padding: 8px 12px;
+    margin: 6px 0;
+    border-left: 3px solid #b8c9dc;
+    background: #f7f9fc;
+    border-radius: 4px;
+}
+
+#liteflowPanel .lf-diagnostic p {
+    margin: 4px 0;
+}
+
+#liteflowPanel summary {
+    cursor: pointer;
+}
+
+#liteflowPanel h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+#liteflowPanel .lf-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#liteflowPanel .lf-status span {
+    background: #f3f6fa;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+#liteflowPanel .lf-kind {
+    color: #53677e;
+    font-size: 11px;
+}
+
+#liteflowPanel .lf-note {
+    color: #64748b;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+#liteflowPanel details {
+    margin: 8px 0;
+    font-size: 12px;
+}
+
+#liteflowPanel .lf-chain {
+    margin-top: 12px;
+}
+
+#liteflowPanel .lf-canvas {
+    overflow: auto;
+    padding: 24px;
+    max-height: 65vh;
+    border: 1px solid #e0e7ef;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#d6e0eb 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+#liteflowPanel .lf-tree {
+    display: flex;
+    justify-content: center;
+    min-width: max-content;
+}
+
+#liteflowPanel pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f3f6fa;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+#liteflowPanel .lf-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 9px;
+    min-width: 130px;
+    max-width: max-content;
+}
+
+#liteflowPanel .lf-node.lf-op {
+    border: 1px dashed #a9bbcf;
+    background: #ffffffa8;
+}
+
+#liteflowPanel .lf-node-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #9bb8da;
+    border-radius: 7px;
+    background: #fff;
+    padding: 10px 14px;
+    min-width: 130px;
+    box-shadow: 0 2px 5px #203a5910;
+}
+
+#liteflowPanel .lf-op > .lf-node-title {
+    background: #eaf1f9;
+    border-color: #c2d1e3;
+}
+
+#liteflowPanel .lf-children {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#liteflowPanel .lf-vertical {
+    flex-direction: column;
+}
+
+#liteflowPanel .lf-parallel {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+#liteflowPanel .lf-arrow {
+    color: #3674b7;
+    font-size: 20px;
+    line-height: 20px;
+}
+
+#liteflowPanel .lf-order {
+    color: #2563b0;
+    font-weight: bold;
+}
+
+#liteflowPanel .lf-node small {
+    font-size: 10px;
+}
+
+#liteflowPanel .lf-diagram-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px
+}
+
+#liteflowPanel .lf-diagram-viewport {
+    height: min(60vh, 640px);
+    min-height: 260px;
+    overflow: auto;
+    display: block;
+    background: #f8fafc radial-gradient(#d6e0eb 1px, transparent 1px) 0 0/18px 18px;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    cursor: grab;
+    touch-action: none
+}
+
+#liteflowPanel .lf-diagram-viewport svg {
+    display: block;
+    max-width: none;
+    margin: 12px auto;
+    flex: none
+}
+
+#liteflowPanel .lf-node-detail {
+    padding: 8px;
+    overflow-wrap: anywhere;
+    background: #f1f5f9;
+    margin-top: 6px;
+    border-radius: 5px
+}
+
+#liteflowPanel .lf-diagram:fullscreen {
+    background: white;
+    padding: 12px
+}
+
+#liteflowPanel .lf-diagram:fullscreen .lf-diagram-viewport {
+    height: calc(100vh - 70px)
+}
 </style>
 <link rel="stylesheet" href="css/lineage-density.css?v=0505-compact">
-<header><span>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></span><label class="density-control">显示密度 <select id="displayDensity" aria-label="显示密度"><option value="compact">紧凑</option><option value="standard">标准</option><option value="comfortable">舒适</option></select></label></header>
+<header><span>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></span><label class="density-control">显示密度
+    <select id="displayDensity" aria-label="显示密度">
+        <option value="compact">紧凑</option>
+        <option value="standard">标准</option>
+        <option value="comfortable">舒适</option>
+    </select></label></header>
 <main>
     <section>
         <div><a href="index.html">返回项目管理</a>　<label>当前项目 <select id="projectSelect"></select></label>
@@ -419,7 +911,11 @@ select {
             <b>项目血缘配置（只读）</b> · <a href="index.html">返回项目管理修改配置</a>
             <p id="visualSummary">正在读取配置…</p>
             <p id="resourceSummary" style="overflow-wrap:anywhere" aria-live="polite"></p>
-            <details id="resourceDiagnosticDetails"><summary>查看源码配置目录定位诊断</summary><p>仅用于排查目录定位问题，不代表配置文件或业务资源解析结果。</p><pre id="resourcesLocation" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
+            <details id="resourceDiagnosticDetails">
+                <summary>查看源码配置目录定位诊断</summary>
+                <p>仅用于排查目录定位问题，不代表配置文件或业务资源解析结果。</p>
+                <pre id="resourcesLocation" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+            </details>
         </div>
         <details class="help">
             <summary>使用说明与分析边界</summary>
@@ -458,12 +954,17 @@ select {
         <div id="status" role="status"></div>
     </section>
     <div id="metrics"></div>
-    <nav id="lfTabs" aria-label="分析视图" hidden><button type="button" aria-pressed="true">血缘关系</button><button type="button" aria-pressed="false">LiteFlow 流程编排</button></nav>
+    <nav id="lfTabs" aria-label="分析视图" hidden>
+        <button type="button" aria-pressed="true">血缘关系</button>
+        <button type="button" aria-pressed="false">LiteFlow 流程编排</button>
+    </nav>
     <section id="liteflowPanel" hidden></section>
     <p class="help">统计说明：API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace" id="lfGraphWorkspace">
-        <section id="graphPanel"><h2>有效上下游血缘</h2><div id="graphLegend"></div><small>无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。SQL 证据仅为统计项。</small>
+        <section id="graphPanel"><h2>有效上下游血缘</h2>
+            <div id="graphLegend"></div>
+            <small>无资源关联的分支已隐藏。箭头为调用方向；虚线为资源关联。SQL 证据仅为统计项。</small>
             <div>
                 <button id="minus">−</button>
                 <button id="plus">＋</button>
@@ -488,7 +989,8 @@ select {
             <p>点击图中节点查看调用证据。</p></section>
     </div>
     <section><h2>资源影响汇总</h2>
-        <p class="help">汇总当前方法可能关联的业务入口、数据库表、存储过程，以及 Feign、TDMQ、JVM 缓存、CRS 资源及操作类型。点击图中节点可查看具体证据。</p>
+        <p class="help">汇总当前方法可能关联的业务入口、数据库表、存储过程，以及 Feign、TDMQ、JVM 缓存、CRS
+            资源及操作类型。点击图中节点可查看具体证据。</p>
         <div class="toolbar">
             <button id="csvExport">导出资源 CSV</button>
             <button id="evidenceExport">导出 SQL 证据 CSV</button>
@@ -507,7 +1009,8 @@ select {
     </section>
 </main>
 <script src="js/lineage-density.js?v=0505-compact"></script>
-<script src="js/liteflow-view.js?v=0505-compact"></script>
+<script src="js/liteflow-diagram.js?v=0505-ui02-fix2"></script>
+<script src="js/liteflow-view.js?v=0505-ui02"></script>
 <script>
     const $ = id => document.getElementById(id), api = 'api/v1/lineage-visual/';
     let zoom = 1, baseW = 0, baseH = 0;
@@ -552,6 +1055,7 @@ select {
         for (const line of lines) el('p', line, st);
         return st;
     }
+
     function noMethod() {
         return showStatus('warning', '未找到匹配的方法', [
             '当前项目的静态分析结果中未找到：' + $('method').value.trim(),
@@ -562,6 +1066,7 @@ select {
             '检查后再次点击「定位并分析」。'
         ]);
     }
+
     async function work(fn) {
         $('locate').disabled = $('query').disabled = $('projectSelect').disabled = $('refreshProject').disabled = true;
         for (const id of ['mode', 'method', 'file', 'line', 'match', 'depth', 'candidate']) $(id).disabled = true;
@@ -673,7 +1178,10 @@ select {
             }
         }
         options(rows);
-        if (!rows.length) { noMethod(); return; }
+        if (!rows.length) {
+            noMethod();
+            return;
+        }
         if (rows.length === 1) await query(performance.now() - locateStarted); else showStatus('info', '找到 ' + rows.length + ' 个候选方法', ['请选择具体方法签名，再点击「分析所选方法」。']);
     });
     $('query').onclick = () => work(query);
@@ -683,7 +1191,12 @@ select {
         const provider = details.filter(d => (d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED')).length;
         const partial = details.filter(d => d.parseStatus === 'PARTIAL').length;
         const failed = details.filter(d => d.parseStatus === 'FAILED').length;
-        return {provider, partial, failed, details: details.filter(d => d.parseStatus === 'PARTIAL' || d.parseStatus === 'FAILED' || (d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED'))};
+        return {
+            provider,
+            partial,
+            failed,
+            details: details.filter(d => d.parseStatus === 'PARTIAL' || d.parseStatus === 'FAILED' || (d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED'))
+        };
     }
 
     function showSqlQueryStatus(r) {
@@ -703,8 +1216,14 @@ select {
         const received = performance.now();
         render(result);
         const finished = performance.now();
-        result.clientPerformance = {locateMs: Math.round(locateMs), requestMs: Math.round(received - started), renderMs: Math.round(finished - received), totalMs: Math.round(finished - started + locateMs)};
-        const st = showSqlQueryStatus(result), cp = result.clientPerformance, bp = result.performance || {}, sp = bp.serviceStages || {};
+        result.clientPerformance = {
+            locateMs: Math.round(locateMs),
+            requestMs: Math.round(received - started),
+            renderMs: Math.round(finished - received),
+            totalMs: Math.round(finished - started + locateMs)
+        };
+        const st = showSqlQueryStatus(result), cp = result.clientPerformance, bp = result.performance || {},
+            sp = bp.serviceStages || {};
         el('span', ' · 总耗时：' + (cp.totalMs / 1000).toFixed(3) + ' 秒', st);
         const details = el('details', '', st);
         el('summary', '查看耗时明细', details);
@@ -714,7 +1233,7 @@ select {
             if (Number.isFinite(ms)) el('p', label + '：' + ms + ' ms' + (cacheStatus ? '（' + cacheStatus + '）' : ''), details);
             else if (cacheStatus) el('p', label + '：' + cacheStatus, details);
         }
-        const count = key => ['upstream','downstream'].reduce((n,k)=>n+(result[k]?.[key]?.length || 0),0);
+        const count = key => ['upstream', 'downstream'].reduce((n, k) => n + (result[k]?.[key]?.length || 0), 0);
         el('p', '原始调用链节点：' + count('nodes') + '；边：' + count('edges') + '（上下游分别计数）', details);
         el('p', '各层耗时包含关系，不应直接相加；前端渲染不含浏览器最终绘制。', details);
 
@@ -742,9 +1261,11 @@ select {
         FAILED: ['解析失败', '#b91c1c', '#fee2e2']
     };
     const legendKeys = ['API', 'ROOT', 'METHOD', 'TABLE', 'PROCEDURE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS', 'PARTIAL', 'FAILED'];
+
     function nodeKind(n) {
         return n.id === 'root' ? 'ROOT' : n.resourceType && palette[n.resourceType] ? n.resourceType : n.types?.includes('API') ? 'API' : 'METHOD';
     }
+
     function evidenceState(d) {
         const ev = d.resourceEvidence || d;
         const status = ev.resourceResolveStatus || d.parseStatus;
@@ -756,12 +1277,17 @@ select {
         }
         return null;
     }
+
     function nodeState(n) {
         if (!n.resource && nodeKind(n) !== 'API') return null;
         const states = (n.details || []).map(evidenceState);
         return states.includes('FAILED') ? 'FAILED' : states.includes('PARTIAL') ? 'PARTIAL' : null;
     }
-    function paintKind(n) { return nodeState(n) || nodeKind(n); }
+
+    function paintKind(n) {
+        return nodeState(n) || nodeKind(n);
+    }
+
     function showEvidenceIssue(d, p) {
         const state = evidenceState(d);
         if (!state) return;
@@ -774,12 +1300,14 @@ select {
         for (const w of warnings.filter(w => w !== 'EXPLICIT_URL_TARGET')) el('p', w, panel);
         if (!warnings.length) el('p', '请结合原始证据检查解析结果。', panel);
     }
+
     function dot(parent, key) {
         const d = el('span', '', parent);
         d.className = 'resource-dot';
         d.style.backgroundColor = palette[key][1];
         d.setAttribute('aria-hidden', 'true');
     }
+
     for (const key of legendKeys) {
         const item = el('span', '', $('graphLegend'));
         dot(item, key);
@@ -804,22 +1332,30 @@ select {
     }
 
     function feignEntryLabel(enterprise) {
-        return ({GATEWAY:'GW 网关', MICROSERVICE:'普通微服务'})[enterprise?.entryType] || '';
+        return ({GATEWAY: 'GW 网关', MICROSERVICE: '普通微服务'})[enterprise?.entryType] || '';
     }
 
     function renderFeignDetail(d, p, resourceNode) {
-        const ev = d.resourceEvidence, call = ev.evidence || {}, fm = ev.feignMetadata || {}, enterprise = fm.enterprise || {};
+        const ev = d.resourceEvidence, call = ev.evidence || {}, fm = ev.feignMetadata || {},
+            enterprise = fm.enterprise || {};
         const section = el('section', '', p);
         section.className = 'feign-detail';
         if (!resourceNode) el('h3', ev.resourceName || 'Feign 资源未解析', section).style.color = palette.FEIGN[1];
         const entryLabel = feignEntryLabel(enterprise);
         const enterpriseTarget = Boolean(entryLabel || enterprise.targetServiceCode || enterprise.targetApiCode);
-        const relation = enterpriseTarget ? (({SAME_COMPONENT:'同组件调用', CROSS_COMPONENT:'跨组件调用'})[enterprise.componentRelation] || '') : '';
+        const relation = enterpriseTarget ? (({
+            SAME_COMPONENT: '同组件调用',
+            CROSS_COMPONENT: '跨组件调用'
+        })[enterprise.componentRelation] || '') : '';
         el('p', ['FEIGN', entryLabel, relation].filter(Boolean).join(' · '), section);
         const status = ev.resourceResolveStatus || 'UNKNOWN';
         const issue = evidenceState(d);
         showEvidenceIssue(d, section);
-        const state = el('p', '资源解析：' + (({RESOLVED:'解析成功', PARTIAL:'部分解析', UNRESOLVED:'未解析'})[status] || status), section);
+        const state = el('p', '资源解析：' + (({
+            RESOLVED: '解析成功',
+            PARTIAL: '部分解析',
+            UNRESOLVED: '未解析'
+        })[status] || status), section);
         state.style.color = issue ? palette[issue][1] : status === 'RESOLVED' ? '#15803d' : '#64748b';
         if (issue) state.textContent = '资源解析：' + palette[issue][0];
         el('h3', '目标接口', section);
@@ -847,11 +1383,16 @@ select {
                             const field = el('textarea', '', block);
                             field.value = path.fullRequestPath;
                             field.select();
-                            try { if (!document.execCommand('copy')) throw new Error('copy'); }
-                            finally { field.remove(); }
+                            try {
+                                if (!document.execCommand('copy')) throw new Error('copy');
+                            } finally {
+                                field.remove();
+                            }
                         }
                         copy.textContent = '已复制';
-                    } catch (e) { copy.textContent = '复制失败，请手动复制'; }
+                    } catch (e) {
+                        copy.textContent = '复制失败，请手动复制';
+                    }
                 };
             }
         }
@@ -872,23 +1413,36 @@ select {
     }
 
     const compactTypes = new Set(['CRS', 'TDMQ', 'JVM_CACHE']);
+
     function copyDetail(parent, label, value) {
-        const b = el('button', label, parent); b.type = 'button'; b.className = 'detail-copy';
+        const b = el('button', label, parent);
+        b.type = 'button';
+        b.className = 'detail-copy';
         b.onclick = async () => {
             try {
                 if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
                 else {
-                    const t = el('textarea', '', parent); t.value = value; t.select();
-                    try { if (!document.execCommand('copy')) throw new Error('copy'); } finally { t.remove(); }
+                    const t = el('textarea', '', parent);
+                    t.value = value;
+                    t.select();
+                    try {
+                        if (!document.execCommand('copy')) throw new Error('copy');
+                    } finally {
+                        t.remove();
+                    }
                 }
                 b.textContent = '已复制';
-            } catch (e) { b.textContent = '复制失败，请手动复制'; }
+            } catch (e) {
+                b.textContent = '复制失败，请手动复制';
+            }
         };
     }
+
     function renderRawJson(parent, value) {
         const json = JSON.stringify(value, null, 2);
         copyDetail(parent, '复制 JSON', json);
-        const pre = el('pre', '', parent); pre.className = 'raw-json';
+        const pre = el('pre', '', parent);
+        pre.className = 'raw-json';
         const tokens = /"(?:\\.|[^"\\])*"(?:\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
         let end = 0;
         for (const match of json.matchAll(tokens)) {
@@ -900,6 +1454,7 @@ select {
         }
         pre.appendChild(document.createTextNode(json.slice(end)));
     }
+
     function partialKeyLabel(ev) {
         if (ev.evidence?.source === 'METHOD_ANNOTATION') return '缓存名称未解析';
         const warnings = ev.warnings || [];
@@ -909,17 +1464,26 @@ select {
         if (warnings.some(w => w.startsWith('ROOT_ARG_UNRESOLVED:'))) return ev.resourceType === 'TDMQ' ? '入参 Topic' : '入参 Key';
         return ev.resourceType === 'TDMQ' ? '动态 Topic' : '动态 Key';
     }
+
     function renderCompactResource(d, p, resourceNode) {
         const ev = d.resourceEvidence, call = ev.evidence || {}, rule = ev.matchedRule;
-        const section = el('section', '', p); section.className = 'compact-resource';
-        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['CRS','TDMQ','JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
+        const section = el('section', '', p);
+        section.className = 'compact-resource';
+        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['CRS', 'TDMQ', 'JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
         if (!resourceNode) el('p', ev.resourceType, section);
         const status = ev.resourceResolveStatus;
-        const state = el('p', '资源解析：' + (({RESOLVED:'解析成功', UNRESOLVED:'解析失败', PARTIAL:'部分解析', NOT_APPLICABLE:'不适用'})[status] || status || '未知'), section);
+        const state = el('p', '资源解析：' + (({
+            RESOLVED: '解析成功',
+            UNRESOLVED: '解析失败',
+            PARTIAL: '部分解析',
+            NOT_APPLICABLE: '不适用'
+        })[status] || status || '未知'), section);
         state.style.color = status === 'RESOLVED' ? '#15803d' : status === 'UNRESOLVED' ? '#b91c1c' : '#64748b';
         if (evidenceState(d)) {
-            const issue = el('div', '', section); issue.className = 'parse-issue';
-            issue.style.background = palette[evidenceState(d)][2]; issue.style.color = palette[evidenceState(d)][1];
+            const issue = el('div', '', section);
+            issue.className = 'parse-issue';
+            issue.style.background = palette[evidenceState(d)][2];
+            issue.style.color = palette[evidenceState(d)][1];
             el('p', '已识别资源调用，但静态证据不足以完整确定资源名称。', issue);
             const warnings = ev.warnings || [];
             if (warnings.includes('CACHE_WIDE_OPERATION')) el('p', '该操作作用于整体缓存，不涉及单个 Key；缓存实例未静态确定。', issue);
@@ -931,7 +1495,7 @@ select {
             else if (warnings.includes('MULTIPLE_RESOURCE_NAME_CANDIDATES')) el('p', '存在多个候选资源名称，无法唯一确定。', issue);
             else el('p', '请检查参数来源、动态取值及识别规则。', issue);
         }
-        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['CRS','TDMQ','JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
+        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['CRS', 'TDMQ', 'JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
         for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
         for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
         for (const w of new Set(ev.warnings || [])) if (w.startsWith('ROOT_ARG_UNRESOLVED:')) el('p', '资源来源：目标方法第 ' + w.substring('ROOT_ARG_UNRESOLVED:'.length) + ' 个参数', section);
@@ -942,22 +1506,25 @@ select {
             if (call.keyExpression) el('p', 'Key 表达式：' + call.keyExpression, section);
             if (call.cacheManager) el('p', 'CacheManager：' + call.cacheManager, section);
         }
-        const rd = el('details', '', section); el('summary', '命中规则：' + (ev.ruleId || '未知'), rd);
+        const rd = el('details', '', section);
+        el('summary', '命中规则：' + (ev.ruleId || '未知'), rd);
         if (rule) {
             el('p', '规则来源：项目配置规则', rd);
-            el('p', '匹配类：' + rule.owner, rd); el('p', '匹配方法：' + rule.method, rd);
+            el('p', '匹配类：' + rule.owner, rd);
+            el('p', '匹配方法：' + rule.method, rd);
             el('p', '匹配方式：' + (rule.signature ? '精确签名' : '类名 + 方法名'), rd);
             if (rule.signature) el('p', '匹配签名：' + rule.signature, rd);
-            el('p', '资源参数位置：' + (rule.resourceArg == null ? (rule.owner === 'org.springframework.data.redis.core.BoundValueOperations' && ['get','set'].includes(rule.method) ? '绑定对象来源' : '未配置') : '第 ' + rule.resourceArg + ' 个参数'), rd);
+            el('p', '资源参数位置：' + (rule.resourceArg == null ? (rule.owner === 'org.springframework.data.redis.core.BoundValueOperations' && ['get', 'set'].includes(rule.method) ? '绑定对象来源' : '未配置') : '第 ' + rule.resourceArg + ' 个参数'), rd);
             el('p', '操作类型：' + rule.operation, rd);
             el('p', '配置文件：lineage-resource-rules.json', rd);
             copyDetail(rd, '复制规则 JSON', JSON.stringify(rule, null, 2));
         } else {
-            el('p', '识别依据：' + ((ev.warnings || []).find(w => ['FRAMEWORK_API','MEMBER_CONTAINER','SPRING_CACHE_LOCAL_MANAGER'].includes(w)) || (ev.ruleId?.startsWith('JVM_CACHE_API_') ? 'FRAMEWORK_API' : ev.ruleId?.startsWith('JVM_CACHE_MEMBER_') ? 'MEMBER_CONTAINER' : ev.ruleId === 'SPRING_CACHE_ANNOTATION' ? 'SPRING_CACHE_LOCAL_MANAGER' : '未返回完整规则配置')), rd);
+            el('p', '识别依据：' + ((ev.warnings || []).find(w => ['FRAMEWORK_API', 'MEMBER_CONTAINER', 'SPRING_CACHE_LOCAL_MANAGER'].includes(w)) || (ev.ruleId?.startsWith('JVM_CACHE_API_') ? 'FRAMEWORK_API' : ev.ruleId?.startsWith('JVM_CACHE_MEMBER_') ? 'MEMBER_CONTAINER' : ev.ruleId === 'SPRING_CACHE_ANNOTATION' ? 'SPRING_CACHE_LOCAL_MANAGER' : '未返回完整规则配置')), rd);
             if (call.calleeMethod) el('p', '实际命中方法：' + call.calleeMethod, rd);
             el('p', '未提供配置规则 JSON，不推测参数位置。', rd);
         }
-        const ed = el('details', '', section); el('summary', call.source === 'METHOD_ANNOTATION' ? '注解证据（1）' : '调用证据（1）', ed);
+        const ed = el('details', '', section);
+        el('summary', call.source === 'METHOD_ANNOTATION' ? '注解证据（1）' : '调用证据（1）', ed);
         if (call.callerMethod) el('p', '调用方：' + call.callerMethod, ed);
         if (call.calleeMethod) el('p', (call.source === 'METHOD_ANNOTATION' ? '注解声明方法：' : '被调用方法：') + call.calleeMethod, ed);
         if (call.callId != null) el('p', '调用编号：' + call.callId + ' · 行：' + (call.lineNumber ?? '未知'), ed);
@@ -966,7 +1533,9 @@ select {
             el('summary', '诊断信息（' + ev.warnings.length + '）', diagnostics);
             for (const w of ev.warnings) el('p', w, diagnostics);
         }
-        const raw = el('details', '', section); el('summary', '原始证据', raw); renderRawJson(raw, d);
+        const raw = el('details', '', section);
+        el('summary', '原始证据', raw);
+        renderRawJson(raw, d);
     }
 
     function graphNodeTitle(n, apiLabels) {
@@ -1024,7 +1593,10 @@ select {
         const full = n.method || n.label;
         const shortMethod = kind === 'METHOD' && full.includes(':') ? full.split(':')[0].split('.').pop() + '.' + full.split(':')[1].split('(')[0] : full;
         const heading = el('h2', shortMethod, p);
-        if (shortMethod !== full) { heading.title = full; copyDetail(p, '复制完整签名', full); }
+        if (shortMethod !== full) {
+            heading.title = full;
+            copyDetail(p, '复制完整签名', full);
+        }
         heading.style.color = kind === 'METHOD' ? '#475569' : palette[paintKind(n)][1];
         if (kind !== 'FEIGN') {
             const category = el('p', palette[kind][0], p);
@@ -1049,7 +1621,10 @@ select {
                 renderFeignDetail(d, p, n.resourceType === 'FEIGN');
                 continue;
             }
-            if (compactTypes.has(d.resourceEvidence?.resourceType)) { renderCompactResource(d, p, compactTypes.has(n.resourceType)); continue; }
+            if (compactTypes.has(d.resourceEvidence?.resourceType)) {
+                renderCompactResource(d, p, compactTypes.has(n.resourceType));
+                continue;
+            }
             showEvidenceIssue(d, p);
             const evidenceHeading = el('h3', d.type || '资源证据', p);
             const evidenceKind = d.resourceEvidence?.resourceType || (d.sql || d.tables || d.procedures ? 'SQL' : d.type);
@@ -1071,7 +1646,11 @@ select {
                 for (const w of ev.warnings || []) el('p', '诊断：' + w, p);
             } else {
                 if (d.source) el('p', '来源：' + d.source, p);
-                if (d.parseStatus) el('p', '解析状态：' + d.parseStatus + ({PARTIAL:'（部分解析）', FAILED:'（解析失败）', SUCCESS:'（解析成功）'}[d.parseStatus] || ''), p);
+                if (d.parseStatus) el('p', '解析状态：' + d.parseStatus + ({
+                    PARTIAL: '（部分解析）',
+                    FAILED: '（解析失败）',
+                    SUCCESS: '（解析成功）'
+                }[d.parseStatus] || ''), p);
                 if ((d.warnings || []).includes('PROVIDER_SQL_UNRESOLVED')) el('p', 'MyBatis Provider SQL 暂不支持还原，数据库表影响可能不完整。', p);
                 for (const [name, ops] of Object.entries(d.tables || {})) el('p', '表：' + name + ' · ' + ops.join(' / '), p);
                 for (const name of d.procedures || []) el('p', '存储过程：' + name, p);
@@ -1132,43 +1711,63 @@ select {
     };
 
     function scanMessage(message, action) {
-        const panel = $('scanStats'); panel.replaceChildren();
+        const panel = $('scanStats');
+        panel.replaceChildren();
         el('p', message, panel);
-        if (action) { const b = el('button', '开始 SQL 资源扫描', panel); b.onclick = () => loadScan(true); }
+        if (action) {
+            const b = el('button', '开始 SQL 资源扫描', panel);
+            b.onclick = () => loadScan(true);
+        }
     }
+
     async function loadScan(refresh = false) {
         const project = $('projectSelect').value, exec = activeExec;
-        if (!ready) { scanMessage('请先完成项目静态分析'); return; }
+        if (!ready) {
+            scanMessage('请先完成项目静态分析');
+            return;
+        }
         scanMessage(refresh ? '正在扫描 SQL 资源…' : '正在读取 SQL 扫描缓存…');
         try {
             const r = await req('sql-scan', {}, {method: refresh ? 'POST' : 'GET'});
             if (project !== $('projectSelect').value || exec !== activeExec) return;
             if (r.available) renderScan(r); else scanMessage('暂无有效 SQL 扫描缓存（静态解析后自动预热；缓存失效、Server 重启或预热未完成时，可手动扫描）。', true);
-        } catch(e) {
+        } catch (e) {
             if (project === $('projectSelect').value && exec === activeExec) scanMessage('SQL 扫描加载失败：' + e.message, true);
         }
     }
+
     function renderScan(r) {
         $('scanStats').replaceChildren();
-        const scanMeta = {projectId:r.projectId, projectName:r.serviceName, analysisExecId:r.analysisExecId, targetMethod:'SQL-scan', scanTime:r.sqlScanTime};
-        const refresh = el('button', '刷新扫描', $('scanStats')); refresh.onclick = () => loadScan(true);
+        const scanMeta = {
+            projectId: r.projectId,
+            projectName: r.serviceName,
+            analysisExecId: r.analysisExecId,
+            targetMethod: 'SQL-scan',
+            scanTime: r.sqlScanTime
+        };
+        const refresh = el('button', '刷新扫描', $('scanStats'));
+        refresh.onclick = () => loadScan(true);
         if (r.sqlScanTime) el('p', '最近扫描：' + new Date(r.sqlScanTime).toLocaleString() + ' · 耗时 ' + r.sqlScanMillis + ' ms', $('scanStats'));
         const scan = r.sqlScan || {};
         const modules = r.nestedScanDetails || [];
         const selected = modules.filter(x => x.selected), skipped = modules.filter(x => !x.selected);
         const scanPanel = $('scanStats');
-        const modeLabels = {AUTO:'自动匹配', CUSTOM:'自定义模块', ALL:'全部模块'};
+        const modeLabels = {AUTO: '自动匹配', CUSTOM: '自定义模块', ALL: '全部模块'};
         el('p', '扫描模式：' + (modeLabels[r.scanMode] || r.scanMode || '未知') + (modeLabels[r.scanMode] ? '（' + r.scanMode + '）' : ''), scanPanel);
         const scanCard = (grid, label, value, explanation) => {
-            const card = el('div', '', grid); card.className = 'scan-card';
-            const heading = el('div', label, card); heading.className = 'scan-label';
-            const number = el('div', String(value ?? '未提供'), card); number.className = 'scan-value';
+            const card = el('div', '', grid);
+            card.className = 'scan-card';
+            const heading = el('div', label, card);
+            heading.className = 'scan-label';
+            const number = el('div', String(value ?? '未提供'), card);
+            number.className = 'scan-value';
             const help = el('details', '', card);
             el('summary', '？ 指标说明', help);
             el('div', explanation, help).className = 'scan-help';
         };
         el('h3', '扫描范围', scanPanel);
-        const scopeGrid = el('div', '', scanPanel); scopeGrid.className = 'scan-grid';
+        const scopeGrid = el('div', '', scanPanel);
+        scopeGrid.className = 'scan-grid';
         scanCard(scopeGrid, '发现嵌套模块', modules.length, '扫描过程中发现的嵌套 JAR 数量，不包含主 JAR；未进入的模块内部不再枚举。');
         scanCard(scopeGrid, '选中模块', selected.length, '符合模块过滤规则的嵌套 JAR 数量，选中不代表扫描或解析成功。');
         scanCard(scopeGrid, '跳过模块', skipped.length, '不符合模块过滤规则、未进入扫描的嵌套 JAR 数量。');
@@ -1202,7 +1801,8 @@ select {
         if (r.scanMode === 'AUTO' && modules.length && !modules.some(x => x.selected)) el('p', '自动模式未匹配任何嵌套模块，请检查 JACG 分析范围或使用全部模块排查。', $('scanStats'));
         if ((r.impactSummary?.unresolvedResources || []).length) el('p', '存在未解析资源：请结合下方诊断检查扫描范围及 SQL 支持情况，不代表没有数据库影响。', $('scanStats'));
         el('h3', 'SQL 资源识别', scanPanel);
-        const sqlGrid = el('div', '', scanPanel); sqlGrid.className = 'scan-grid';
+        const sqlGrid = el('div', '', scanPanel);
+        sqlGrid.className = 'scan-grid';
         for (const [k, label, explanation] of [
             ['archives', '已进入扫描的 JAR', '包含主 JAR 和已进入扫描的嵌套 JAR；计数不代表归档内所有内容解析成功。'],
             ['xmlFiles', '扫描 XML 文件', '扫描过程中遇到并尝试读取的 XML 文件，包括非 MyBatis XML。'],
@@ -1212,72 +1812,191 @@ select {
         ]) scanCard(sqlGrid, label, Array.isArray(scan[k]) ? scan[k].length : scan[k], explanation);
         const statementRows = Array.isArray(scan.statementDetails) ? scan.statementDetails : null;
         const abnormal = statementRows?.filter(x => x.parseStatus !== 'SUCCESS') || [];
-        const reportBar = el('div', '', scanPanel); reportBar.className = 'sql-report-bar';
+        const reportBar = el('div', '', scanPanel);
+        reportBar.className = 'sql-report-bar';
         scanPanel.prepend(reportBar);
-        const reportIntro = el('div','',reportBar); el('strong','扫描报告导出',reportIntro);
-        el('small','导出完整扫描范围或 SQL 明细，不受当前分页和搜索影响。',reportIntro);
-        const reportActions = el('div', '', reportBar); reportActions.className = 'sql-report-actions';
-        const reportButton = (label, action) => { const b = el('button', label, reportActions); b.type = 'button'; b.onclick = action; if(reportActions.children.length>1)b.className='secondary'; return b; };
+        const reportIntro = el('div', '', reportBar);
+        el('strong', '扫描报告导出', reportIntro);
+        el('small', '导出完整扫描范围或 SQL 明细，不受当前分页和搜索影响。', reportIntro);
+        const reportActions = el('div', '', reportBar);
+        reportActions.className = 'sql-report-actions';
+        const reportButton = (label, action) => {
+            const b = el('button', label, reportActions);
+            b.type = 'button';
+            b.onclick = action;
+            if (reportActions.children.length > 1) b.className = 'secondary';
+            return b;
+        };
         reportButton('导出完整扫描报告 JSON', () => {
-            const report = {metadata: scanMeta, serviceName:r.serviceName, sqlDialect:r.sqlDialect, scope:{scanMode:r.scanMode, nestedScanDetails:modules, selectedCount:selected.length, skippedCount:skipped.length}, sqlScan:scan, statementDetailsAvailable:statementRows !== null, scopeNote:'全扫描范围内已索引 Mapper XML；不包含全项目 JDBC 或注解 SQL。'};
-            download(new Blob([JSON.stringify(report,null,2)], {type:'application/json;charset=utf-8'}), filename('-sql-scan.json', scanMeta));
+            const report = {
+                metadata: scanMeta,
+                serviceName: r.serviceName,
+                sqlDialect: r.sqlDialect,
+                scope: {
+                    scanMode: r.scanMode,
+                    nestedScanDetails: modules,
+                    selectedCount: selected.length,
+                    skippedCount: skipped.length
+                },
+                sqlScan: scan,
+                statementDetailsAvailable: statementRows !== null,
+                scopeNote: '全扫描范围内已索引 Mapper XML；不包含全项目 JDBC 或注解 SQL。'
+            };
+            download(new Blob([JSON.stringify(report, null, 2)], {type: 'application/json;charset=utf-8'}), filename('-sql-scan.json', scanMeta));
         });
         const exportRows = (items, suffix) => {
-            const rows = [['项目ID','分析批次','扫描模式','SQL方言','Mapper','SQL ID','来源路径','解析状态','覆盖完整','变体数量','数据库表','存储过程','诊断','原始SQL','候选变体']];
-            for (const d of items) rows.push([scanMeta.projectId,scanMeta.analysisExecId,r.scanMode,r.sqlDialect,d.mapperClass,d.sqlId,d.xml,d.parseStatus,d.coverageComplete,d.sqlVariants?.length,d.tables,d.procedures,d.warnings,d.originalSql,d.sqlVariants]);
-            csv(rows,suffix,scanMeta);
+            const rows = [['项目ID', '分析批次', '扫描模式', 'SQL方言', 'Mapper', 'SQL ID', '来源路径', '解析状态', '覆盖完整', '变体数量', '数据库表', '存储过程', '诊断', '原始SQL', '候选变体']];
+            for (const d of items) rows.push([scanMeta.projectId, scanMeta.analysisExecId, r.scanMode, r.sqlDialect, d.mapperClass, d.sqlId, d.xml, d.parseStatus, d.coverageComplete, d.sqlVariants?.length, d.tables, d.procedures, d.warnings, d.originalSql, d.sqlVariants]);
+            csv(rows, suffix, scanMeta);
         };
-        const allExport = reportButton('导出全部 SQL CSV', () => exportRows(statementRows || [],'-sql-all.csv'));
-        const badExport = reportButton('导出异常 SQL CSV', () => exportRows(abnormal,'-sql-abnormal.csv'));
+        const allExport = reportButton('导出全部 SQL CSV', () => exportRows(statementRows || [], '-sql-all.csv'));
+        const badExport = reportButton('导出异常 SQL CSV', () => exportRows(abnormal, '-sql-abnormal.csv'));
         allExport.disabled = badExport.disabled = statementRows === null;
-        if (!statementRows) el('p','当前 Server 未返回语句级明细，请升级后端；JSON 仅包含现有扫描数据。',scanPanel).className='help';
+        if (!statementRows) el('p', '当前 Server 未返回语句级明细，请升级后端；JSON 仅包含现有扫描数据。', scanPanel).className = 'help';
         if (scan.statementStatusCounts && Object.keys(scan.statementStatusCounts).length) {
             el('h3', 'SQL 语句解析结果', scanPanel);
-            const status = el('div', '', scanPanel); status.className = 'scan-status';
-            const detail = el('div','',scanPanel); let active = ''; const statusButtons=[];
-            for (const [key, label, color] of [['SUCCESS','解析成功','#15803d'],['PARTIAL','部分解析','#b45309'],['FAILED','解析失败','#b91c1c']]) {
-                const item = el('button', '', status); item.type='button'; item.className='sql-status-card'; item.style.color=color;
-                el('span',label,item); el('strong',String(scan.statementStatusCounts[key] ?? 0),item); el('small','查看明细',item);
-                item.setAttribute('aria-expanded','false'); statusButtons.push(item); item.disabled = !statementRows;
+            const status = el('div', '', scanPanel);
+            status.className = 'scan-status';
+            const detail = el('div', '', scanPanel);
+            let active = '';
+            const statusButtons = [];
+            for (const [key, label, color] of [['SUCCESS', '解析成功', '#15803d'], ['PARTIAL', '部分解析', '#b45309'], ['FAILED', '解析失败', '#b91c1c']]) {
+                const item = el('button', '', status);
+                item.type = 'button';
+                item.className = 'sql-status-card';
+                item.style.color = color;
+                el('span', label, item);
+                el('strong', String(scan.statementStatusCounts[key] ?? 0), item);
+                el('small', '查看明细', item);
+                item.setAttribute('aria-expanded', 'false');
+                statusButtons.push(item);
+                item.disabled = !statementRows;
                 item.onclick = () => {
-                    detail.replaceChildren(); statusButtons.forEach(b=>b.setAttribute('aria-expanded','false'));
-                    if(active===key){active='';detail.className='';return;} active=key; item.setAttribute('aria-expanded','true'); detail.className='sql-detail-panel';
-                    const items=statementRows.filter(d=>d.parseStatus===key);
-                    el('h3',label+'明细（'+items.length+'）',detail);
-                    if(items.length !== (scan.statementStatusCounts[key] ?? 0)) el('p','明细与统计数量不一致，请检查后端数据。',detail);
-                    const toolbar=el('div','',detail); toolbar.className='sql-detail-toolbar';
-                    const search=el('input','',toolbar); search.type='search'; search.placeholder='搜索 Mapper、SQL ID、来源或诊断'; search.setAttribute('aria-label','搜索 SQL 明细');
-                    const count=el('span','',toolbar); count.setAttribute('aria-live','polite');
-                    const wrap=el('div','',detail); wrap.className='sql-table-wrap';
-                    const table=el('table','',wrap); table.className='sql-detail-table';
-                    const head=el('thead','',table), hr=el('tr','',head);
-                    for(const [name,width] of [['SQL 语句','42%'],['来源文件','25%'],['变体','8%'],['状态','13%'],['详情','12%']]){const th=el('th',name,hr);th.style.width=width;}
-                    const body=el('tbody','',table);
-                    const controls=el('div','',detail); controls.className='sql-page-controls';
-                    el('span','每页',controls); const size=el('select','',controls); size.setAttribute('aria-label','每页条数');
-                    for(const n of [20,50,100]){const o=el('option',String(n),size);o.value=String(n);}
-                    const nav=(label,fn)=>{const b=el('button',label,controls);b.type='button';b.onclick=fn;return b;};
-                    let page=1,hits=items; const first=nav('首页',()=>{page=1;show();}), prev=nav('上一页',()=>{page--;show();});
-                    const pageInfo=el('span','',controls); const next=nav('下一页',()=>{page++;show();}), last=nav('末页',()=>{page=Math.ceil(hits.length/Number(size.value));show();});
-                    const show=()=>{
-                        const limit=Number(size.value), pages=Math.max(1,Math.ceil(hits.length/limit)); page=Math.max(1,Math.min(page,pages));
-                        const start=(page-1)*limit; count.textContent='匹配 '+hits.length+' / '+items.length+' 条'; pageInfo.textContent=page+' / '+pages+' 页';
-                        first.disabled=prev.disabled=page===1; next.disabled=last.disabled=page===pages; body.replaceChildren(); wrap.scrollTop=0;
-                        for(const d of hits.slice(start,start+limit)){
-                            const tr=el('tr','',body); el('td',d.statementId || d.method || [d.mapperClass,d.sqlId].filter(Boolean).join('.') || '未知语句',tr);
-                            el('td',d.xml || '未提供',tr); el('td',String(d.sqlVariants?.length ?? '—'),tr); el('td',label,tr).style.color=color;
-                            const cell=el('td','',tr), toggle=el('button','展开',cell); toggle.type='button'; toggle.setAttribute('aria-expanded','false'); let expanded=null;
-                            toggle.onclick=()=>{if(expanded){expanded.remove();expanded=null;toggle.textContent='展开';toggle.setAttribute('aria-expanded','false');return;}
-                                expanded=document.createElement('tr');tr.after(expanded);const content=el('td','',expanded);content.colSpan=5;
-                                el('p','诊断：'+(d.warnings?.length ? d.warnings.join('；') : '未提供具体诊断'),content);
-                                el('p','已识别表：'+JSON.stringify(d.tables || {}),content);el('p','存储过程：'+JSON.stringify(d.procedures || []),content);
-                                const raw=el('details','',content);el('summary','原始 SQL 与候选变体证据',raw);raw.addEventListener('toggle',()=>{if(raw.open&&!raw.dataset.loaded){raw.dataset.loaded='1';el('pre',JSON.stringify(d,null,2),raw);}});
-                                toggle.textContent='收起';toggle.setAttribute('aria-expanded','true');};
-                        }
-                        if(!hits.length){const tr=el('tr','',body);el('td','没有匹配的 SQL 语句',tr).colSpan=5;}
+                    detail.replaceChildren();
+                    statusButtons.forEach(b => b.setAttribute('aria-expanded', 'false'));
+                    if (active === key) {
+                        active = '';
+                        detail.className = '';
+                        return;
+                    }
+                    active = key;
+                    item.setAttribute('aria-expanded', 'true');
+                    detail.className = 'sql-detail-panel';
+                    const items = statementRows.filter(d => d.parseStatus === key);
+                    el('h3', label + '明细（' + items.length + '）', detail);
+                    if (items.length !== (scan.statementStatusCounts[key] ?? 0)) el('p', '明细与统计数量不一致，请检查后端数据。', detail);
+                    const toolbar = el('div', '', detail);
+                    toolbar.className = 'sql-detail-toolbar';
+                    const search = el('input', '', toolbar);
+                    search.type = 'search';
+                    search.placeholder = '搜索 Mapper、SQL ID、来源或诊断';
+                    search.setAttribute('aria-label', '搜索 SQL 明细');
+                    const count = el('span', '', toolbar);
+                    count.setAttribute('aria-live', 'polite');
+                    const wrap = el('div', '', detail);
+                    wrap.className = 'sql-table-wrap';
+                    const table = el('table', '', wrap);
+                    table.className = 'sql-detail-table';
+                    const head = el('thead', '', table), hr = el('tr', '', head);
+                    for (const [name, width] of [['SQL 语句', '42%'], ['来源文件', '25%'], ['变体', '8%'], ['状态', '13%'], ['详情', '12%']]) {
+                        const th = el('th', name, hr);
+                        th.style.width = width;
+                    }
+                    const body = el('tbody', '', table);
+                    const controls = el('div', '', detail);
+                    controls.className = 'sql-page-controls';
+                    el('span', '每页', controls);
+                    const size = el('select', '', controls);
+                    size.setAttribute('aria-label', '每页条数');
+                    for (const n of [20, 50, 100]) {
+                        const o = el('option', String(n), size);
+                        o.value = String(n);
+                    }
+                    const nav = (label, fn) => {
+                        const b = el('button', label, controls);
+                        b.type = 'button';
+                        b.onclick = fn;
+                        return b;
                     };
-                    search.oninput=()=>{const q=search.value.trim().toLowerCase();hits=items.filter(d=>[d.statementId,d.method,d.mapperClass,d.sqlId,d.xml,JSON.stringify(d.warnings)].join(' ').toLowerCase().includes(q));page=1;show();};
-                    size.onchange=()=>{page=1;show();};show();
+                    let page = 1, hits = items;
+                    const first = nav('首页', () => {
+                        page = 1;
+                        show();
+                    }), prev = nav('上一页', () => {
+                        page--;
+                        show();
+                    });
+                    const pageInfo = el('span', '', controls);
+                    const next = nav('下一页', () => {
+                        page++;
+                        show();
+                    }), last = nav('末页', () => {
+                        page = Math.ceil(hits.length / Number(size.value));
+                        show();
+                    });
+                    const show = () => {
+                        const limit = Number(size.value), pages = Math.max(1, Math.ceil(hits.length / limit));
+                        page = Math.max(1, Math.min(page, pages));
+                        const start = (page - 1) * limit;
+                        count.textContent = '匹配 ' + hits.length + ' / ' + items.length + ' 条';
+                        pageInfo.textContent = page + ' / ' + pages + ' 页';
+                        first.disabled = prev.disabled = page === 1;
+                        next.disabled = last.disabled = page === pages;
+                        body.replaceChildren();
+                        wrap.scrollTop = 0;
+                        for (const d of hits.slice(start, start + limit)) {
+                            const tr = el('tr', '', body);
+                            el('td', d.statementId || d.method || [d.mapperClass, d.sqlId].filter(Boolean).join('.') || '未知语句', tr);
+                            el('td', d.xml || '未提供', tr);
+                            el('td', String(d.sqlVariants?.length ?? '—'), tr);
+                            el('td', label, tr).style.color = color;
+                            const cell = el('td', '', tr), toggle = el('button', '展开', cell);
+                            toggle.type = 'button';
+                            toggle.setAttribute('aria-expanded', 'false');
+                            let expanded = null;
+                            toggle.onclick = () => {
+                                if (expanded) {
+                                    expanded.remove();
+                                    expanded = null;
+                                    toggle.textContent = '展开';
+                                    toggle.setAttribute('aria-expanded', 'false');
+                                    return;
+                                }
+                                expanded = document.createElement('tr');
+                                tr.after(expanded);
+                                const content = el('td', '', expanded);
+                                content.colSpan = 5;
+                                el('p', '诊断：' + (d.warnings?.length ? d.warnings.join('；') : '未提供具体诊断'), content);
+                                el('p', '已识别表：' + JSON.stringify(d.tables || {}), content);
+                                el('p', '存储过程：' + JSON.stringify(d.procedures || []), content);
+                                const raw = el('details', '', content);
+                                el('summary', '原始 SQL 与候选变体证据', raw);
+                                raw.addEventListener('toggle', () => {
+                                    if (raw.open && !raw.dataset.loaded) {
+                                        raw.dataset.loaded = '1';
+                                        el('pre', JSON.stringify(d, null, 2), raw);
+                                    }
+                                });
+                                toggle.textContent = '收起';
+                                toggle.setAttribute('aria-expanded', 'true');
+                            };
+                        }
+                        if (!hits.length) {
+                            const tr = el('tr', '', body);
+                            el('td', '没有匹配的 SQL 语句', tr).colSpan = 5;
+                        }
+                    };
+                    search.oninput = () => {
+                        const q = search.value.trim().toLowerCase();
+                        hits = items.filter(d => [d.statementId, d.method, d.mapperClass, d.sqlId, d.xml, JSON.stringify(d.warnings)].join(' ').toLowerCase().includes(q));
+                        page = 1;
+                        show();
+                    };
+                    size.onchange = () => {
+                        page = 1;
+                        show();
+                    };
+                    show();
                 };
             }
             el('p', '按 SQL 语句定义统计，不按候选变体统计；未形成索引的 SQL 不在此统计内。', scanPanel).className = 'help';
@@ -1298,8 +2017,15 @@ select {
         exportState();
         draw(r);
         if (window.LiteFlowView) {
-            try { LiteFlowView.render($('liteflowPanel'), r); }
-            catch (e) { $('liteflowPanel').replaceChildren(); $('liteflowPanel').hidden = true; $('lfTabs').hidden = true; $('lfGraphWorkspace').hidden = false; console.warn(e); }
+            try {
+                LiteFlowView.render($('liteflowPanel'), r);
+            } catch (e) {
+                $('liteflowPanel').replaceChildren();
+                $('liteflowPanel').hidden = true;
+                $('lfTabs').hidden = true;
+                $('lfGraphWorkspace').hidden = false;
+                console.warn(e);
+            }
         }
         if (r.sqlScan) renderScan(r);
     }
@@ -1371,7 +2097,7 @@ select {
             const meta = ev.feignMetadata || {};
             const resourceName = ev.resourceName;
             const operation = ev.operation || '';
-            const fallback = ['CRS','TDMQ','JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
+            const fallback = ['CRS', 'TDMQ', 'JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
             const displayName = resourceName || fallback;
             const id = 'middleware:' + type + ':' + String(anchorId) + ':' + index;
             const nodeDetails = [{
@@ -1480,7 +2206,14 @@ select {
         }, defs);
         svg('path', {d: 'M0 0 L7 3 L0 6Z', fill: '#8295aa'}, marker);
         for (const key of legendKeys) {
-            const m = svg('marker', {id: 'arr-' + key, markerWidth: 8, markerHeight: 8, refX: 7, refY: 3, orient: 'auto'}, defs);
+            const m = svg('marker', {
+                id: 'arr-' + key,
+                markerWidth: 8,
+                markerHeight: 8,
+                refX: 7,
+                refY: 3,
+                orient: 'auto'
+            }, defs);
             svg('path', {d: 'M0 0 L7 3 L0 6Z', fill: palette[key][1]}, m);
         }
         for (const e of edges) {
@@ -1512,7 +2245,11 @@ select {
                 stroke: color,
                 'stroke-width': n.id === root ? 3 : issue ? 2.5 : 1.5
             }, a);
-            const method = n.method || '', apiLabels = (n.details || []).filter(d => d.type === 'API').flatMap(d => apiEndpoints({apiEndpoints: d.apiEndpoints, apis: d.uris}).map(a => a.httpMethod + ' ' + a.uri)), short = graphNodeTitle(n, apiLabels);
+            const method = n.method || '',
+                apiLabels = (n.details || []).filter(d => d.type === 'API').flatMap(d => apiEndpoints({
+                    apiEndpoints: d.apiEndpoints,
+                    apis: d.uris
+                }).map(a => a.httpMethod + ' ' + a.uri)), short = graphNodeTitle(n, apiLabels);
             const clipId = 'graph-label-clip-' + (++clipIndex);
             const clip = svg('clipPath', {id: clipId, clipPathUnits: 'userSpaceOnUse'}, defs);
             svg('rect', {x: n.x - 96, y: n.y - 25, width: 192, height: 50}, clip);
@@ -1558,7 +2295,12 @@ select {
             panel.className = 'diagnostic-location';
             const count = Array.isArray(loc.diagnostics) ? loc.diagnostics.length : 0;
             const resolved = loc.status === 'RESOLVED';
-            const states = {NOT_FOUND:'未找到资源目录', AMBIGUOUS:'存在多个候选目录，请手动指定', INVALID:'配置目录无效', ERROR:'目录访问或定位异常'};
+            const states = {
+                NOT_FOUND: '未找到资源目录',
+                AMBIGUOUS: '存在多个候选目录，请手动指定',
+                INVALID: '配置目录无效',
+                ERROR: '目录访问或定位异常'
+            };
             const label = el('strong', resolved ? '源码配置目录定位成功' : '源码配置目录：' + (states[loc.status] || '尚未获得明确定位结果'), panel);
             label.className = resolved && !count ? 'diagnostic-ok' : 'diagnostic-warn';
             if (resolved) el('span', count ? ' · 存在 ' + count + ' 条定位诊断信息' : ' · 未发现目录定位异常', panel);
@@ -1589,8 +2331,8 @@ select {
             if (!['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'].includes(type)) continue;
             const fm = ev.feignMetadata || {};
             const name = ev.resourceName ||
-                
-                (['CRS','TDMQ','JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+
+                (['CRS', 'TDMQ', 'JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
             const operation = ev.operation || '操作未解析';
             const status = ev.resourceResolveStatus || '解析状态未知';
             const tr = el('tr', '', table);
@@ -1598,7 +2340,11 @@ select {
             el('td', name, tr);
             const cell = el('td', operation + ' / ' + status, tr);
             const issue = evidenceState(ev);
-            if (issue) { cell.style.color = palette[issue][1]; cell.style.background = palette[issue][2]; cell.textContent += ' · ' + palette[issue][0]; }
+            if (issue) {
+                cell.style.color = palette[issue][1];
+                cell.style.background = palette[issue][2];
+                cell.textContent += ' · ' + palette[issue][0];
+            }
         }
         if (!table.querySelector('tr:nth-child(2)')) {
             const tr = el('tr', '', table);
@@ -1609,7 +2355,11 @@ select {
         if (sqlDiag.details.length) {
             const panel = el('div', '', $('warnings'));
             panel.className = 'sql-diagnostic';
-            if (sqlDiag.failed) { panel.style.background = palette.FAILED[2]; panel.style.color = palette.FAILED[1]; panel.style.borderColor = palette.FAILED[1]; }
+            if (sqlDiag.failed) {
+                panel.style.background = palette.FAILED[2];
+                panel.style.color = palette.FAILED[1];
+                panel.style.borderColor = palette.FAILED[1];
+            }
             el('strong', '当前查询 SQL 解析诊断', panel);
             el('p', '部分解析：' + sqlDiag.partial + ' 条；解析失败：' + sqlDiag.failed + ' 条（按 SQL 证据统计）。', panel);
             if (sqlDiag.provider) el('p', 'MyBatis Provider SQL 暂不支持还原（' + sqlDiag.provider + ' 条证据）。数据库表影响可能不完整。', panel);
@@ -1641,14 +2391,35 @@ select {
     let ready = false, activeExec = null;
 
     function renderResourceLocation(loc, sourceRoot) {
-        const states = {RESOLVED:'源码配置目录定位成功', NOT_FOUND:'定位失败：未找到资源目录', AMBIGUOUS:'定位失败：存在多个候选目录，请手动指定', INVALID:'定位失败：配置目录无效', ERROR:'定位失败：目录访问或定位异常'};
-        const reasons = {SOURCE_ROOT_UNAVAILABLE:'源码根目录不存在或不可用', CUSTOM_PATH_INVALID:'手动指定的资源目录无效或超出源码根目录', CUSTOM_RESOURCES_INVALID:'指定资源目录不存在或不可用', MULTIPLE_BOOTSTRAP_RESOURCES:'发现多个 Bootstrap 资源目录，请手动指定', RESOURCES_NOT_FOUND:'未找到符合默认规范的资源目录', INVALID_PATH:'路径格式无效', IOException:'目录访问发生 I/O 异常', SecurityException:'目录访问受到权限限制', DirectoryIteratorException:'遍历目录时发生异常'};
-        const modes = {BOOTSTRAP:'Bootstrap 模块自动定位', ROOT:'根目录自动定位', CUSTOM:'手动指定', AUTO:'自动定位'};
+        const states = {
+            RESOLVED: '源码配置目录定位成功',
+            NOT_FOUND: '定位失败：未找到资源目录',
+            AMBIGUOUS: '定位失败：存在多个候选目录，请手动指定',
+            INVALID: '定位失败：配置目录无效',
+            ERROR: '定位失败：目录访问或定位异常'
+        };
+        const reasons = {
+            SOURCE_ROOT_UNAVAILABLE: '源码根目录不存在或不可用',
+            CUSTOM_PATH_INVALID: '手动指定的资源目录无效或超出源码根目录',
+            CUSTOM_RESOURCES_INVALID: '指定资源目录不存在或不可用',
+            MULTIPLE_BOOTSTRAP_RESOURCES: '发现多个 Bootstrap 资源目录，请手动指定',
+            RESOURCES_NOT_FOUND: '未找到符合默认规范的资源目录',
+            INVALID_PATH: '路径格式无效',
+            IOException: '目录访问发生 I/O 异常',
+            SecurityException: '目录访问受到权限限制',
+            DirectoryIteratorException: '遍历目录时发生异常'
+        };
+        const modes = {
+            BOOTSTRAP: 'Bootstrap 模块自动定位',
+            ROOT: '根目录自动定位',
+            CUSTOM: '手动指定',
+            AUTO: '自动定位'
+        };
         const diagnostics = Array.isArray(loc.diagnostics) ? loc.diagnostics : [];
         const summary = $('resourceSummary');
         summary.replaceChildren();
         const resolved = loc.status === 'RESOLVED';
-        const knownFailure = ['NOT_FOUND','AMBIGUOUS','INVALID','ERROR'].includes(loc.status);
+        const knownFailure = ['NOT_FOUND', 'AMBIGUOUS', 'INVALID', 'ERROR'].includes(loc.status);
         const status = el('strong', states[loc.status] || '尚未获得明确的目录定位结果', summary);
         status.style.color = resolved ? (diagnostics.length ? '#a15c00' : '#16733b') : (knownFailure ? '#b42318' : '#666');
         if (resolved) el('span', diagnostics.length ? ' · 存在 ' + diagnostics.length + ' 条定位诊断信息' : ' · 未发现目录定位异常', summary);
@@ -1678,7 +2449,7 @@ select {
         $('projectSelect').disabled = $('refreshProject').disabled = true;
         try {
             const c = await req('config');
-            const modes = {AUTO:'跟随 JACG 分析范围',CUSTOM:'自定义模块范围',ALL:'全部模块'};
+            const modes = {AUTO: '跟随 JACG 分析范围', CUSTOM: '自定义模块范围', ALL: '全部模块'};
             $('visualSummary').textContent = 'JACG 存储数据库：' + (c.analysisDatabase || '未知') + ' · 业务 SQL 方言：' + c.dialect + ' · SQL 扫描：' + (modes[c.scanMode] || c.scanMode) + (c.scanMode === 'CUSTOM' ? '（' + c.nestedJarPrefix + '）' : '') + ' · 源码配置：' + (c.resourcesMode === 'CUSTOM' ? '手动指定（' + c.resourcesCustom + '）' : '自动定位');
             const loc = c.resourcesLocation || {};
             renderResourceLocation(loc, c.sourceRoot);
@@ -1735,6 +2506,7 @@ select {
 
     $('projectSelect').onchange = loadConfig;
     $('refreshProject').onclick = loadProjects;
+
     function exportState() {
         for (const id of ['svgExport', 'pngExport', 'csvExport', 'evidenceExport', 'jsonExport']) $(id).disabled = !current
     }
@@ -1890,7 +2662,8 @@ select {
     const header = ['项目ID', '项目名称', '分析批次', '目标方法', '查询深度', '查询时间'];
     $('csvExport').onclick = () => {
         if (!current) return;
-        const s = current.impactSummary || {}, rows = [[...header, '方向', '资源类型', '资源名称', '操作', '解析状态', '规则ID', '调用方', '目标方法', '调用编号', '行号', '诊断']];
+        const s = current.impactSummary || {},
+            rows = [[...header, '方向', '资源类型', '资源名称', '操作', '解析状态', '规则ID', '调用方', '目标方法', '调用编号', '行号', '诊断']];
         for (const a of apiEndpoints(s)) rows.push([...prefixRow(), '上游', 'API', a.uri, a.httpMethod, '', '', '', '', '', '', '']);
         for (const t of s.tables || []) for (const op of t.operations || []) rows.push([...prefixRow(), '下游', 'TABLE', t.tableName, op, '', '', '', '', '', '', '']);
         for (const p of s.procedures || []) rows.push([...prefixRow(), '下游', 'PROCEDURE', p, 'CALL', '', '', '', '', '', '', '']);
