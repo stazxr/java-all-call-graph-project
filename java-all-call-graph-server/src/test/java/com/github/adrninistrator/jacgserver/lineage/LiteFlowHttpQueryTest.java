@@ -40,6 +40,7 @@ class LiteFlowHttpQueryTest {
                 throw new AssertionError();
             }, () -> null, e -> {
             });
+            assertEquals("LF05-04B-FIX-v4", field(result, "indexVersion"));
             assertEquals("NATIVE", field(result, "queryMode"));
             assertEquals(config.status.name(), field(result, "status"));
             assertEquals(false, result.get("liteflowEnabled"));
@@ -53,6 +54,7 @@ class LiteFlowHttpQueryTest {
                 throw new AssertionError();
             }, i -> graph(fused), () -> null, e -> {
             });
+            assertEquals("LF05-04B-FIX-v4", field(result, "indexVersion"));
             assertEquals(fused ? "FUSED" : "NATIVE", field(result, "queryMode"));
             assertEquals("PARTIAL", field(result, "status"));
             assertEquals("MEMORY", field(result, "source"));

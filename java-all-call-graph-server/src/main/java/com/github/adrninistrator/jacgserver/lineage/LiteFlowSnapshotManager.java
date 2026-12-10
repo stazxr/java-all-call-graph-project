@@ -9,6 +9,7 @@ import java.util.concurrent.Callable;
  * Single-process publication and bounded, lazy-restored cache.
  */
 final class LiteFlowSnapshotManager {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(LiteFlowSnapshotManager.class);
     private static final long TTL = 15L * 60 * 1000000000L;
     private final LiteFlowIndexRepository repository;
     private final Map<String, Cached> cache = new LinkedHashMap<>(4, .75f, true);
@@ -45,6 +46,11 @@ final class LiteFlowSnapshotManager {
         Optional<LiteFlowIndex> stored = repository.load(project, batch, fingerprint);
         LiteFlowBuildLifecycle.Result result = LiteFlowBuildLifecycle.build(config,
                 () -> stored.isPresent() ? stored.get() : builder.call(), verify);
+        if (!stored.isPresent()) {
+            LOG.info("LiteFlow index build version={} projectId={} execId={} status={} rows={} diagnostics={} millis={}",
+                    LiteFlowIndexVersion.VALUE, project, batch, result.status,
+                    result.index == null ? 0 : result.index.rows.size(), result.diagnostics.size(), result.millis);
+        }
         if (result.index == null) return new Result(result, "NONE");
         verify.call();
         if (!stored.isPresent()) repository.save(project, batch, fingerprint, result.index);

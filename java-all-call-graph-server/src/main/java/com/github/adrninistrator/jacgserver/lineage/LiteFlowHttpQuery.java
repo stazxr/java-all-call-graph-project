@@ -72,7 +72,7 @@ final class LiteFlowHttpQuery {
             result.put("warnings", clean);
         }
         result.put("liteflowEnabled", config.enabled);
-        result.put("liteflow", LineageService.map("status", status, "source", source, "rows", rows,
+        result.put("liteflow", LineageService.map("indexVersion", LiteFlowIndexVersion.VALUE, "status", status, "source", source, "rows", rows,
                 "indexMillis", indexMillis, "queryMode", mode, "projectDiagnostics", projectDiagnostics,
                 "queryDiagnostics", queryDiagnostics, "orchestrationVersion", 1,
                 "orchestration", orchestration));

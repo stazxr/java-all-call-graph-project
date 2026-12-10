@@ -9,6 +9,9 @@ import java.util.*;
 public final class LiteFlowComponentResolver {
     public static final String NODE = "com.yomahub.liteflow.core.NodeComponent";
     public static final String BOOLEAN = "com.yomahub.liteflow.core.NodeBooleanComponent";
+    public static final String SWITCH = "com.yomahub.liteflow.core.NodeSwitchComponent";
+    public static final String FOR = "com.yomahub.liteflow.core.NodeForComponent";
+    public static final String ITERATOR = "com.yomahub.liteflow.core.NodeIteratorComponent";
     private final Map<String, Type> types = new HashMap<>();
     private final Map<String, List<Type>> ids = new HashMap<>();
     private final List<Rule> rules;
@@ -24,6 +27,14 @@ public final class LiteFlowComponentResolver {
                 ids.computeIfAbsent(id, k -> new ArrayList<>()).add(t);
             }
         }
+    }
+
+    /**
+     * Known framework boundaries; business-class metadata is still required.
+     */
+    static boolean isFrameworkBoundary(String name) {
+        return NODE.equals(name) || BOOLEAN.equals(name) || SWITCH.equals(name)
+                || FOR.equals(name) || ITERATOR.equals(name);
     }
 
     public Result resolve(String id) {
@@ -45,10 +56,9 @@ public final class LiteFlowComponentResolver {
         for (Rule r : rules) if (ancestry.contains(r.base)) entries.add(r.signature);
         if (entries.isEmpty()) {
             if (ancestry.contains(BOOLEAN)) entries.add("processBoolean()");
-            else if (ancestry.contains("com.yomahub.liteflow.core.NodeSwitchComponent")) entries.add("processSwitch()");
-            else if (ancestry.contains("com.yomahub.liteflow.core.NodeForComponent")) entries.add("processFor()");
-            else if (ancestry.contains("com.yomahub.liteflow.core.NodeIteratorComponent"))
-                entries.add("processIterator()");
+            else if (ancestry.contains(SWITCH)) entries.add("processSwitch()");
+            else if (ancestry.contains(FOR)) entries.add("processFor()");
+            else if (ancestry.contains(ITERATOR)) entries.add("processIterator()");
             else if (ancestry.contains(NODE)) entries.add("process()");
         }
         if (entries.size() != 1) {

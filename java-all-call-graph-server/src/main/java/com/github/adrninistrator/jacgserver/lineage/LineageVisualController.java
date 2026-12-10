@@ -239,15 +239,11 @@ public class LineageVisualController {
             stage = System.nanoTime();
             String signature = (String) a.get(0).get("signature");
             LiteFlowConfig lfConfig = liteFlowConfigLoader.load(settings(id).getParent().toString());
-            Map<String, Object> result = LiteFlowHttpQuery.run(lfConfig,
-                    () -> ensureLiteFlow(p, lfConfig),
-                    () -> service.query(context, signature, depth),
-                    index -> service.query(context, signature, depth, index),
-                    () -> {
-                        verify(p);
-                        verifyLiteFlowConfig(p, lfConfig);
-                        return null;
-                    }, e -> LOG.warn("LF-05-04 fallback projectId={} execId={}", id, execId, e));
+            Map<String, Object> result = LiteFlowHttpQuery.run(lfConfig, () -> ensureLiteFlow(p, lfConfig), () -> service.query(context, signature, depth), index -> service.query(context, signature, depth, index), () -> {
+                verify(p);
+                verifyLiteFlowConfig(p, lfConfig);
+                return null;
+            }, e -> LOG.warn("LF-05-04 fallback projectId={} execId={}", id, execId, e));
             timing.put("serviceMs", elapsed(stage));
             stage = System.nanoTime();
             verify(p);
@@ -324,7 +320,7 @@ public class LineageVisualController {
 
     private String liteFlowFingerprint(Snapshot p, LiteFlowConfig cfg) {
         // Length-prefix every field; no ambiguous delimiter concatenation.
-        StringBuilder key = new StringBuilder("LF05-04A-v2");
+        StringBuilder key = new StringBuilder(LiteFlowIndexVersion.VALUE);
         for (Object value : Arrays.asList(cfg.fingerprint, p.jar, p.modified, p.size, p.scanMode, p.prefix, p.up, p.down)) {
             String text = String.valueOf(value);
             key.append(':').append(text.length()).append(':').append(text);
@@ -346,12 +342,11 @@ public class LineageVisualController {
 
     private LiteFlowSnapshotManager.Result ensureLiteFlow(Snapshot p, LiteFlowConfig cfg) throws Exception {
         if (!cfg.enabled) return liteFlowSnapshots().ensure(p.id, p.execId, "disabled", cfg, () -> null, () -> null);
-        return liteFlowSnapshots().ensure(p.id, p.execId, liteFlowFingerprint(p, cfg), cfg,
-                () -> collectLiteFlow(p, cfg), () -> {
-                    verify(p);
-                    verifyLiteFlowConfig(p, cfg);
-                    return null;
-                });
+        return liteFlowSnapshots().ensure(p.id, p.execId, liteFlowFingerprint(p, cfg), cfg, () -> collectLiteFlow(p, cfg), () -> {
+            verify(p);
+            verifyLiteFlowConfig(p, cfg);
+            return null;
+        });
     }
 
     @EventListener
@@ -359,11 +354,9 @@ public class LineageVisualController {
         try {
             LiteFlowSnapshotManager.Result managed = ensureLiteFlow(event.projectId, event.execId);
             LiteFlowBuildLifecycle.Result result = managed.build;
-            LOG.info("LF-05-03 projectId={} execId={} status={} source={} rows={} millis={} diagnostics={}",
-                    event.projectId, event.execId, result.status, managed.source,
-                    result.index == null ? 0 : result.index.rows.size(), result.millis, result.diagnostics.size());
-            if (!result.diagnostics.isEmpty()) LOG.warn("LF-05-03 diagnostics projectId={} details={}", event.projectId,
-                    result.diagnostics.subList(0, Math.min(20, result.diagnostics.size())));
+            LOG.info("LF-05-03 projectId={} execId={} status={} source={} rows={} millis={} diagnostics={}", event.projectId, event.execId, result.status, managed.source, result.index == null ? 0 : result.index.rows.size(), result.millis, result.diagnostics.size());
+            if (!result.diagnostics.isEmpty())
+                LOG.warn("LF-05-03 diagnostics projectId={} details={}", event.projectId, result.diagnostics.subList(0, Math.min(20, result.diagnostics.size())));
         } catch (Exception e) {
             LOG.warn("LF-05-03 event failed projectId={} execId={}", event.projectId, event.execId, e);
         }
@@ -373,18 +366,15 @@ public class LineageVisualController {
      * Explicit refresh/restore; ordinary queries share the same snapshot manager.
      */
     @PostMapping("/liteflow-index")
-    public synchronized Map<String, Object> refreshLiteFlowIndex(@RequestParam("projectId") String id,
-                                                                 @RequestParam("execId") String execId) {
+    public synchronized Map<String, Object> refreshLiteFlowIndex(@RequestParam("projectId") String id, @RequestParam("execId") String execId) {
         try {
             expected(id, execId);
             LiteFlowSnapshotManager.Result managed = ensureLiteFlow(id, execId);
             LiteFlowBuildLifecycle.Result r = managed.build;
-            return LineageService.map("status", r.status.name(), "source", managed.source,
-                    "rows", r.index == null ? 0 : r.index.rows.size(), "millis", r.millis, "diagnostics", r.diagnostics);
+            return LineageService.map("indexVersion", LiteFlowIndexVersion.VALUE, "status", r.status.name(), "source", managed.source, "rows", r.index == null ? 0 : r.index.rows.size(), "millis", r.millis, "diagnostics", r.diagnostics);
         } catch (Exception e) {
             LOG.warn("LF-05-03 refresh failed projectId={}", id, e);
-            return LineageService.map("status", "FAILED", "source", "NONE", "rows", 0,
-                    "diagnostics", Collections.singletonList(e.getClass().getSimpleName()));
+            return LineageService.map("indexVersion", LiteFlowIndexVersion.VALUE, "status", "FAILED", "source", "NONE", "rows", 0, "diagnostics", Collections.singletonList(e.getClass().getSimpleName()));
         }
     }
 
@@ -392,11 +382,8 @@ public class LineageVisualController {
         LiteFlowXmlScanner.Result scan = new LiteFlowXmlScanner().scan(p.jar, nestedFilter(p, nestedPaths(p)));
         try (MethodInfoHandler m = new MethodInfoHandler(new LineageEngineAdapter().configuration(p.down))) {
             MethodCallHandler c = new MethodCallHandler(m.getDbOperWrapper());
-            ResourceArgumentResolver a = new ResourceArgumentResolver(c,
-                    new MethodCallInfoHandler(m.getDbOperWrapper()), new MethodArgReturnHandler(m.getDbOperWrapper()));
-            return new LiteFlowJacgIndexCollector(c, m, new ClassInfoHandler(m.getDbOperWrapper()),
-                    new AnnotationHandler(m.getDbOperWrapper()), new JACGExtendsImplHandler(m.getDbOperWrapper()), a)
-                    .collect(scan, cfg.executionRules, cfg.componentRules);
+            ResourceArgumentResolver a = new ResourceArgumentResolver(c, new MethodCallInfoHandler(m.getDbOperWrapper()), new MethodArgReturnHandler(m.getDbOperWrapper()));
+            return new LiteFlowJacgIndexCollector(c, m, new ClassInfoHandler(m.getDbOperWrapper()), new AnnotationHandler(m.getDbOperWrapper()), new JACGExtendsImplHandler(m.getDbOperWrapper()), a).collect(scan, cfg.executionRules, cfg.componentRules);
         }
     }
 
@@ -408,11 +395,9 @@ public class LineageVisualController {
         try {
             Snapshot p = expected(event.projectId, event.execId);
             CachedScan c = scan(p, false);
-            LOG.info("SQL 缓存预热完成: projectId={}, execId={}, scanMillis={}",
-                    event.projectId, event.execId, c.millis);
+            LOG.info("SQL 缓存预热完成: projectId={}, execId={}, scanMillis={}", event.projectId, event.execId, c.millis);
         } catch (Exception e) {
-            LOG.warn("SQL 缓存预热未完成，可手动扫描: projectId={}, execId={}",
-                    event.projectId, event.execId, e);
+            LOG.warn("SQL 缓存预热未完成，可手动扫描: projectId={}, execId={}", event.projectId, event.execId, e);
         }
     }
 
@@ -433,10 +418,7 @@ public class LineageVisualController {
     }
 
     private Map<String, Object> scanResponse(Snapshot p, CachedScan c) {
-        return LineageService.map("available", true, "projectId", p.id, "analysisExecId", p.execId,
-                "serviceName", p.name, "sqlDialect", p.dialect, "scanMode", p.scanMode,
-                "sqlScan", c.report, "nestedScanDetails", c.scan.nestedScanDetails,
-                "nativeNestedPaths", c.paths, "sqlScanTime", c.time, "sqlScanMillis", c.millis);
+        return LineageService.map("available", true, "projectId", p.id, "analysisExecId", p.execId, "serviceName", p.name, "sqlDialect", p.dialect, "scanMode", p.scanMode, "sqlScan", c.report, "nestedScanDetails", c.scan.nestedScanDetails, "nativeNestedPaths", c.paths, "sqlScanTime", c.time, "sqlScanMillis", c.millis);
     }
 
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class, IOException.class})

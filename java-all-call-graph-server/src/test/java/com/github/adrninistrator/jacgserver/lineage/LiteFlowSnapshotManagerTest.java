@@ -17,6 +17,31 @@ class LiteFlowSnapshotManagerTest {
     Path dir;
 
     @Test
+    void versionUpgradeRebuildsInsteadOfRestoringOldDiagnostics() throws Exception {
+        LiteFlowConfig cfg = new LiteFlowConfigLoader().parse("{\"version\":1,\"enabled\":true}");
+        JdbcDataSource ds = new JdbcDataSource();
+        ds.setURL("jdbc:h2:mem:lf54fix_" + UUID.randomUUID() + ";DB_CLOSE_DELAY=-1");
+        LiteFlowIndexRepository repo = new LiteFlowIndexRepository(ds);
+        LiteFlowIndex.Row entry = new LiteFlowIndex.Row(LiteFlowIndex.Kind.ENTRY, "methodHash:a", "chain:a", "evidence");
+        LiteFlowIndex old = new LiteFlowIndex(Arrays.asList(entry, new LiteFlowIndex.Row(
+                LiteFlowIndex.Kind.DIAGNOSTIC, "a", "b", "CLASS_METADATA_MISSING: " + LiteFlowComponentResolver.FOR)));
+        LiteFlowIndex fresh = new LiteFlowIndex(Collections.singletonList(entry));
+        LiteFlowSnapshotManager manager = new LiteFlowSnapshotManager(repo);
+        assertEquals("BUILD", manager.ensure("p", "b", "LF05-04B-v3", cfg, () -> old, () -> null).source);
+        LiteFlowSnapshotManager restarted = new LiteFlowSnapshotManager(new LiteFlowIndexRepository(ds));
+        LiteFlowSnapshotManager.Result result = restarted.ensure("p", "b", LiteFlowIndexVersion.VALUE, cfg, () -> fresh, () -> null);
+        assertEquals("BUILD", result.source);
+        assertTrue(result.build.diagnostics.isEmpty());
+        assertFalse(repo.load("p", "b", "LF05-04B-v3").isPresent());
+        assertEquals("MEMORY", restarted.ensure("p", "b", LiteFlowIndexVersion.VALUE, cfg, () -> {
+            throw new AssertionError();
+        }, () -> null).source);
+        assertEquals("DATABASE", new LiteFlowSnapshotManager(new LiteFlowIndexRepository(ds)).ensure("p", "b", LiteFlowIndexVersion.VALUE, cfg, () -> {
+            throw new AssertionError();
+        }, () -> null).source);
+    }
+
+    @Test
     void buildRestoreInvalidateAndDelete() throws Exception {
         Files.write(dir.resolve("lineage-liteflow.json"), "{\"version\":1,\"enabled\":true}".getBytes(StandardCharsets.UTF_8));
         LiteFlowConfig cfg = new LiteFlowConfigLoader().load(dir.toString());
