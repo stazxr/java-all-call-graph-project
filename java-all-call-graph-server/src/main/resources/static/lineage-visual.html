@@ -893,6 +893,48 @@ select {
 #liteflowPanel .lf-diagram:fullscreen .lf-diagram-viewport {
     height: calc(100vh - 70px)
 }
+
+.lf-link-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0
+}
+
+.lf-link-controls button, .lf-link-controls select {
+    margin: 3px;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere
+}
+
+.lf-reverse-row {
+    padding: 7px 0;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-wrap: anywhere
+}
+
+.lf-reverse-row strong {
+    display: block
+}
+
+.lf-reverse-row button {
+    background: #edf4fa;
+    color: #195b9e;
+    border: 1px solid #c6d8e9;
+    margin: 3px;
+    white-space: normal
+}
+
+.lf-reverse-row pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere
+}
+
+.lf-diagram, #viewport {
+    scroll-margin-top: 16px
+}
 </style>
 <link rel="stylesheet" href="css/lineage-density.css?v=0505-compact">
 <header><span>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></span><label class="density-control">显示密度
@@ -1009,8 +1051,9 @@ select {
     </section>
 </main>
 <script src="js/lineage-density.js?v=0505-compact"></script>
-<script src="js/liteflow-diagram.js?v=0505-ui02-fix2"></script>
-<script src="js/liteflow-view.js?v=0505-ui02"></script>
+<script src="js/liteflow-diagram.js?v=0505-link"></script>
+<script src="js/liteflow-link.js?v=0505-link"></script>
+<script src="js/liteflow-view.js?v=0505-link"></script>
 <script>
     const $ = id => document.getElementById(id), api = 'api/v1/lineage-visual/';
     let zoom = 1, baseW = 0, baseH = 0;
@@ -1036,11 +1079,101 @@ select {
         return r.json()
     }
 
-    let current = null, meta = null;
+    let current = null, meta = null, lfLinks = null, visibleNodes = new Map();
+
+    function linkButton(parent, label, fn) {
+        const b = el('button', label, parent);
+        b.type = 'button';
+        b.onclick = fn;
+        return b;
+    }
+
+    function locateLink(id, view) {
+        view(false);
+        $('direction').value = 'all';
+        $('simple').checked = false;
+        draw(current);
+        const n = visibleNodes.get(id);
+        if (!n) {
+            el('p', '该节点未进入当前有效血缘图（可能无资源关联）。', $('detail'));
+            $('detail').scrollIntoView({block: 'start'});
+            return;
+        }
+        detail(n);
+        highlight(id);
+        const viewport = $('viewport');
+        viewport.scrollIntoView({block: 'start', behavior: 'smooth'});
+        const target = [...$('graph').querySelectorAll('[data-node]')].find(e => e.getAttribute('data-node') === id);
+        if (target) {
+            const a = target.getBoundingClientRect(), v = viewport.getBoundingClientRect();
+            viewport.scrollLeft += a.left + a.width / 2 - v.left - v.width / 2;
+            viewport.scrollTop += a.top + a.height / 2 - v.top - v.height / 2;
+        }
+    }
+
+    function createLinks(r) {
+        const model = LiteFlowLink.build(r);
+        return {
+            model, component(n, p, view, chainId) {
+                const records = LiteFlowLink.rank(model.targets.get(n.target) || [], chainId);
+                if (!records.length) {
+                    el('p', '当前查询未找到对应血缘节点。', p);
+                    return;
+                }
+                const controls = el('div', '', p);
+                controls.className = 'lf-link-controls';
+                let selected = records[0];
+                const actions = el('div', '', controls);
+
+                function renderActions() {
+                    actions.replaceChildren();
+                    linkButton(actions, '定位组件血缘', () => locateLink(selected.id, view));
+                    const methods = new Map();
+                    for (const e of selected.entries) {
+                        if (!methods.has(e.method)) methods.set(e.method, []);
+                        methods.get(e.method).push(e);
+                    }
+                    for (const [method, entries] of methods) {
+                        const label = method.split(':')[0].split('.').pop() + '.' + method.split(':').slice(1).join(':');
+                        if (entries.length === 1) {
+                            const b = linkButton(actions, '定位 ' + label, () => locateLink(entries[0].id, view));
+                            b.title = method;
+                        } else {
+                            const choice = el('select', '', actions);
+                            for (const e of entries) {
+                                const o = el('option', e.id, choice);
+                                o.value = e.id;
+                            }
+                            linkButton(actions, '定位 ' + label, () => locateLink(choice.value, view)).title = method;
+                        }
+                    }
+                }
+
+                if (records.length > 1) {
+                    const label = el('label', '关联 ' + records.length + ' 个血缘实例：', controls);
+                    const choice = el('select', '', label);
+                    records.forEach((t, i) => {
+                        const o = el('option', (t.chainIds.join(' / ') || '未知流程') + ' · ' + t.id, choice);
+                        o.value = String(i);
+                    });
+                    choice.onchange = () => {
+                        selected = records[Number(choice.value)];
+                        renderActions();
+                    };
+                }
+                renderActions();
+                const resources = [...new Set(records.flatMap(t => t.resources))];
+                el('p', '当前查询范围内的静态下游资源（所有关联实例，非实际执行记录）：' + (resources.join('；') || '未发现已解析资源'), p);
+            }
+        };
+    }
+
 
     function clear() {
         current = null;
         meta = null;
+        lfLinks = null;
+        visibleNodes = new Map();
         if (window.LiteFlowView) LiteFlowView.render($('liteflowPanel'), null);
         baseW = baseH = 0;
         exportState();
@@ -1590,6 +1723,8 @@ select {
         const p = $('detail');
         p.replaceChildren();
         const kind = nodeKind(n);
+        const matches = lfLinks?.model.reverse(n.id) || [];
+
         const full = n.method || n.label;
         const shortMethod = kind === 'METHOD' && full.includes(':') ? full.split(':')[0].split('.').pop() + '.' + full.split(':')[1].split('(')[0] : full;
         const heading = el('h2', shortMethod, p);
@@ -1601,6 +1736,28 @@ select {
         if (kind !== 'FEIGN') {
             const category = el('p', palette[kind][0], p);
             dot(category, kind);
+        }
+        if (matches.length && lfLinks.openOccurrence) {
+            const section = el('details', '', p);
+            section.open = true;
+            const groups = new Map();
+            for (const o of matches) {
+                if (!groups.has(o.chainId)) groups.set(o.chainId, []);
+                groups.get(o.chainId).push(o);
+            }
+            el('summary', '关联 LiteFlow 编排（' + groups.size + '个流程，' + matches.length + '处引用）', section);
+            for (const [chain, items] of groups) {
+                const row = el('div', '', section);
+                row.className = 'lf-reverse-row';
+                el('strong', chain, row);
+                for (const o of items) {
+                    const b = linkButton(row, LiteFlowLink.positionLabel(o.position) + ' →', () => lfLinks.openOccurrence(o));
+                    b.title = o.position;
+                }
+                const raw = el('details', '', row);
+                el('summary', '技术路径', raw);
+                for (const o of items) el('div', o.position, raw);
+            }
         }
         if (n.incoming?.length) {
             const groups = groupIncoming(n.incoming);
@@ -2006,6 +2163,7 @@ select {
 
     function render(r) {
         current = r;
+        lfLinks = window.LiteFlowLink ? createLinks(r) : null;
         meta = {
             projectId: r.projectId,
             projectName: $("projectSelect").selectedOptions[0]?.textContent,
@@ -2018,7 +2176,7 @@ select {
         draw(r);
         if (window.LiteFlowView) {
             try {
-                LiteFlowView.render($('liteflowPanel'), r);
+                LiteFlowView.render($('liteflowPanel'), r, lfLinks);
             } catch (e) {
                 $('liteflowPanel').replaceChildren();
                 $('liteflowPanel').hidden = true;
@@ -2285,6 +2443,7 @@ select {
                 }
             }
         }
+        visibleNodes = nodes;
         if (nodes.has(root)) detail(nodes.get(root));
         if (nodes.size === 1) el('p', '当前查询范围内未发现可展示的API 或下游数据库资源。', $('detail'));
         $('viewport').scrollTop = 0;
@@ -2325,25 +2484,32 @@ select {
         // Prefer impactSummary.middleware (the canonical summary), with top-level fallback.
         const summaryMiddleware = s.middleware || r.middleware || {};
         const summaryMiddlewareEvidence = Array.isArray(summaryMiddleware.evidence) ? summaryMiddleware.evidence : [];
+        const resourceGroups = new Map();
         for (const item of summaryMiddlewareEvidence) {
-            const ev = item?.detail || item || {};
-            const type = ev.resourceType;
+            const ev = item?.detail || item || {}, type = ev.resourceType;
             if (!['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'].includes(type)) continue;
-            const fm = ev.feignMetadata || {};
-            const name = ev.resourceName ||
-
-                (['CRS', 'TDMQ', 'JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
-            const operation = ev.operation || '操作未解析';
-            const status = ev.resourceResolveStatus || '解析状态未知';
+            const name = ev.resourceName || (['CRS', 'TDMQ', 'JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+            const key = JSON.stringify([type, name]);
+            if (!resourceGroups.has(key)) resourceGroups.set(key, {type, name, items: []});
+            resourceGroups.get(key).items.push({item, ev});
+        }
+        for (const {type, name, items} of resourceGroups.values()) {
             const tr = el('tr', '', table);
             dot(el('td', type === 'JVM_CACHE' ? 'JVM 缓存' : type, tr), type);
-            el('td', name, tr);
-            const cell = el('td', operation + ' / ' + status, tr);
-            const issue = evidenceState(ev);
-            if (issue) {
-                cell.style.color = palette[issue][1];
-                cell.style.background = palette[issue][2];
-                cell.textContent += ' · ' + palette[issue][0];
+            const cell = el('td', name, tr);
+            const status = el('td', [...new Set(items.map(({ev}) => (ev.operation || '操作未解析') + ' / ' + (ev.resourceResolveStatus || '解析状态未知')))].join('；'), tr);
+            for (const issue of new Set(items.map(({ev}) => evidenceState(ev)).filter(Boolean))) status.textContent += ' · ' + palette[issue][0];
+            const d = el('details', '', cell);
+            el('summary', '查看 ' + items.length + ' 条原始资源记录（同名展示组）', d);
+            for (const {item, ev} of items) {
+                const row = el('div', '', d);
+                row.className = 'lf-reverse-row';
+                el('strong', (ev.operation || '未知操作') + ' / ' + (ev.resourceResolveStatus || '未知状态'), row);
+                el('div', ev.evidence?.calleeMethod || ev.ruleId || '实现未解析', row);
+                el('div', ev.evidence?.callerMethod || '调用方法未解析', row);
+                const raw = el('details', '', row);
+                el('summary', '原始证据', raw);
+                el('pre', JSON.stringify(item, null, 2), raw);
             }
         }
         if (!table.querySelector('tr:nth-child(2)')) {

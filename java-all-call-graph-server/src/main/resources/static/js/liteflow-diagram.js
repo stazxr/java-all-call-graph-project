@@ -192,7 +192,7 @@
             'aria-label': '静态流程编排图'
         });
         viewport.append(svg);
-        let scale = 1;
+        let scale = 1, selectedGroup = null;
 
         function resize() {
             svg.style.marginLeft = 'auto';
@@ -367,7 +367,7 @@
                 group.style.cursor = 'pointer';
                 group.onclick = () => {
                     detail.textContent = [name, n.position, n.role, n.target, ...b.meta.map(m => m.value + ': ' + a(m.children).map(c => c.value).join(','))].filter(Boolean).join(' | ');
-                    if (sub) options.openChain?.(n.target);
+                    if (sub) options.openChain?.(n.target); else if (n.referenceKind === 'COMPONENT_REF') options.selectComponent?.(n, detail);
                 };
                 group.onkeydown = e => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -375,6 +375,11 @@
                         group.onclick();
                     }
                 };
+            }
+            if (options.selectedPosition != null && n.position === options.selectedPosition) {
+                selectedGroup = group;
+                group.firstChild.setAttribute('stroke', '#d97706');
+                group.firstChild.setAttribute('stroke-width', '3');
             }
             svg.append(group);
         }
@@ -420,6 +425,12 @@
         };
         resize();
         fit();
+        if (selectedGroup) {
+            selectedGroup.onclick?.();
+            const a = selectedGroup.getBoundingClientRect(), v = viewport.getBoundingClientRect();
+            viewport.scrollLeft += (a.left + a.width / 2) - (v.left + v.width / 2);
+            viewport.scrollTop += (a.top + a.height / 2) - (v.top + v.height / 2);
+        }
         return model;
     }
 

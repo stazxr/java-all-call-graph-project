@@ -33,7 +33,7 @@
         BREAK_CONDITION: '退出条件'
     };
 
-    function render(panel, result) {
+    function render(panel, result, links) {
         panel.replaceChildren();
         const tabs = document.getElementById && document.getElementById("lfTabs");
         const workspace = document.getElementById && document.getElementById("lfGraphWorkspace");
@@ -135,6 +135,18 @@
         }
         const body = add(panel, 'div', '', 'lf-chain');
         const history = [];
+        let selectedPosition = null;
+        if (links) links.openOccurrence = o => {
+            const i = chains.findIndex(c => c.chainId === o.chainId);
+            if (i < 0) return;
+            history.length = 0;
+            chooser.value = String(i);
+            selectedPosition = o.position;
+            view(true);
+            show();
+            const graph = body.querySelector('.lf-diagram, .lf-canvas');
+            graph?.scrollIntoView({block: "start", behavior: "smooth"});
+        };
 
         function show() {
             body.replaceChildren();
@@ -160,10 +172,15 @@
                 const graph = add(body, 'div', '', 'lf-diagram');
                 try {
                     global.LiteFlowDiagram.render(graph, chain.root, {
-                        labels, roles, openChain: target => {
+                        labels,
+                        roles,
+                        selectedPosition,
+                        selectComponent: (n, detail) => links?.component(n, detail, view, chain.chainId),
+                        openChain: target => {
                             const i = chains.findIndex(c => 'chain:' + c.chainId === target);
                             if (i >= 0) {
                                 history.push(chooser.value);
+                                selectedPosition = null;
                                 chooser.value = String(i);
                                 show();
                             }
@@ -197,6 +214,7 @@
                         b.type = 'button';
                         b.onclick = () => {
                             history.push(chooser.value);
+                            selectedPosition = null;
                             chooser.value = String(i);
                             show();
                         };
@@ -219,6 +237,7 @@
 
         chooser.onchange = () => {
             history.length = 0;
+            selectedPosition = null;
             show();
         };
         show();
