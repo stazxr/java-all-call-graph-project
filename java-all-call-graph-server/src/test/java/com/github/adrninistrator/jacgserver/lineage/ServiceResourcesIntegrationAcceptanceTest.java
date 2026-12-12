@@ -108,8 +108,8 @@ public class ServiceResourcesIntegrationAcceptanceTest {
         assertEquals(hit ? "INVOLVED" : "NOT_DETECTED", m.at("/involvement/FEIGN").asText(), m.toString());
         assertEquals(hit ? 1 : 0, e.size());
         // Integration mode supplies project A's resource-rule configuration.
-        // TDMQ detector is therefore configured; no TDMQ call in these cases means NOT_DETECTED.
-        assertEquals("NOT_DETECTED", m.at("/involvement/TDMQ").asText());
+        // MQ detector is therefore configured; no MQ call in these cases means NOT_DETECTED.
+        assertEquals("NOT_DETECTED", m.at("/involvement/MQ").asText());
         if (hit) {
             JsonNode d = e.get(0).path("detail");
             assertEquals(i == 4 ? "UNRESOLVED" : "RESOLVED", d.path("resourceResolveStatus").asText());

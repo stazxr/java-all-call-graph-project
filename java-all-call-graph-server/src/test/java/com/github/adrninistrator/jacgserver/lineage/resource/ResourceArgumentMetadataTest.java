@@ -44,9 +44,9 @@ class ResourceArgumentMetadataTest {
     private WriteDbData4MethodCallInfo type(int seq) { return row(1,seq,"t","","java.lang.String"); }
     private WriteDbData4MethodCallInfo value(int seq, String value) { return row(1,seq,"v","java.lang.String",value); }
     private ResourceEvidence evidence(ResourceArgumentResolver.Resolution r) {
-        ResourceRule rule = new ResourceRule("redis-ValueOperations-set", ResourceType.CRS, OWNER, "set", METHOD, "WRITE", 1);
+        ResourceRule rule = new ResourceRule("redis-ValueOperations-set", ResourceType.REDIS, OWNER, "set", METHOD, "WRITE", 1);
         ResourceCall c = new ResourceCall(ResourceCall.Direction.DOWNSTREAM,"demo.lineage.service.RedisScenarioService:stringReadWrite(demo.lineage.interfaces.enterprise.RedisBo)",METHOD,1470,106,Arrays.asList(383,1470));
-        return new RuleResourceDetector(ResourceType.CRS,Collections.singletonList(rule),(a,b)->r).detect(c).get(0);
+        return new RuleResourceDetector(ResourceType.REDIS,Collections.singletonList(rule),(a,b)->r).detect(c).get(0);
     }
     @Test void actualRedisRows() {
         ResourceArgumentResolver.Resolution r = resolve(row(0,0,"mcrci","","1468"),type(0),value(0,"redis:string"),row(2,0,"t","","java.lang.String"),row(2,0,"mcrci","","1469"));
@@ -107,9 +107,9 @@ class ResourceArgumentMetadataTest {
     @Test void batchKeyNotExpanded() {
         for (String method : Arrays.asList("multiGet", "multiSet")) {
             String signature = OWNER + ":" + method + (method.equals("multiGet") ? "(java.util.Collection)" : "(java.util.Map)");
-            ResourceRule rule = new ResourceRule("batch", ResourceType.CRS, OWNER, method, signature, "CUSTOM", 1);
+            ResourceRule rule = new ResourceRule("batch", ResourceType.REDIS, OWNER, method, signature, "CUSTOM", 1);
             ResourceCall c = new ResourceCall(ResourceCall.Direction.DOWNSTREAM, "caller", signature, 1414, 45, Collections.singletonList(1414));
-            List<ResourceEvidence> result = new RuleResourceDetector(ResourceType.CRS, Collections.singletonList(rule), (a,b) -> { throw new AssertionError("Batch must not expand"); }).detect(c);
+            List<ResourceEvidence> result = new RuleResourceDetector(ResourceType.REDIS, Collections.singletonList(rule), (a,b) -> { throw new AssertionError("Batch must not expand"); }).detect(c);
             assertEquals(1, result.size());
             assertEquals(ResourceEvidence.ResolveStatus.PARTIAL, result.get(0).resourceResolveStatus);
             assertNull(result.get(0).resourceName);
@@ -176,12 +176,12 @@ class ResourceArgumentMetadataTest {
     }
     @Test void tdmqPartialOnlyForKnownSources() {
         String owner = "example.Sender", signature = owner + ":send(java.lang.String)";
-        ResourceRule rule = new ResourceRule("topic",ResourceType.TDMQ,owner,"send",signature,"customSend",1);
+        ResourceRule rule = new ResourceRule("topic",ResourceType.MQ,owner,"send",signature,"customSend",1);
         ResourceCall c = new ResourceCall(ResourceCall.Direction.DOWNSTREAM,"caller",signature,1,1,Collections.singletonList(1));
         for (String warning : Arrays.asList("DYNAMIC_KEY_SOURCE:example.Message:getTopicName()", "STRING_BUILDER_KEY_SOURCE:java.lang.StringBuilder:toString()", "ROOT_ARG_UNRESOLVED:1", "SOURCE_LIMIT")) {
             ResourceArgumentResolver.Resolution r = new ResourceArgumentResolver.Resolution();
             r.warnings.add(warning);
-            ResourceEvidence e = new RuleResourceDetector(ResourceType.TDMQ,Collections.singletonList(rule),(a,b)->r).detect(c).get(0);
+            ResourceEvidence e = new RuleResourceDetector(ResourceType.MQ,Collections.singletonList(rule),(a,b)->r).detect(c).get(0);
             assertEquals(warning.equals("SOURCE_LIMIT") ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.PARTIAL,e.resourceResolveStatus);
             assertNull(e.resourceName);
             assertEquals("customSend",e.operation);

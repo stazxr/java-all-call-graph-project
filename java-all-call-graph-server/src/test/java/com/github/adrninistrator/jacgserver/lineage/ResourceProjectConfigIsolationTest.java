@@ -24,7 +24,7 @@ class ResourceProjectConfigIsolationTest {
     }
 
     private void write(Path p, String id) throws Exception {
-        String json = "{\"version\":\"1\",\"rules\":[{\"id\":\"" + id + "\",\"type\":\"TDMQ\",\"owner\":\"demo.Client\",\"method\":\"send\",\"operation\":\"SEND\"}]}";
+        String json = "{\"version\":\"1\",\"rules\":[{\"id\":\"" + id + "\",\"type\":\"MQ\",\"owner\":\"demo.Client\",\"method\":\"send\",\"operation\":\"SEND\"}]}";
         Files.write(p.resolve(ResourceRuleConfigLoader.FILE_NAME), json.getBytes(StandardCharsets.UTF_8));
     }
 

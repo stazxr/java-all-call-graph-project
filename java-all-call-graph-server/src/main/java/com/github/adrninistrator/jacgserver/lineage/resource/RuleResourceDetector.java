@@ -18,7 +18,7 @@ public final class RuleResourceDetector implements ResourceDetector {
         this.type = Objects.requireNonNull(type);
         this.resolver = resolver;
         Set<String> ids = new HashSet<>();
-        if (rules == null || rules.isEmpty()) throw new IllegalArgumentException("Empty rules");
+        if (rules == null) throw new IllegalArgumentException("Null rules");
         for (ResourceRule r : rules)
             if (r.type != type || !ids.add(r.id)) throw new IllegalArgumentException("Invalid or duplicate rule");
         this.rules = Collections.unmodifiableList(new ArrayList<>(rules));
@@ -38,11 +38,11 @@ public final class RuleResourceDetector implements ResourceDetector {
             if (r.matches(c)) {
                 Set<String> names = new LinkedHashSet<>();
                 List<String> warnings = new ArrayList<>();
-                boolean bound = type == ResourceType.CRS && r.resourceArg == null
+                boolean bound = type == ResourceType.REDIS && r.resourceArg == null
                         && "org.springframework.data.redis.core.BoundValueOperations".equals(r.owner)
                         && ("set".equals(r.method) || "get".equals(r.method));
                 if (r.resourceArg == null && !bound) warnings.add("RESOURCE_ARGUMENT_NOT_CONFIGURED");
-                else if (type == ResourceType.CRS && Integer.valueOf(1).equals(r.resourceArg)
+                else if (type == ResourceType.REDIS && Integer.valueOf(1).equals(r.resourceArg)
                         && ("org.springframework.data.redis.core.ValueOperations:multiGet(java.util.Collection)".equals(c.calleeMethod)
                         || "org.springframework.data.redis.core.ValueOperations:multiSet(java.util.Map)".equals(c.calleeMethod))) {
                     warnings.add("BATCH_KEY_NOT_EXPANDED:" + c.calleeMethod);
@@ -69,8 +69,8 @@ public final class RuleResourceDetector implements ResourceDetector {
                 } else {
                     if (names.size() > 1) warnings.add("MULTIPLE_RESOURCE_NAME_CANDIDATES");
                     if (names.isEmpty() && warnings.isEmpty()) warnings.add("RESOURCE_NAME_UNRESOLVED");
-                    out.add(new ResourceEvidence(type, null, r.operation, r.method, r.id, (type == ResourceType.CRS || type == ResourceType.TDMQ) && names.isEmpty() && !warnings.isEmpty()
-                            && warnings.stream().allMatch(w -> w.startsWith("ROOT_ARG_UNRESOLVED:") || w.startsWith("DYNAMIC_KEY_SOURCE:") || (type == ResourceType.CRS && w.startsWith("BATCH_KEY_NOT_EXPANDED:")) || w.startsWith("STRING_BUILDER_KEY_SOURCE:"))
+                    out.add(new ResourceEvidence(type, null, r.operation, r.method, r.id, names.isEmpty() && !warnings.isEmpty()
+                            && warnings.stream().allMatch(w -> w.startsWith("ROOT_ARG_UNRESOLVED:") || w.startsWith("DYNAMIC_KEY_SOURCE:") || (type == ResourceType.REDIS && w.startsWith("BATCH_KEY_NOT_EXPANDED:")) || w.startsWith("STRING_BUILDER_KEY_SOURCE:"))
                             ? ResourceEvidence.ResolveStatus.PARTIAL : ResourceEvidence.ResolveStatus.UNRESOLVED, c, warnings, null, r));
                 }
             }

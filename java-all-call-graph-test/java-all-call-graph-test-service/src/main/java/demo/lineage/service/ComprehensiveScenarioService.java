@@ -155,6 +155,7 @@ public class ComprehensiveScenarioService {
         redis.zsetOps(redisBo(r));
         redis.boundKey(redisBo(r));
         crs.crsDelete("mix:order");
+        new DemoFtpClient().upload("/demo/orders.csv");
     }
 
     private CacheBo cacheBo(Request<OrderBo> r) {

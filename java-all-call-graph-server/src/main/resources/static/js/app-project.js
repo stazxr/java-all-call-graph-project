@@ -847,9 +847,11 @@ function defaultResourceRulesJson() {
 
 function renderResourceRulesEditor() {
     return `<div class="config-file-info">配置文件：lineage-resource-rules.json</div>
-        <p>仅对当前项目生效。type 为 TDMQ / CRS；owner 为完整类名，method 为方法名；signature 可选，resourceArg 从 1 开始。示例须按实际 SDK 调整。</p>
-        <button class="btn btn-secondary" onclick="loadResourceRulesExample('CRS')">CRS 示例</button>
-        <button class="btn btn-secondary" onclick="loadResourceRulesExample('TDMQ')">TDMQ 示例</button>
+        <p>仅对当前项目生效。type 为 MQ / REDIS / FTP / JVM_CACHE；仅识别已配置规则；owner 为完整类名，method 为方法名；signature 可选，resourceArg 从 1 开始。示例须按实际 SDK 调整。</p>
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('FTP')">FTP 示例</button>
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('JVM_CACHE')">JVM_CACHE 示例</button>
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('REDIS')">REDIS 示例</button>
+        <button class="btn btn-secondary" onclick="loadResourceRulesExample('MQ')">MQ 示例</button>
         <button class="btn btn-secondary" onclick="loadResourceRulesExample('HELP')">字段说明</button>
         <button class="btn btn-secondary" onclick="formatResourceRules()">格式化 / 检查 JSON</button>
         <button class="btn btn-secondary" onclick="resetResourceRules()">恢复默认</button>
@@ -859,11 +861,11 @@ function renderResourceRulesEditor() {
 
 function loadResourceRulesExample(type) {
     const help = type === 'HELP';
-    const crs = type === 'CRS';
-    const rules = crs ? [
+    const crs = type === 'REDIS';
+    const rules = type === 'FTP' || type === 'JVM_CACHE' ? [{id: type.toLowerCase()+'-example', type, owner: type === 'FTP' ? 'com.example.FtpClient' : 'com.example.LocalCache', method: type === 'FTP' ? 'upload' : 'get', operation: type === 'FTP' ? 'UPLOAD' : 'READ', resourceArg: 1}] : crs ? [
         {
             id: 'redis-value-get',
-            type: 'CRS',
+            type: 'REDIS',
             owner: 'org.springframework.data.redis.core.ValueOperations',
             method: 'get',
             signature: 'org.springframework.data.redis.core.ValueOperations:get(java.lang.Object)',
@@ -872,7 +874,7 @@ function loadResourceRulesExample(type) {
         },
         {
             id: 'redis-value-set',
-            type: 'CRS',
+            type: 'REDIS',
             owner: 'org.springframework.data.redis.core.ValueOperations',
             method: 'set',
             signature: 'org.springframework.data.redis.core.ValueOperations:set(java.lang.Object,java.lang.Object)',
@@ -882,7 +884,7 @@ function loadResourceRulesExample(type) {
     ] : [
         {
             id: 'tdmq-send',
-            type: 'TDMQ',
+            type: 'MQ',
             owner: 'com.company.tdmq.TdmqTransportSender',
             method: 'syncSendMsg',
             signature: 'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String)',
@@ -891,7 +893,7 @@ function loadResourceRulesExample(type) {
         },
         {
             id: 'tdmq-send-trace',
-            type: 'TDMQ',
+            type: 'MQ',
             owner: 'com.company.tdmq.TdmqTransportSender',
             method: 'syncSendMsg',
             signature: 'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String,java.lang.String)',
@@ -906,7 +908,7 @@ function loadResourceRulesExample(type) {
         version: '1',
         rules: rules
     }, null, 2);
-    document.getElementById('resourceRulesExampleNote').textContent = crs ? 'Spring Data Redis 示例：get(key) 和 set(key, value) 的 Key 均为第 1 个参数。请核对实际依赖签名。' : '示意 SDK：syncSendMsg(payload, topic, tag) 的 Topic 为第 2 个参数；syncSendMsg(payload, traceId, topic, tag) 为第 3 个参数。必须替换为真实 SDK 类名、签名及参数位置。';
+    document.getElementById('resourceRulesExampleNote').textContent = ['FTP','JVM_CACHE'].includes(type) ? '示例仅供参考，请替换实际类名、方法及参数位置。' : crs ? 'Spring Data Redis 示例：get(key) 和 set(key, value) 的 Key 均为第 1 个参数。请核对实际依赖签名。' : '示意 SDK：syncSendMsg(payload, topic, tag) 的 Topic 为第 2 个参数；syncSendMsg(payload, traceId, topic, tag) 为第 3 个参数。必须替换为真实 SDK 类名、签名及参数位置。';
     modal.showModal();
 }
 

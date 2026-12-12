@@ -59,7 +59,7 @@ class ResourceRuleConfigFailureIsolationTest {
         assertTrue(diagnostics.stream().anyMatch(x -> x.startsWith("RESOURCE_RULE_CONFIG_ERROR:")));
 
         // Mirrors the production integration boundary: built-in detectors are
-        // registered independently; an invalid custom config contributes no TDMQ/CRS detector.
+        // registered independently; an invalid custom config contributes no MQ/REDIS detector.
         ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(
                 detector(ResourceType.FEIGN, "feign"),
                 detector(ResourceType.JVM_CACHE, "jvm-cache")
@@ -72,7 +72,7 @@ class ResourceRuleConfigFailureIsolationTest {
         assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED, result.involvement.get(ResourceType.FEIGN));
         assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED, result.involvement.get(ResourceType.JVM_CACHE));
         assertEquals(2, result.evidence.size());
-        assertEquals("UNKNOWN", result.involvement.get(ResourceType.TDMQ).name());
-        assertEquals("UNKNOWN", result.involvement.get(ResourceType.CRS).name());
+        assertEquals("UNKNOWN", result.involvement.get(ResourceType.MQ).name());
+        assertEquals("UNKNOWN", result.involvement.get(ResourceType.REDIS).name());
     }
 }

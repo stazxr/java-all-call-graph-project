@@ -38,7 +38,7 @@ final class ResourceLineageIntegration {
         List<String> diagnostics = new ArrayList<>();
         List<Map<String, Object>> evidence = new ArrayList<>();
         Map<ResourceType, ResourceDetectorRegistry.Involvement> states = new EnumMap<>(ResourceType.class);
-        for (ResourceType t : Arrays.asList(ResourceType.FEIGN, ResourceType.JVM_CACHE, ResourceType.TDMQ, ResourceType.CRS))
+        for (ResourceType t : Arrays.asList(ResourceType.FEIGN, ResourceType.JVM_CACHE, ResourceType.MQ, ResourceType.REDIS, ResourceType.FTP))
             states.put(t, ResourceDetectorRegistry.Involvement.UNKNOWN);
         Map<Object, Map<String, Object>> byId = new HashMap<>(), incoming = new HashMap<>();
         Map<Object, NativeResourceContext> paths = new HashMap<>();
@@ -55,7 +55,7 @@ final class ResourceLineageIntegration {
                     throw new IllegalStateException("Multiple incoming edges");
             QueryLookupCache<Integer, WriteDbData4MethodCall> cache = new QueryLookupCache<>();
             QueryLookupCache<String, List<WriteDbData4MethodCall>> outgoingCache = new QueryLookupCache<>();
-            QueryLookupCache<Integer, List<WriteDbData4MethodCallInfo>> callInfoCache = new QueryLookupCache<>();
+
             Map<Object, Set<Integer>> seenCalls = new HashMap<>();
             Object depthValue = result.get("maxDepth");
             if (!(depthValue instanceof Integer) || (Integer) depthValue < 1)
@@ -155,40 +155,6 @@ final class ResourceLineageIntegration {
                     diagnostics.add("DIRECT_CALL_QUERY_FAILED:" + n.get("id") + ":" + ex.getClass().getSimpleName());
                 }
             }
-            JvmCacheCallInfoProvider cacheInfo = callId -> {
-                List<JvmCacheCallInfoProvider.ObjectInfo> resultInfo = new ArrayList<>();
-                List<WriteDbData4MethodCallInfo> raw = callInfoCache.get(callId, ci::queryMethodCallInfo);
-                if (raw == null) return resultInfo;
-                for (WriteDbData4MethodCallInfo info : raw) {
-                    if ("nsf".equals(info.getType()) || "sf".equals(info.getType())) {
-                        resultInfo.add(new JvmCacheCallInfoProvider.ObjectInfo(info.getType(), info.getTheValue(), info.getValueType()));
-                    } else if ("mcrci".equals(info.getType())) {
-                        try {
-                            int getterCallId = Integer.parseInt(info.getTheValue());
-                            WriteDbData4MethodCall getter = cache.get(getterCallId, c::queryMethodCallByCallId);
-                            if (getter != null) {
-                                List<WriteDbData4MethodReturnFieldInfo> fields = ar.queryMethodReturnFieldInfo(getter.getCalleeFullMethod(), getter.getRawReturnType());
-                                if (fields != null) for (WriteDbData4MethodReturnFieldInfo field : fields) {
-                                    String type = field.getStaticField() == 1 ? "sf" : field.getFieldOfThis() == 1 ? "nsf" : null;
-                                    if (type != null) resultInfo.add(new JvmCacheCallInfoProvider.ObjectInfo(type,
-                                            field.getFieldInClassName() + ":" + field.getFieldName(), field.getFieldTypeNad()));
-                                }
-                            }
-                        } catch (RuntimeException ignored) {
-                            // Missing return-field evidence remains unresolved; do not guess.
-                        }
-                    }
-                }
-                return resultInfo;
-            };
-            JvmCacheCallInfoProvider cacheProvider = new JvmCacheCallInfoProvider() {
-                @Override
-                public List<ObjectInfo> queryObjectInfo(int callId) {
-                    return cacheInfo.queryObjectInfo(callId);
-                }
-
-
-            };
             ResourceArgumentResolver resourceArguments = new ResourceArgumentResolver(c, ci, ar);
             ResourceRuleConfig ruleConfig = loadProjectRules(dir, diagnostics);
             RuleResourceDetector.NameResolver nameResolver = (call, position) -> {
@@ -200,62 +166,16 @@ final class ResourceLineageIntegration {
                 }
                 return resourceArguments.resolve(rootHash, call.callPath, position);
             };
-            List<ResourceDetector> configuredDetectors = new ArrayList<>(Arrays.asList(
-                    new FeignDetector(new FeignAnnotationReader(a, c), properties),
-                    new JvmCacheDetector(JvmCacheOptions.defaults(), cacheProvider, Collections.emptyList(), nameResolver)));
-            for (ResourceType type : Arrays.asList(ResourceType.TDMQ, ResourceType.CRS)) {
-                List<ResourceRule> rules = ruleConfig.rules(type);
-                if (!rules.isEmpty()) configuredDetectors.add(new RuleResourceDetector(type, rules, nameResolver));
+            List<ResourceDetector> configuredDetectors = new ArrayList<>();
+            configuredDetectors.add(new FeignDetector(new FeignAnnotationReader(a, c), properties));
+            boolean invalidRules = diagnostics.stream().anyMatch(x -> x.startsWith("RESOURCE_RULE_CONFIG_ERROR:"));
+            if (!invalidRules) for (ResourceType type : Arrays.asList(ResourceType.MQ, ResourceType.REDIS, ResourceType.FTP, ResourceType.JVM_CACHE)) {
+                configuredDetectors.add(new RuleResourceDetector(type, ruleConfig.rules(type), nameResolver));
             }
             ResourceDetectorRegistry registry = new ResourceDetectorRegistry(configuredDetectors);
             ResourceDetectorRegistry.Result detected = registry.detect(calls, complete);
             states.putAll(detected.involvement);
             diagnostics.addAll(detected.diagnostics);
-            JvmCacheOptions cacheOptions = JvmCacheOptions.defaults();
-            if (cacheOptions.enabled && cacheOptions.springCache) {
-                QueryLookupCache<String, Map<String, Map<String, BaseAnnotationAttribute>>> methodAnnotations = new QueryLookupCache<>();
-                QueryLookupCache<String, Map<String, BaseAnnotationAttribute>> classDefaults = new QueryLookupCache<>();
-                for (Map<String, Object> n : nodes) {
-                    if (!paths.containsKey(n.get("id")) || paths.get(n.get("id")).rootHash == null) continue;
-                    String full = (String) n.get("method"), ret = (String) n.get("returnType");
-                    if (full == null || ret == null || full.indexOf(':') <= 0) continue;
-                    try {
-                        Map<String, Map<String, BaseAnnotationAttribute>> anns = methodAnnotations.get(full + "\n" + ret,
-                                k -> a.queryAnnotationMap4MethodWithReturnType(full, ret));
-                        if (anns == null || !hasCacheAnnotation(anns)) continue;
-                        String owner = full.substring(0, full.indexOf(':'));
-                        Map<String, BaseAnnotationAttribute> defaults = classDefaults.get(owner,
-                                k -> a.queryAnnotationAttributes4Class(owner, CACHE_PREFIX + "CacheConfig"));
-                        for (Map<String, Object> ev : springCacheEvidence(full, anns, defaults, paths.get(n.get("id")).callPath)) {
-                            Object id = n.get("id");
-                            List<Object> details = new ArrayList<>((List<Object>) n.get("details"));
-                            details.add(map("type", "JVM_CACHE", "method", full, "resourceEvidence", ev));
-                            n.put("details", details);
-                            List<String> types = new ArrayList<>((List<String>) n.get("types"));
-                            if (!types.contains("JVM_CACHE")) types.add("JVM_CACHE");
-                            n.put("types", types);
-                            List<Object> ids = new ArrayList<>();
-                            Object cursor = id;
-                            while (cursor != null) {
-                                ids.add(cursor);
-                                Map<String, Object> edge = incoming.get(cursor);
-                                cursor = edge == null ? null : edge.get("source");
-                            }
-                            Collections.reverse(ids);
-                            List<Map<String, Object>> graphPaths = LineageImpactAssembler.rows(down, "paths");
-                            if (graphPaths.stream().noneMatch(x -> Objects.equals(x.get("endpointId"), id) && ((List<?>) x.get("types")).contains("JVM_CACHE")))
-                                graphPaths.add(map("nodeIds", ids, "endpointId", id, "types", types));
-                            evidence.add(map("nodeId", id, "detail", ev));
-                            states.put(ResourceType.JVM_CACHE, ResourceDetectorRegistry.Involvement.INVOLVED);
-                        }
-                    } catch (RuntimeException ex) {
-                        complete = false;
-                        diagnostics.add("SPRING_CACHE_ANNOTATION_QUERY_FAILED:" + full + ":" + ex.getClass().getSimpleName());
-                        if (states.get(ResourceType.JVM_CACHE) != ResourceDetectorRegistry.Involvement.INVOLVED)
-                            states.put(ResourceType.JVM_CACHE, ResourceDetectorRegistry.Involvement.UNKNOWN);
-                    }
-                }
-            }
             for (ResourceEvidence ev : detected.evidence) {
                 Map<String, Object> n = endpoints.get(ev.evidence);
                 if (n == null) {

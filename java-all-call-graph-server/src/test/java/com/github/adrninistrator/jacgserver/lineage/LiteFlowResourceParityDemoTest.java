@@ -175,7 +175,7 @@ class LiteFlowResourceParityDemoTest {
             b.forEach((k, v) -> expected.computeIfAbsent(k, x -> new TreeSet<>()).addAll(v));
         }
         assertEquals(expected, actual);
-        for (String type : Arrays.asList("TABLE", "PROCEDURE", "SQL", "FEIGN", "TDMQ", "JVM_CACHE", "CRS")) {
+        for (String type : Arrays.asList("TABLE", "PROCEDURE", "SQL", "FEIGN", "MQ", "JVM_CACHE", "REDIS")) {
             assertFalse(actual.getOrDefault(type, Collections.emptySet()).isEmpty(), type);
             System.out.println("LF-04-03C-02 " + type + " unique=" + actual.get(type).size());
         }

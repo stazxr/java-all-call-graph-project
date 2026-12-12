@@ -162,7 +162,7 @@ public class EnterpriseFeignAcceptanceTest {
         boolean hit = i != 5 && i != 7;
         assertEquals(hit ? "INVOLVED" : "NOT_DETECTED", m.at("/involvement/FEIGN").asText(), m.toString());
         assertEquals(hit ? 1 : 0, e.size());
-        assertEquals("UNKNOWN", m.at("/involvement/TDMQ").asText());
+        assertEquals("UNKNOWN", m.at("/involvement/MQ").asText());
         if (hit) {
             JsonNode d = e.get(0).path("detail");
             assertEquals(i == 4 ? "UNRESOLVED" : "RESOLVED", d.path("resourceResolveStatus").asText());

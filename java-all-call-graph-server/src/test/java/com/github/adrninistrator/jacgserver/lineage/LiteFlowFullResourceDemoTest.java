@@ -93,7 +93,7 @@ class LiteFlowFullResourceDemoTest {
         assertTrue(summary.path("tables").size() > 0, "TABLE");
         assertTrue(summary.path("procedures").size() > 0, "PROCEDURE");
         assertTrue(summary.path("sqlEvidence").size() > 0, "SQL");
-        for (String type : Arrays.asList("FEIGN", "TDMQ", "JVM_CACHE", "CRS")) {
+        for (String type : Arrays.asList("FEIGN", "MQ", "JVM_CACHE", "REDIS", "FTP")) {
             assertEquals("INVOLVED", summary.path("middleware").path("involvement").path(type).asText(), type);
         }
         com.fasterxml.jackson.databind.JsonNode graph = json.path("downstream");
@@ -130,7 +130,7 @@ class LiteFlowFullResourceDemoTest {
             assertEquals(path.path("endpointId").asText(), previous);
             if (crossed) anchored.add(previous);
         }
-        for (String type : Arrays.asList("FEIGN", "TDMQ", "JVM_CACHE", "CRS")) {
+        for (String type : Arrays.asList("FEIGN", "MQ", "JVM_CACHE", "REDIS", "FTP")) {
             boolean found = false;
             for (com.fasterxml.jackson.databind.JsonNode e : summary.path("middleware").path("evidence")) {
                 if (type.equals(e.path("detail").path("resourceType").asText()) && anchored.contains(e.path("nodeId").asText()))

@@ -853,7 +853,7 @@
             <dt><strong>id（必填，字符串）</strong></dt>
             <dd>规则唯一标识，例如 redis-value-get，用于识别规则命中证据。同一文件内不能重复。</dd>
             <dt><strong>type（必填，字符串）</strong></dt>
-            <dd>仅支持大写 TDMQ（消息）或 CRS（缓存）。不用于配置 Feign、JDBC、JVM_CACHE。</dd>
+            <dd>支持 MQ、REDIS、FTP、JVM_CACHE。仅识别显式配置的规则；不用于配置 Feign、JDBC。</dd>
             <dt><strong>owner（必填，字符串）</strong></dt>
             <dd>调用证据中目标方法所属类或接口的完整类名，例如 org.springframework.data.redis.core.ValueOperations。不是
                 Spring Bean 名称，不支持通配符。
@@ -865,7 +865,7 @@
                 一致；省略时匹配同类同名的所有重载。精确规则和宽泛规则同时命中时均可能产生证据，并非自动优先精确规则。
             </dd>
             <dt><strong>operation（必填，字符串）</strong></dt>
-            <dd>资源操作标签，例如 TDMQ 的 SEND、SEND_ASYNC，CRS 的
+            <dd>资源操作标签，例如 MQ 的 SEND、SEND_ASYNC，REDIS 的
                 READ、WRITE、DELETE。当前加载器要求非空字符串，不限制为固定枚举；建议统一命名。标签不会实际执行中间件操作。
             </dd>
             <dt><strong>resourceArg（可选，正整数）</strong></dt>

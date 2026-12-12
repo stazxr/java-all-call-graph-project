@@ -42,7 +42,7 @@ class ResourceDetectorIsolationTest {
                 11, 42, Collections.singletonList(11));
 
         ResourceDetector feign = detector(ResourceType.FEIGN, call, "FeignClient", false);
-        ResourceDetector tdmq = detector(ResourceType.TDMQ, call, "SEND", false);
+        ResourceDetector tdmq = detector(ResourceType.MQ, call, "SEND", false);
         ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(feign, tdmq));
 
         ResourceDetectorRegistry.Result result = registry.detect(Collections.singletonList(call), true);
@@ -50,10 +50,10 @@ class ResourceDetectorIsolationTest {
         assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
                 result.involvement.get(ResourceType.FEIGN));
         assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
-                result.involvement.get(ResourceType.TDMQ));
+                result.involvement.get(ResourceType.MQ));
         assertEquals(2, result.evidence.size());
         assertTrue(result.evidence.stream().anyMatch(e -> e.resourceType == ResourceType.FEIGN));
-        assertTrue(result.evidence.stream().anyMatch(e -> e.resourceType == ResourceType.TDMQ));
+        assertTrue(result.evidence.stream().anyMatch(e -> e.resourceType == ResourceType.MQ));
     }
 
     @Test
@@ -63,7 +63,7 @@ class ResourceDetectorIsolationTest {
                 12, 43, Collections.singletonList(12));
 
         ResourceDetector brokenJvmCache = detector(ResourceType.JVM_CACHE, call, "GET", true);
-        ResourceDetector tdmq = detector(ResourceType.TDMQ, call, "SEND", false);
+        ResourceDetector tdmq = detector(ResourceType.MQ, call, "SEND", false);
         ResourceDetectorRegistry registry = new ResourceDetectorRegistry(Arrays.asList(brokenJvmCache, tdmq));
 
         ResourceDetectorRegistry.Result result = registry.detect(Collections.singletonList(call), true);
@@ -71,16 +71,16 @@ class ResourceDetectorIsolationTest {
         assertEquals(ResourceDetectorRegistry.Involvement.UNKNOWN,
                 result.involvement.get(ResourceType.JVM_CACHE));
         assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
-                result.involvement.get(ResourceType.TDMQ));
+                result.involvement.get(ResourceType.MQ));
         assertEquals(1, result.evidence.size());
-        assertEquals(ResourceType.TDMQ, result.evidence.get(0).resourceType);
+        assertEquals(ResourceType.MQ, result.evidence.get(0).resourceType);
         assertTrue(result.diagnostics.stream().anyMatch(d -> d.startsWith("JVM_CACHE:DETECTOR_FAILED:")));
     }
 
     @Test
     void duplicateDetectorTypeCannotSilentlyOverrideExistingDetector() {
-        ResourceDetector first = detector(ResourceType.TDMQ, null, "SEND", false);
-        ResourceDetector second = detector(ResourceType.TDMQ, null, "SEND_ASYNC", false);
+        ResourceDetector first = detector(ResourceType.MQ, null, "SEND", false);
+        ResourceDetector second = detector(ResourceType.MQ, null, "SEND_ASYNC", false);
 
         assertThrows(IllegalArgumentException.class,
                 () -> new ResourceDetectorRegistry(Arrays.asList(first, second)));

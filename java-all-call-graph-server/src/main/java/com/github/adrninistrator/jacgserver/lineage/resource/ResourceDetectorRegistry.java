@@ -18,7 +18,7 @@ public final class ResourceDetectorRegistry {
         Map<ResourceType, Involvement> states = new EnumMap<>(ResourceType.class);
         List<ResourceEvidence> evidence = new ArrayList<>();
         List<String> diagnostics = new ArrayList<>();
-        for (ResourceType t : Arrays.asList(ResourceType.FEIGN, ResourceType.JVM_CACHE, ResourceType.TDMQ, ResourceType.CRS)) {
+        for (ResourceType t : Arrays.asList(ResourceType.FEIGN, ResourceType.JVM_CACHE, ResourceType.MQ, ResourceType.REDIS, ResourceType.FTP)) {
             ResourceDetector d = detectors.get(t);
             boolean failed = !complete, hit = false;
             if (d == null) {

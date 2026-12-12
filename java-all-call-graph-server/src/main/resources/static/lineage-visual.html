@@ -937,7 +937,7 @@ select {
 }
 </style>
 <link rel="stylesheet" href="css/lineage-density.css?v=0505-compact">
-<header><span>全链路血缘分析 <small>Server V0.7.6 · JACG V4.1.2</small></span><label class="density-control">显示密度
+<header><span>全链路血缘分析 <small>Server V0.8.0 · JACG V4.1.2</small></span><label class="density-control">显示密度
     <select id="displayDensity" aria-label="显示密度">
         <option value="compact">紧凑</option>
         <option value="standard">标准</option>
@@ -1001,8 +1001,7 @@ select {
         <button type="button" aria-pressed="false">LiteFlow 流程编排</button>
     </nav>
     <section id="liteflowPanel" hidden></section>
-    <p class="help">统计说明：API、数据库资源（表及存储过程）及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及
-        SQL
+    <p class="help">统计说明：API、数据库资源（表及存储过程）及 FEIGN、MQ、JVM_CACHE、REDIS、FTP 为当前查询的资源数量；SQL 证据为调用及 SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace" id="lfGraphWorkspace">
         <section id="graphPanel"><h2>有效上下游血缘</h2>
@@ -1032,7 +1031,7 @@ select {
             <p>点击图中节点查看调用证据。</p></section>
     </div>
     <section><h2>资源影响汇总</h2>
-        <p class="help">汇总当前方法可能关联的业务入口、数据库表、存储过程，以及 Feign、TDMQ、JVM 缓存、CRS
+        <p class="help">汇总当前方法可能关联的业务入口、数据库表、存储过程，以及 Feign、MQ、JVM 缓存、REDIS、FTP
             资源及操作类型。点击图中节点可查看具体证据。</p>
         <div class="toolbar">
             <button id="csvExport">导出资源 CSV</button>
@@ -1051,6 +1050,7 @@ select {
         <div id="warnings"></div>
     </section>
 </main>
+<script src="js/feign-resource-identity.js?v=08101"></script>
 <script src="js/lineage-graph-index.js?v=0605"></script>
 <script src="js/lineage-density.js?v=0505-compact"></script>
 <script src="js/liteflow-diagram.js?v=0505-link"></script>
@@ -1388,15 +1388,16 @@ select {
         PROCEDURE: ['存储过程', '#16a34a', '#f0fdf4'],
         SQL: ['SQL 证据', '#64748b', '#f1f5f9'],
         FEIGN: ['FEIGN', '#7c3aed', '#f5f3ff'],
-        TDMQ: ['TDMQ', '#db2777', '#fdf2f8'],
+        MQ: ['MQ', '#db2777', '#fdf2f8'],
         JVM_CACHE: ['JVM_CACHE', '#ca8a04', '#fefce8'],
-        CRS: ['CRS', '#0891b2', '#ecfeff'],
+        REDIS: ['REDIS', '#0891b2', '#ecfeff'],
+        FTP: ['FTP', '#ea580c', '#fff7ed'],
         ROOT: ['目标方法', '#ea580c', '#fff7ed'],
         METHOD: ['中间方法', '#9ca3af', '#ffffff'],
         PARTIAL: ['部分解析', '#b45309', '#ffedd5'],
         FAILED: ['解析失败', '#b91c1c', '#fee2e2']
     };
-    const legendKeys = ['API', 'ROOT', 'METHOD', 'DATABASE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS', 'PARTIAL', 'FAILED'];
+    const legendKeys = ['API', 'ROOT', 'METHOD', 'DATABASE', 'FEIGN', 'MQ', 'JVM_CACHE', 'REDIS', 'FTP', 'PARTIAL', 'FAILED'];
 
     function nodeKind(n) {
         return n.id === 'root' ? 'ROOT' : ['TABLE', 'PROCEDURE'].includes(n.resourceType) ? 'DATABASE' : n.resourceType && palette[n.resourceType] ? n.resourceType : n.types?.includes('API') ? 'API' : 'METHOD';
@@ -1453,18 +1454,8 @@ select {
     function databaseResources(s) {
         if (Array.isArray(s.databaseResources)) return s.databaseResources;
         return [
-            ...(s.tables || []).map(t => ({
-                resourceType: 'DATABASE',
-                resourceSubtype: 'TABLE',
-                resourceName: t.tableName,
-                operations: t.operations || []
-            })),
-            ...(s.procedures || []).map(p => ({
-                resourceType: 'DATABASE',
-                resourceSubtype: 'PROCEDURE',
-                resourceName: p,
-                operations: ['CALL']
-            }))
+            ...(s.tables || []).map(t => ({resourceType: 'DATABASE', resourceSubtype: 'TABLE', resourceName: t.tableName, operations: t.operations || []})),
+            ...(s.procedures || []).map(p => ({resourceType: 'DATABASE', resourceSubtype: 'PROCEDURE', resourceName: p, operations: ['CALL']}))
         ];
     }
 
@@ -1566,7 +1557,7 @@ select {
         renderRawJson(raw, d);
     }
 
-    const compactTypes = new Set(['CRS', 'TDMQ', 'JVM_CACHE']);
+    const compactTypes = new Set(['REDIS', 'MQ', 'JVM_CACHE', 'FTP']);
 
     function copyDetail(parent, label, value) {
         const b = el('button', label, parent);
@@ -1614,16 +1605,16 @@ select {
         const warnings = ev.warnings || [];
         if (warnings.includes('CACHE_WIDE_OPERATION')) return '整体缓存操作';
         if (warnings.some(w => w.startsWith('BATCH_KEY_NOT_EXPANDED:'))) return '批量 Key';
-        if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) return ev.resourceType === 'TDMQ' ? '动态拼接 Topic' : '动态拼接 Key';
-        if (warnings.some(w => w.startsWith('ROOT_ARG_UNRESOLVED:'))) return ev.resourceType === 'TDMQ' ? '入参 Topic' : '入参 Key';
-        return ev.resourceType === 'TDMQ' ? '动态 Topic' : '动态 Key';
+        if (warnings.some(w => w.startsWith('STRING_BUILDER_KEY_SOURCE:'))) return ev.resourceType === 'MQ' ? '动态拼接 Topic' : '动态拼接 Key';
+        if (warnings.some(w => w.startsWith('ROOT_ARG_UNRESOLVED:'))) return ev.resourceType === 'MQ' ? '入参 Topic' : '入参 Key';
+        return ev.resourceType === 'FTP' ? '动态文件路径' : ev.resourceType === 'MQ' ? '动态 Topic' : '动态 Key';
     }
 
     function renderCompactResource(d, p, resourceNode) {
         const ev = d.resourceEvidence, call = ev.evidence || {}, rule = ev.matchedRule;
         const section = el('section', '', p);
         section.className = 'compact-resource';
-        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['CRS', 'TDMQ', 'JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
+        if (!resourceNode) el('h3', ev.resourceName || (ev.resourceResolveStatus === 'PARTIAL' && ['REDIS', 'MQ', 'JVM_CACHE', 'FTP'].includes(ev.resourceType) ? partialKeyLabel(ev) : '资源名称未解析'), section).style.color = palette[ev.resourceType][1];
         if (!resourceNode) el('p', ev.resourceType, section);
         const status = ev.resourceResolveStatus;
         const state = el('p', '资源解析：' + (({
@@ -1649,9 +1640,9 @@ select {
             else if (warnings.includes('MULTIPLE_RESOURCE_NAME_CANDIDATES')) el('p', '存在多个候选资源名称，无法唯一确定。', issue);
             else el('p', '请检查参数来源、动态取值及识别规则。', issue);
         }
-        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['CRS', 'TDMQ', 'JVM_CACHE'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
-        for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
-        for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', (ev.resourceType === 'TDMQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
+        el('p', '资源名称：' + (ev.resourceName || (status === 'PARTIAL' && ['REDIS', 'MQ', 'JVM_CACHE', 'FTP'].includes(ev.resourceType) ? partialKeyLabel(ev) : '静态分析未解析')), section);
+        for (const w of ev.warnings || []) if (w.startsWith('DYNAMIC_KEY_SOURCE:')) el('p', (ev.resourceType === 'MQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('DYNAMIC_KEY_SOURCE:'.length), section);
+        for (const w of ev.warnings || []) if (w.startsWith('STRING_BUILDER_KEY_SOURCE:')) el('p', (ev.resourceType === 'MQ' ? 'Topic 来源：' : 'Key 来源：') + w.substring('STRING_BUILDER_KEY_SOURCE:'.length), section);
         for (const w of new Set(ev.warnings || [])) if (w.startsWith('ROOT_ARG_UNRESOLVED:')) el('p', '资源来源：目标方法第 ' + w.substring('ROOT_ARG_UNRESOLVED:'.length) + ' 个参数', section);
         el('p', '操作类型：' + (ev.operation ?? '未知'), section);
         if (call.source === 'METHOD_ANNOTATION') {
@@ -2259,13 +2250,14 @@ select {
                 }
             }
         }
-        // Render middleware evidence (Feign, TDMQ, JVM cache and CRS) as
+        // Render middleware evidence (Feign, MQ, JVM cache and REDIS) as
         // explicit resource nodes attached to the verified business call node.
         // The backend evidence is static: do not infer runtime routes or cache keys.
         const middleware = r.middleware || r.impactSummary?.middleware || {};
         const middlewareEvidence = Array.isArray(middleware.evidence) ? middleware.evidence : [];
-        const middlewareTypes = new Set(['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS']);
+        const middlewareTypes = new Set(['FEIGN', 'MQ', 'JVM_CACHE', 'REDIS', 'FTP']);
         const middlewareCounts = new Map();
+        const feignEdges = new Set();
         for (const item of middlewareEvidence) {
             const ev = item?.detail || item;
             const type = ev?.resourceType;
@@ -2278,15 +2270,17 @@ select {
             const meta = ev.feignMetadata || {};
             const resourceName = ev.resourceName;
             const operation = ev.operation || '';
-            const fallback = ['CRS', 'TDMQ', 'JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
-            const displayName = resourceName || fallback;
-            const id = 'middleware:' + type + ':' + String(anchorId) + ':' + index;
+            const fallback = ['REDIS', 'MQ', 'JVM_CACHE', 'FTP'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : '资源名称未解析';
+            const displayName = type === 'FEIGN' ? FeignResourceIdentity.label(ev) : resourceName || fallback;
+            const id = type === 'FEIGN' ? 'middleware:FEIGN:' + FeignResourceIdentity.key(ev, index) : 'middleware:' + type + ':' + String(anchorId) + ':' + index;
             const nodeDetails = [{
                 type,
                 method: ev.evidence?.calleeMethod || anchor.method,
-                resourceEvidence: ev
+                resourceEvidence: ev,
+                ...(type === 'FEIGN' ? {resourceAnchorId: anchorId} : {})
             }];
-            nodes.set(id, {
+            if (type === 'FEIGN' && nodes.has(id)) nodes.get(id).details.push(...nodeDetails);
+            else nodes.set(id, {
                 id,
                 row: max + 1,
                 label: displayName,
@@ -2296,7 +2290,9 @@ select {
                 details: nodeDetails,
                 incoming: []
             });
-            edges.push({a: anchor.id, b: id, resource: true});
+            const edgeKey = JSON.stringify([anchor.id, id]);
+            if (type !== 'FEIGN' || !feignEdges.has(edgeKey)) edges.push({a: anchor.id, b: id, resource: true});
+            if (type === 'FEIGN') feignEdges.add(edgeKey);
         }
 
         edges = prune(nodes, edges, root);
@@ -2339,18 +2335,19 @@ select {
         }
         const metricMiddleware = r.middleware || s.middleware || {};
         const metricMiddlewareEvidence = Array.isArray(metricMiddleware.evidence) ? metricMiddleware.evidence : [];
-        const countMiddleware = type => metricMiddlewareEvidence.filter(item => {
-            const ev = item?.detail || item || {};
-            return ev.resourceType === type;
-        }).length;
+        const countMiddleware = type => {
+            const records = metricMiddlewareEvidence.map(item => item?.detail || item || {}).filter(ev => ev.resourceType === type);
+            return type === 'FEIGN' ? new Set(records.map(FeignResourceIdentity.key)).size : records.length;
+        };
         for (const [key, v] of [
             ['API', apiEndpoints(s).length],
             ['DATABASE', databaseResources(s).length],
             ['SQL', (s.sqlEvidence || []).length],
             ['FEIGN', countMiddleware('FEIGN')],
-            ['TDMQ', countMiddleware('TDMQ')],
+            ['MQ', countMiddleware('MQ')],
             ['JVM_CACHE', countMiddleware('JVM_CACHE')],
-            ['CRS', countMiddleware('CRS')]
+            ['REDIS', countMiddleware('REDIS')],
+            ['FTP', countMiddleware('FTP')]
         ]) {
             const m = el('div', '', $('metrics'));
             m.className = 'metric';
@@ -2517,11 +2514,11 @@ select {
         const summaryMiddleware = s.middleware || r.middleware || {};
         const summaryMiddlewareEvidence = Array.isArray(summaryMiddleware.evidence) ? summaryMiddleware.evidence : [];
         const resourceGroups = new Map();
-        for (const item of summaryMiddlewareEvidence) {
+        for (const [index, item] of summaryMiddlewareEvidence.entries()) {
             const ev = item?.detail || item || {}, type = ev.resourceType;
-            if (!['FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS'].includes(type)) continue;
-            const name = ev.resourceName || (['CRS', 'TDMQ', 'JVM_CACHE'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
-            const key = JSON.stringify([type, name]);
+            if (!['FEIGN', 'MQ', 'JVM_CACHE', 'REDIS', 'FTP'].includes(type)) continue;
+            const name = type === 'FEIGN' ? FeignResourceIdentity.label(ev) : ev.resourceName || (['REDIS', 'MQ', 'JVM_CACHE', 'FTP'].includes(type) && ev.resourceResolveStatus === 'PARTIAL' ? partialKeyLabel(ev) : type === 'JVM_CACHE' ? '缓存资源未解析' : '资源名称未解析');
+            const key = type === 'FEIGN' ? JSON.stringify([type, FeignResourceIdentity.key(ev, index)]) : JSON.stringify([type, name]);
             if (!resourceGroups.has(key)) resourceGroups.set(key, {type, name, items: []});
             resourceGroups.get(key).items.push({item, ev});
         }
@@ -2532,7 +2529,7 @@ select {
             const status = el('td', [...new Set(items.map(({ev}) => (ev.operation || '操作未解析') + ' / ' + (ev.resourceResolveStatus || '解析状态未知')))].join('；'), tr);
             for (const issue of new Set(items.map(({ev}) => evidenceState(ev)).filter(Boolean))) status.textContent += ' · ' + palette[issue][0];
             const d = el('details', '', cell);
-            el('summary', '查看 ' + items.length + ' 条原始资源记录（同名展示组）', d);
+            el('summary', '查看 ' + items.length + ' 条原始资源记录', d);
             for (const {item, ev} of items) {
                 const row = el('div', '', d);
                 row.className = 'lf-reverse-row';

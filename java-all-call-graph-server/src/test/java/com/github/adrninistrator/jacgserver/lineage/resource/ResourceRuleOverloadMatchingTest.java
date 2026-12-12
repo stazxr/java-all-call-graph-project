@@ -26,7 +26,7 @@ class ResourceRuleOverloadMatchingTest {
 
     @Test
     void fullSignatureMatchesOnlyTheConfiguredOverload() {
-        ResourceRule rule = new ResourceRule("tdmq-send-one", ResourceType.TDMQ,
+        ResourceRule rule = new ResourceRule("tdmq-send-one", ResourceType.MQ,
                 OWNER, "send", SEND_ONE_ARG, "SEND", 1);
 
         assertTrue(rule.matches(call(SEND_ONE_ARG, 1)));
@@ -38,7 +38,7 @@ class ResourceRuleOverloadMatchingTest {
 
     @Test
     void classMethodMatchesEveryOverloadOnTheConfiguredClass() {
-        ResourceRule rule = new ResourceRule("tdmq-send-all", ResourceType.TDMQ,
+        ResourceRule rule = new ResourceRule("tdmq-send-all", ResourceType.MQ,
                 OWNER, "send", null, "SEND", 1);
 
         assertTrue(rule.matches(call(SEND_ONE_ARG, 1)));
@@ -52,7 +52,7 @@ class ResourceRuleOverloadMatchingTest {
 
     @Test
     void fullSignatureDoesNotMatchWhenParameterTypesDiffer() {
-        ResourceRule rule = new ResourceRule("tdmq-send-one", ResourceType.TDMQ,
+        ResourceRule rule = new ResourceRule("tdmq-send-one", ResourceType.MQ,
                 OWNER, "send", SEND_ONE_ARG, "SEND", 1);
 
         assertFalse(rule.matches(call(OWNER + ":send(java.lang.Object)", 1)));
@@ -61,10 +61,10 @@ class ResourceRuleOverloadMatchingTest {
 
     @Test
     void classMethodMatchingCanBeUsedByDetectorForBothOverloads() {
-        ResourceRule rule = new ResourceRule("tdmq-send-all", ResourceType.TDMQ,
+        ResourceRule rule = new ResourceRule("tdmq-send-all", ResourceType.MQ,
                 OWNER, "send", null, "SEND", 1);
         RuleResourceDetector detector = new RuleResourceDetector(
-                ResourceType.TDMQ, Collections.singletonList(rule), (resourceCall, position) -> null);
+                ResourceType.MQ, Collections.singletonList(rule), (resourceCall, position) -> null);
 
         assertTrue(detector.matches(call(SEND_ONE_ARG, 1)));
         assertTrue(detector.matches(call(SEND_TWO_ARGS, 2)));

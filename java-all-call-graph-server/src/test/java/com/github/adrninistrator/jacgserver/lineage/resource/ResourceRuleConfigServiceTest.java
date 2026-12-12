@@ -27,7 +27,7 @@ class ResourceRuleConfigServiceTest {
     void copiesAreIndependent() throws Exception {
         ResourceRuleConfigService service = new ResourceRuleConfigService();
         Path a = Files.createDirectory(dir.resolve("a")), b = Files.createDirectory(dir.resolve("b"));
-        String json = "{\"rules\":[{\"id\":\"r\",\"type\":\"CRS\",\"owner\":\"demo.Client\",\"method\":\"get\",\"operation\":\"READ\",\"resourceArg\":1}]}";
+        String json = "{\"rules\":[{\"id\":\"r\",\"type\":\"REDIS\",\"owner\":\"demo.Client\",\"method\":\"get\",\"operation\":\"READ\",\"resourceArg\":1}]}";
         service.save(a.toString(), json);
         service.save(b.toString(), service.read(a.toString()));
         service.save(b.toString(), ResourceRuleConfigService.DEFAULT_JSON);

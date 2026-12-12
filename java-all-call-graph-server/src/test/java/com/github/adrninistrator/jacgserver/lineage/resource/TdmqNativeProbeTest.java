@@ -51,7 +51,7 @@ public class TdmqNativeProbeTest {
         Path out = Paths.get(System.getProperty("lineage.tdmq.probe.result", "target/tdmq-native-probe.json"));
         Files.createDirectories(out.toAbsolutePath().getParent());
         new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(out.toFile(), report);
-        System.out.println("TDMQ native probe: " + out.toAbsolutePath());
+        System.out.println("MQ native probe: " + out.toAbsolutePath());
         for (String k : Arrays.asList("projectA", "projectB")) {
             Map<?, ?> r = (Map<?, ?>) report.get(k);
             if (!((List<?>) r.get("failures")).isEmpty()) throw new AssertionError(k + ": " + r.get("failures"));

@@ -24,8 +24,8 @@ public class ResourceEvidenceOutputContractTest {
     @Test
     public void resolvedEvidenceKeepsResourceAndOperationFields() {
         ResourceCall call = call("demo.TdmqClient:send(java.lang.String)");
-        RuleResourceDetector detector = new RuleResourceDetector(ResourceType.TDMQ,
-                Collections.singletonList(rule(ResourceType.TDMQ, "SEND")),
+        RuleResourceDetector detector = new RuleResourceDetector(ResourceType.MQ,
+                Collections.singletonList(rule(ResourceType.MQ, "SEND")),
                 (c, position) -> {
                     ResourceArgumentResolver.Resolution result = new ResourceArgumentResolver.Resolution();
                     result.values.add("orders-topic");
@@ -36,7 +36,7 @@ public class ResourceEvidenceOutputContractTest {
 
         assertEquals(1, evidence.size());
         ResourceEvidence row = evidence.get(0);
-        assertEquals(ResourceType.TDMQ, row.resourceType);
+        assertEquals(ResourceType.MQ, row.resourceType);
         assertEquals("orders-topic", row.resourceName);
         assertEquals(ResourceEvidence.ResolveStatus.RESOLVED, row.resourceResolveStatus);
         assertEquals("SEND", row.operation);
@@ -52,8 +52,8 @@ public class ResourceEvidenceOutputContractTest {
     @Test
     public void unresolvedEvidenceKeepsL1AndDiagnosticWarnings() {
         ResourceCall call = call("demo.TdmqClient:send(java.lang.String)");
-        RuleResourceDetector detector = new RuleResourceDetector(ResourceType.TDMQ,
-                Collections.singletonList(rule(ResourceType.TDMQ, "SEND")),
+        RuleResourceDetector detector = new RuleResourceDetector(ResourceType.MQ,
+                Collections.singletonList(rule(ResourceType.MQ, "SEND")),
                 (c, position) -> {
                     ResourceArgumentResolver.Resolution result = new ResourceArgumentResolver.Resolution();
                     result.warnings.add("ARG_SOURCE_MISSING:11:1");
@@ -76,8 +76,8 @@ public class ResourceEvidenceOutputContractTest {
     @Test
     public void multipleCandidatesDoNotProduceFalseResolvedName() {
         ResourceCall call = call("demo.TdmqClient:send(java.lang.String)");
-        RuleResourceDetector detector = new RuleResourceDetector(ResourceType.TDMQ,
-                Collections.singletonList(rule(ResourceType.TDMQ, "SEND")),
+        RuleResourceDetector detector = new RuleResourceDetector(ResourceType.MQ,
+                Collections.singletonList(rule(ResourceType.MQ, "SEND")),
                 (c, position) -> {
                     ResourceArgumentResolver.Resolution result = new ResourceArgumentResolver.Resolution();
                     result.values.add("topic-a");
@@ -96,10 +96,10 @@ public class ResourceEvidenceOutputContractTest {
     @Test
     public void crsReadAndWriteOperationsArePreserved() {
         for (String operation : Arrays.asList("READ", "WRITE")) {
-            ResourceRule crsRule = new ResourceRule("crs-" + operation, ResourceType.CRS,
+            ResourceRule crsRule = new ResourceRule("crs-" + operation, ResourceType.REDIS,
                     "demo.CrsClient", "access", "demo.CrsClient:access(java.lang.String)", operation, 1);
             ResourceCall call = call("demo.CrsClient:access(java.lang.String)");
-            RuleResourceDetector detector = new RuleResourceDetector(ResourceType.CRS,
+            RuleResourceDetector detector = new RuleResourceDetector(ResourceType.REDIS,
                     Collections.singletonList(crsRule),
                     (c, position) -> new ResourceArgumentResolver.Resolution());
 

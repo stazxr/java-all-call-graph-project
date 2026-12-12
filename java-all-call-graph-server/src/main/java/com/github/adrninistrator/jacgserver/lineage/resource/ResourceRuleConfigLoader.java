@@ -53,12 +53,13 @@ public final class ResourceRuleConfigLoader {
                 if (!row.isObject()) throw new IllegalArgumentException("rules[" + i + "] must be an object");
                 ResourceType type;
                 try {
-                    type = ResourceType.valueOf(text(row, "type", true));
+                    String raw = text(row, "type", true);
+                    type = ResourceType.valueOf("TDMQ".equals(raw) ? "MQ" : "CRS".equals(raw) ? "REDIS" : raw);
                 } catch (RuntimeException e) {
                     throw new IllegalArgumentException("Invalid rules[" + i + "].type", e);
                 }
-                if (type != ResourceType.TDMQ && type != ResourceType.CRS)
-                    throw new IllegalArgumentException("Only TDMQ and CRS custom rules are supported");
+                if (type != ResourceType.MQ && type != ResourceType.REDIS && type != ResourceType.FTP && type != ResourceType.JVM_CACHE)
+                    throw new IllegalArgumentException("Only MQ, REDIS, FTP and JVM_CACHE custom rules are supported");
                 Integer arg = null;
                 JsonNode argNode = row.get("resourceArg");
                 if (argNode != null && !argNode.isNull()) {

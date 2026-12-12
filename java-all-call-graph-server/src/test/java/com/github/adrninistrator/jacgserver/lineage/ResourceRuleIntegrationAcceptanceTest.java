@@ -27,7 +27,7 @@ public class ResourceRuleIntegrationAcceptanceTest {
         for (int i=1;i<=12;i++) {
             int n = i <= 9 ? i : i == 12 ? 5 : 1;
             String target = signature(i == 10 || i == 11 ? (side.equals("a") ? "b" : "a") : side, i == 11 ? 8 : n);
-            String type = i == 8 || i == 9 || i == 11 ? "CRS" : "TDMQ";
+            String type = i == 8 || i == 9 || i == 11 ? "REDIS" : "MQ";
             boolean hit = i != 3 && i < 10;
             int depth = i == 12 ? 1 : 15;
             ObjectNode row = cases.addObject().put("case", side + "-" + i).put("target",target).put("depth",depth);
