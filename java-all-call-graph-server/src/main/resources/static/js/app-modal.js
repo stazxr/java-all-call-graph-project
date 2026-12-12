@@ -14,6 +14,9 @@ let currentExecId = null;
  * 关闭模态框
  */
 function closeModal() {
+    if (lfSettingsEditor?.busy()) return;
+    if (lfSettingsEditor?.pending() && !confirm("放弃未保存的 LiteFlow 修改？")) return;
+    lfSettingsEditor = null;
     document.getElementById('modal').classList.add('hidden');
     document.getElementById('modalHeaderActions').innerHTML = '';
     hideAllModalForms();
@@ -46,6 +49,9 @@ function confirmModal() {
  * 关闭配置模态框
  */
 function closeConfigModal() {
+    if (lfSettingsEditor?.busy()) return;
+    if (lfSettingsEditor?.pending() && !confirm("放弃未保存的 LiteFlow 修改？")) return;
+    lfSettingsEditor = null;
     document.getElementById('configModal').classList.add('hidden');
 }
 
@@ -61,6 +67,10 @@ async function confirmConfigModal() {
  * 应用配置模态框（不关闭窗口但暂存配置）
  */
 async function applyConfigModal() {
+    if (lfSettingsEditor?.pending()) {
+        showToast("请先保存 LiteFlow 配置，或取消配置窗口放弃修改", "warning");
+        return false;
+    }
     const description = document.getElementById('editProjectDescription').value;
     const jarPathsText = document.getElementById('editJarPaths') ? document.getElementById('editJarPaths').value : '';
     const jarPaths = jarPathsText.split('\n').map(p => p.trim()).filter(p => p);
@@ -73,13 +83,13 @@ async function applyConfigModal() {
     const finalListConfig = Object.assign(
         {},
         javacg2Config ? javacg2Config.listConfig : (currentProject.javacg2Config ? currentProject.javacg2Config.listConfig : {}),
-        { [Javacg2Enum.OCFULE_JAR_DIR]: jarPaths }
+        {[Javacg2Enum.OCFULE_JAR_DIR]: jarPaths}
     );
 
     try {
         const response = await fetch(`${API_BASE}/projects/${currentProject.projectId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
                 description: description,
                 projectRootDir: document.getElementById('editProjectRootDir')?.value || null,
@@ -140,7 +150,7 @@ async function pollExecutionStatus(execId) {
             const status = result.data.status;
             const statusText = getStatusText(status);
             document.getElementById('execStatus').textContent = `状态: ${statusText}`;
-            
+
             if (status === 'running') {
                 setTimeout(() => pollExecutionStatus(execId), 2000);
             } else {
@@ -172,18 +182,18 @@ function showExecutionRecordModal() {
         showToast('请先选择项目', 'warning');
         return;
     }
-    
+
     // 重置查询条件
     document.getElementById('queryMinStartTime').value = '';
     document.getElementById('queryPageSize').value = '10';
-    
+
     // 清空记录列表（显示加载中）
     document.getElementById('executionRecordList').innerHTML = '<div class="text-muted">加载中...</div>';
     document.getElementById('executionRecordPagination').innerHTML = '';
-    
+
     // 显示模态框
     document.getElementById('executionRecordModal').classList.remove('hidden');
-    
+
     // 使用默认条件查询一次
     queryExecutionRecords(1);
 }
@@ -203,11 +213,11 @@ async function queryExecutionRecords(pageNum = 1) {
         showToast('请先选择项目', 'warning');
         return;
     }
-    
+
     // 获取查询参数
     const minStartTime = document.getElementById('queryMinStartTime').value;
     const pageSize = parseInt(document.getElementById('queryPageSize').value);
-    
+
     // 构建查询URL
     let url = `${API_BASE}/execution-records/project/${currentProject.projectId}?pageNum=${pageNum}&pageSize=${pageSize}`;
     if (minStartTime) {
@@ -221,11 +231,11 @@ async function queryExecutionRecords(pageNum = 1) {
             String(date.getSeconds()).padStart(2, '0');
         url += `&minStartTime=${encodeURIComponent(formatted)}`;
     }
-    
+
     try {
         const response = await fetch(url);
         const result = await response.json();
-        
+
         if (result.code === 200) {
             renderExecutionRecordList(result.data);
         } else {
@@ -242,13 +252,13 @@ async function queryExecutionRecords(pageNum = 1) {
  */
 function renderExecutionRecordList(data) {
     const container = document.getElementById('executionRecordList');
-    
+
     if (!data.records || data.records.length === 0) {
         container.innerHTML = '<div class="text-muted">暂无执行记录</div>';
         document.getElementById('executionRecordPagination').innerHTML = '';
         return;
     }
-    
+
     // 渲染记录列表
     let html = '<table class="record-table">';
     html += '<thead><tr>';
@@ -263,14 +273,14 @@ function renderExecutionRecordList(data) {
     html += '<th>操作</th>';
     html += '</tr></thead>';
     html += '<tbody>';
-    
+
     data.records.forEach(record => {
-        const jarFilesShort = record.jarFiles ? 
-            (record.jarFiles.length > 50 ? record.jarFiles.substring(0, 50) + '...' : record.jarFiles) 
+        const jarFilesShort = record.jarFiles ?
+            (record.jarFiles.length > 50 ? record.jarFiles.substring(0, 50) + '...' : record.jarFiles)
             : '-';
         const jarFilesFull = record.jarFiles || '-';
         const durationText = record.duration ? formatDuration(record.duration) : '-';
-        
+
         html += '<tr>';
         html += `<td>${escapeHtml(record.execId)}</td>`;
         html += `<td>${escapeHtml(record.projectDesc || '-')}</td>`;
@@ -283,10 +293,10 @@ function renderExecutionRecordList(data) {
         html += `<td><button class="btn btn-sm btn-info" onclick="showExecutionRecordDetail(${record.id})">详情</button></td>`;
         html += '</tr>';
     });
-    
+
     html += '</tbody></table>';
     container.innerHTML = html;
-    
+
     // 渲染分页
     renderExecutionRecordPagination(data);
 }
@@ -296,24 +306,24 @@ function renderExecutionRecordList(data) {
  */
 function renderExecutionRecordPagination(data) {
     const container = document.getElementById('executionRecordPagination');
-    
+
     if (data.totalPages <= 1) {
         container.innerHTML = `<div class="pagination-info">共 ${data.total} 条记录</div>`;
         return;
     }
-    
+
     let html = '<div class="pagination-controls">';
     html += `<span class="pagination-info">共 ${data.total} 条记录，第 ${data.pageNum}/${data.totalPages} 页</span>`;
-    
+
     // 上一页
     if (data.pageNum > 1) {
         html += `<button class="btn btn-sm" onclick="queryExecutionRecords(${data.pageNum - 1})">上一页</button>`;
     }
-    
+
     // 页码
     const startPage = Math.max(1, data.pageNum - 2);
     const endPage = Math.min(data.totalPages, data.pageNum + 2);
-    
+
     for (let i = startPage; i <= endPage; i++) {
         if (i === data.pageNum) {
             html += `<button class="btn btn-sm btn-primary">${i}</button>`;
@@ -321,12 +331,12 @@ function renderExecutionRecordPagination(data) {
             html += `<button class="btn btn-sm" onclick="queryExecutionRecords(${i})">${i}</button>`;
         }
     }
-    
+
     // 下一页
     if (data.pageNum < data.totalPages) {
         html += `<button class="btn btn-sm" onclick="queryExecutionRecords(${data.pageNum + 1})">下一页</button>`;
     }
-    
+
     html += '</div>';
     container.innerHTML = html;
 }
@@ -352,27 +362,27 @@ async function showExecutionRecordDetail(id) {
             </div>
         </div>
     `;
-    
+
     // 移除已存在的模态框
     const existingModal = document.getElementById('recordDetailModal');
     if (existingModal) {
         existingModal.remove();
     }
-    
+
     // 添加模态框到body
     document.body.insertAdjacentHTML('beforeend', modalHtml);
-    
- try {
+
+    try {
         const response = await fetch(`${API_BASE}/execution-records/${id}`);
         const result = await response.json();
-        
+
         if (result.code === 200) {
             const record = result.data;
             // 格式化Jar文件列表（每行显示一个）
-            const jarFilesHtml = record.jarFiles 
-                ? record.jarFiles.split('\n').map(f => `<div>${escapeHtml(f)}</div>`).join('') 
+            const jarFilesHtml = record.jarFiles
+                ? record.jarFiles.split('\n').map(f => `<div>${escapeHtml(f)}</div>`).join('')
                 : '-';
-            
+
             // 渲染详情表格
             const durationText = record.duration ? formatDuration(record.duration) : '-';
             let detailHtml = `
@@ -429,25 +439,25 @@ function showTemplateExecutionRecordModal() {
         showToast('请先选择模板', 'warning');
         return;
     }
-    
+
     // 重置查询条件
     document.getElementById('templateQueryMinStartTime').value = '';
     document.getElementById('templateQueryPageSize').value = '10';
-    
+
     // 清空记录列表（显示加载中）
     document.getElementById('templateExecutionRecordList').innerHTML = '<div class="text-muted">加载中...</div>';
     document.getElementById('templateExecutionRecordPagination').innerHTML = '';
-    
+
     // 重置Tab状态
     currentTemplateRecordType = 'callgraph';
     const tabs = document.querySelectorAll('#templateExecutionRecordModal .tabs .tab');
     tabs.forEach((tab, index) => {
         tab.classList.toggle('active', index === 0);
     });
-    
+
     // 显示模态框
     document.getElementById('templateExecutionRecordModal').classList.remove('hidden');
-    
+
     // 使用默认条件查询一次
     queryTemplateExecutionRecords(1);
 }
@@ -464,7 +474,7 @@ function closeTemplateExecutionRecordModal() {
  */
 function switchTemplateRecordType(type) {
     currentTemplateRecordType = type;
-    
+
     // 更新Tab状态
     const tabs = document.querySelectorAll('#templateExecutionRecordModal .tabs .tab');
     tabs.forEach((tab, index) => {
@@ -474,7 +484,7 @@ function switchTemplateRecordType(type) {
             tab.classList.toggle('active', index === 1);
         }
     });
-    
+
     // 重新查询
     queryTemplateExecutionRecords(1);
 }
@@ -487,11 +497,11 @@ async function queryTemplateExecutionRecords(pageNum = 1) {
         showToast('请先选择模板', 'warning');
         return;
     }
-    
+
     // 获取查询参数
     const minStartTime = document.getElementById('templateQueryMinStartTime').value;
     const pageSize = parseInt(document.getElementById('templateQueryPageSize').value);
-    
+
     // 构建查询URL
     let url;
     if (currentTemplateRecordType === 'callgraph') {
@@ -499,7 +509,7 @@ async function queryTemplateExecutionRecords(pageNum = 1) {
     } else {
         url = `${API_BASE}/projects/${currentProject.projectId}/templates/${currentTemplate.templateId}/find-stack/records?page=${pageNum}&pageSize=${pageSize}`;
     }
-    
+
     if (minStartTime) {
         // 转换为 yyyy-MM-dd HH:mm:ss 格式
         const date = new Date(minStartTime);
@@ -511,11 +521,11 @@ async function queryTemplateExecutionRecords(pageNum = 1) {
             String(date.getSeconds()).padStart(2, '0');
         url += `&minStartTime=${encodeURIComponent(formatted)}`;
     }
-    
+
     try {
         const response = await fetch(url);
         const result = await response.json();
-        
+
         if (result.code === 200) {
             renderTemplateExecutionRecordList(result.data);
         } else {
@@ -532,13 +542,13 @@ async function queryTemplateExecutionRecords(pageNum = 1) {
  */
 function renderTemplateExecutionRecordList(data) {
     const container = document.getElementById('templateExecutionRecordList');
-    
+
     if (!data.records || data.records.length === 0) {
         container.innerHTML = '<div class="text-muted">暂无执行记录</div>';
         document.getElementById('templateExecutionRecordPagination').innerHTML = '';
         return;
     }
-    
+
     // 渲染记录列表
     let html = '<table class="record-table">';
     html += '<thead><tr>';
@@ -564,18 +574,18 @@ function renderTemplateExecutionRecordList(data) {
     }
     html += '</tr></thead>';
     html += '<tbody>';
-    
+
     data.records.forEach(record => {
-        const entryMethodsShort = record.entryMethods ? 
-            (record.entryMethods.length > 30 ? record.entryMethods.substring(0, 30) + '...' : record.entryMethods) 
+        const entryMethodsShort = record.entryMethods ?
+            (record.entryMethods.length > 30 ? record.entryMethods.substring(0, 30) + '...' : record.entryMethods)
             : '-';
         const entryMethodsFull = record.entryMethods || '-';
-        const keywordsShort = record.keywords ? 
-            (record.keywords.length > 30 ? record.keywords.substring(0, 30) + '...' : record.keywords) 
+        const keywordsShort = record.keywords ?
+            (record.keywords.length > 30 ? record.keywords.substring(0, 30) + '...' : record.keywords)
             : '-';
         const keywordsFull = record.keywords || '-';
         const durationText = record.duration ? formatDuration(record.duration) : '-';
-        
+
         html += '<tr>';
         html += `<td>${escapeHtml(record.execId || '-')}</td>`;
         html += `<td>${record.direction === 'caller' ? '向下' : '向上'}</td>`;
@@ -593,10 +603,10 @@ function renderTemplateExecutionRecordList(data) {
         </td>`;
         html += '</tr>';
     });
-    
+
     html += '</tbody></table>';
     container.innerHTML = html;
-    
+
     // 渲染分页
     renderTemplateExecutionRecordPagination(data);
 }
@@ -606,17 +616,17 @@ function renderTemplateExecutionRecordList(data) {
  */
 function renderTemplateExecutionRecordPagination(data) {
     const container = document.getElementById('templateExecutionRecordPagination');
-    
+
     const total = data.total || data.records.length;
-    
+
     if (total <= 0) {
         container.innerHTML = `<div class="pagination-info">共 0 条记录</div>`;
         return;
     }
-    
+
     let html = '<div class="pagination-controls">';
     html += `<span class="pagination-info">共 ${total} 条记录</span>`;
-    
+
     html += '</div>';
     container.innerHTML = html;
 }
@@ -642,16 +652,16 @@ async function showTemplateExecutionRecordDetail(id, type) {
             </div>
         </div>
     `;
-    
+
     // 移除已存在的模态框
     const existingModal = document.getElementById('templateRecordDetailModal');
     if (existingModal) {
         existingModal.remove();
     }
-    
+
     // 添加模态框到body
     document.body.insertAdjacentHTML('beforeend', modalHtml);
-    
+
     try {
         let url;
         if (type === 'callgraph') {
@@ -659,24 +669,24 @@ async function showTemplateExecutionRecordDetail(id, type) {
         } else {
             url = `${API_BASE}/find-stack/detail/${id}`;
         }
-        
+
         const response = await fetch(url);
         const result = await response.json();
-        
+
         if (result.code === 200) {
             const record = result.data;
             // 格式化入口类/方法列表（每行显示一个）
-            const entryMethodsHtml = record.entryMethods 
-                ? record.entryMethods.split('\n').map(f => `<div>${escapeHtml(f)}</div>`).join('') 
+            const entryMethodsHtml = record.entryMethods
+                ? record.entryMethods.split('\n').map(f => `<div>${escapeHtml(f)}</div>`).join('')
                 : '-';
-            
+
             // 格式化关键字列表（每行显示一个）
-            const keywordsHtml = record.keywords 
-                ? record.keywords.split('\n').map(f => `<div>${escapeHtml(f)}</div>`).join('') 
+            const keywordsHtml = record.keywords
+                ? record.keywords.split('\n').map(f => `<div>${escapeHtml(f)}</div>`).join('')
                 : '-';
-            
+
             const durationText = record.duration ? formatDuration(record.duration) : '-';
-            
+
             let detailHtml = `
                 <table class="detail-table">
                     <tr><th>执行ID</th><td>${escapeHtml(record.execId || '-')}</td></tr>
@@ -730,7 +740,7 @@ async function openExecutionOutputDirectory(recordType, recordId) {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ recordType: recordType, recordId: recordId })
+            body: JSON.stringify({recordType: recordType, recordId: recordId})
         });
         const result = await response.json();
         if (result.code === 200) {
@@ -748,7 +758,7 @@ async function openExecutionOutputDirectory(recordType, recordId) {
  * 事件委托：处理打开输出目录按钮点击
  * 使用安全的后端处理方式，避免前端直接传递路径
  */
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
     const btn = e.target.closest('.output-dir-btn');
     if (btn) {
         const recordType = btn.getAttribute('data-record-type');
@@ -780,14 +790,14 @@ async function showCallGraphFilesModal(recordId) {
             </div>
         </div>
     `;
-    
+
     const existingModal = document.getElementById('callGraphFilesModal');
     if (existingModal) {
         existingModal.remove();
     }
-    
+
     document.body.insertAdjacentHTML('beforeend', modalHtml);
-    
+
     try {
         const response = await fetch(`${API_BASE}/call-graph/files/${recordId}`);
         const result = await response.json();
@@ -810,7 +820,7 @@ async function showCallGraphFilesModal(recordId) {
                 html += `<td style="word-break: break-all;">${escapeHtml(fileInfo.filePath || '-')}</td>`;
                 html += '</tr>';
             }
-            
+
             html += '</tbody></table>';
             document.getElementById('callGraphFilesBody').innerHTML = html;
         } else {

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>LiteFlow 配置（兼容入口）</title>
+<style>body {
+    font: 14px system-ui;
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 16px;
+    background: #f1f5f9
+}
+
+.lf-settings {
+    font-size: 13px;
+    color: #243447
+}
+
+.lf-settings section {
+    border: 1px solid #dce4ec;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 8px 0;
+    background: #fff
+}
+
+.lf-settings h2 {
+    font-size: 15px;
+    margin: 0 0 6px
+}
+
+.lf-settings p {
+    margin: 5px 0;
+    color: #526477
+}
+
+.lf-settings fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0
+}
+
+.lf-settings .scroll {
+    overflow: auto
+}
+
+.lf-settings table {
+    width: 100%;
+    min-width: 760px;
+    table-layout: fixed;
+    border-collapse: collapse
+}
+
+.lf-settings th, .lf-settings td {
+    padding: 4px;
+    text-align: left
+}
+
+.lf-settings #executionRules td:first-child, .lf-settings table:has(#executionRules) th:first-child {
+    width: 40%
+}
+
+.lf-settings table:has(#executionRules) th:nth-child(2) {
+    width: 14%
+}
+
+.lf-settings table:has(#executionRules) th:nth-child(4) {
+    width: 90px
+}
+
+.lf-settings th:last-child {
+    width: 60px
+}
+
+.lf-settings input:not([type=checkbox]), .lf-settings textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #bdcbd9;
+    border-radius: 4px;
+    font: inherit
+}
+
+.lf-settings textarea {
+    min-height: 160px;
+    font-family: monospace
+}
+
+.lf-settings button {
+    padding: 5px 9px;
+    border: 1px solid #b7c9db;
+    border-radius: 4px;
+    background: white;
+    color: #195b9e;
+    cursor: pointer
+}
+
+.lf-settings button.primary {
+    background: #195b9e;
+    color: white
+}
+
+.lf-settings button:disabled {
+    opacity: .5
+}
+
+.lf-settings .actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap
+}
+
+.lf-settings #message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    margin-bottom: 6px
+}
+
+.lf-settings [hidden] {
+    display: none !important
+}
+
+.lf-settings .lf-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 1
+}</style>
+<a href="index.html">返回项目管理</a>
+<h2>LiteFlow 配置（兼容入口）</h2>
+<p>推荐使用项目管理 → 编辑 → 编辑配置参数 → 扩展框架配置。</p>
+<div id="host"></div>
+<script src="js/liteflow-config.js?v=050501fix"></script>
+<script>const editor = mountLiteFlowSettings(document.getElementById("host"), new URLSearchParams(location.search).get("projectId"));
+window.addEventListener("beforeunload", e => {
+    if (editor.pending()) {
+        e.preventDefault();
+        e.returnValue = "";
+    }
+});</script>
+</html>

@@ -1,3 +1,5 @@
+let lfSettingsEditor = null;
+
 /**
  * Java All Call Graph Server 前端应用 - 项目管理模块
  * 包含：项目列表、项目详情、创建、编辑、删除、复制项目
@@ -95,7 +97,10 @@ function showCreateProjectModal() {
 async function createProject() {
     const description = document.getElementById('createProjectDescription').value;
     const appName = document.getElementById('createProjectAppName').value;
-    if (!/^[A-Za-z][A-Za-z0-9_]{0,24}$/.test(appName)) { showToast('app.name 须以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符', 'warning'); return; }
+    if (!/^[A-Za-z][A-Za-z0-9_]{0,24}$/.test(appName)) {
+        showToast('app.name 须以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符', 'warning');
+        return;
+    }
     const projectRootDir = document.getElementById('createProjectRootDir').value;
     const jarPathsText = document.getElementById('createJarPaths').value;
     const jarPaths = jarPathsText.split('\n').map(p => p.trim()).filter(p => p);
@@ -113,14 +118,14 @@ async function createProject() {
     try {
         const response = await fetch(`${API_BASE}/projects`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
                 description: description,
                 appName: appName,
                 projectRootDir: projectRootDir || null,
                 javacg2Config: {
                     mainConfig: {},
-                    listConfig: { [Javacg2Enum.OCFULE_JAR_DIR]: jarPaths },
+                    listConfig: {[Javacg2Enum.OCFULE_JAR_DIR]: jarPaths},
                     setConfig: {},
                     elConfig: {}
                 },
@@ -154,11 +159,11 @@ async function createProject() {
  */
 function editProject() {
     // 获取当前项目的Jar路径配置
-    const jarPaths = currentProject.javacg2Config && currentProject.javacg2Config.listConfig 
-        ? (currentProject.javacg2Config.listConfig[Javacg2Enum.OCFULE_JAR_DIR] || []) 
+    const jarPaths = currentProject.javacg2Config && currentProject.javacg2Config.listConfig
+        ? (currentProject.javacg2Config.listConfig[Javacg2Enum.OCFULE_JAR_DIR] || [])
         : [];
     const jarPathsText = jarPaths.join('\n');
-    
+
     document.getElementById('modalTitle').textContent = '编辑项目';
     document.getElementById('modalHeaderActions').innerHTML = `<button class="btn btn-secondary btn-sm" onclick="showEditProjectConfigEditor()">编辑配置参数</button>`;
     // 隐藏所有表单，显示编辑项目表单
@@ -168,7 +173,7 @@ function editProject() {
     document.getElementById('editProjectDescription').value = currentProject.description || '';
     document.getElementById('editProjectAppName').value = currentProject.jacgConfig?.mainConfig?.CKE_APP_NAME || '';
     document.getElementById('editProjectRootDir').value = currentProject.projectRootDir || '';
-   document.getElementById('editJarPaths').value = jarPathsText;
+    document.getElementById('editJarPaths').value = jarPathsText;
     document.getElementById('modalConfirm').onclick = updateProject;
     document.getElementById('modal').classList.remove('hidden');
 }
@@ -177,6 +182,8 @@ function editProject() {
  * 显示编辑项目配置编辑器
  */
 function showEditProjectConfigEditor() {
+    if (lfSettingsEditor?.busy()) return;
+    if (lfSettingsEditor?.pending() && !confirm("放弃未保存的 LiteFlow 修改？")) return;
     if (!configDefinitions) {
         showToast('配置定义加载中，请稍后重试', 'warning');
         return;
@@ -188,52 +195,111 @@ function showEditProjectConfigEditor() {
 
     // 定义所有配置Tab（按顺序）
     const tabConfigs = [
-        { id: 'javacg2-main', name: 'javacg2主配置', type: 'main', source: 'javacg2', render: () => renderConfigTableWithValues(configDefinitions.javacg2.mainConfig, 'javacg2.mainConfig', currentJavacg2Config.mainConfig || {}) },
-        { id: 'javacg2-list', name: 'javacg2列表配置', type: 'list', source: 'javacg2', render: () => renderListConfigTableWithValues(configDefinitions.javacg2.listConfig, 'javacg2.listConfig', currentJavacg2Config.listConfig || {}) },
-        { id: 'javacg2-set', name: 'javacg2 Set配置', type: 'set', source: 'javacg2', render: () => renderListConfigTableWithValues(configDefinitions.javacg2.setConfig, 'javacg2.setConfig', currentJavacg2Config.setConfig || {}) },
-        { id: 'javacg2-el', name: 'javacg2 EL配置', type: 'el', source: 'javacg2', render: () => renderListConfigTableWithValues(configDefinitions.javacg2.elConfig, 'javacg2.elConfig', currentJavacg2Config.elConfig || {}) },
-        { id: 'jacg-main', name: 'jacg主配置', type: 'main', source: 'jacg', render: () => renderConfigTableWithValues(configDefinitions.jacg.mainConfig, 'jacg.mainConfig', currentJacgConfig.mainConfig || {}) },
-        { id: 'jacg-db', name: 'jacg数据库配置', type: 'db', source: 'jacg', render: () => renderConfigTableWithValues(configDefinitions.jacg.dbConfig, 'jacg.dbConfig', currentJacgConfig.dbConfig || {}) },
-        { id: 'jacg-list', name: 'jacg列表配置', type: 'list', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.listConfig, 'jacg.listConfig', currentJacgConfig.listConfig || {}) },
-        { id: 'jacg-set', name: 'jacg Set配置', type: 'set', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.setConfig, 'jacg.setConfig', currentJacgConfig.setConfig || {}) },
-        { id: 'jacg-el', name: 'jacg EL配置', type: 'el', source: 'jacg', render: () => renderListConfigTableWithValues(configDefinitions.jacg.elConfig, 'jacg.elConfig', currentJacgConfig.elConfig || {}) },
-        { id: 'lineage-visual', name: '血缘分析配置', render: renderLineageVisualEditor },
-        { id: 'lineage-resource', name: '血缘资源规则', render: renderResourceRulesEditor }
+        {
+            id: 'javacg2-main',
+            name: 'javacg2主配置',
+            type: 'main',
+            source: 'javacg2',
+            render: () => renderConfigTableWithValues(configDefinitions.javacg2.mainConfig, 'javacg2.mainConfig', currentJavacg2Config.mainConfig || {})
+        },
+        {
+            id: 'javacg2-list',
+            name: 'javacg2列表配置',
+            type: 'list',
+            source: 'javacg2',
+            render: () => renderListConfigTableWithValues(configDefinitions.javacg2.listConfig, 'javacg2.listConfig', currentJavacg2Config.listConfig || {})
+        },
+        {
+            id: 'javacg2-set',
+            name: 'javacg2 Set配置',
+            type: 'set',
+            source: 'javacg2',
+            render: () => renderListConfigTableWithValues(configDefinitions.javacg2.setConfig, 'javacg2.setConfig', currentJavacg2Config.setConfig || {})
+        },
+        {
+            id: 'javacg2-el',
+            name: 'javacg2 EL配置',
+            type: 'el',
+            source: 'javacg2',
+            render: () => renderListConfigTableWithValues(configDefinitions.javacg2.elConfig, 'javacg2.elConfig', currentJavacg2Config.elConfig || {})
+        },
+        {
+            id: 'jacg-main',
+            name: 'jacg主配置',
+            type: 'main',
+            source: 'jacg',
+            render: () => renderConfigTableWithValues(configDefinitions.jacg.mainConfig, 'jacg.mainConfig', currentJacgConfig.mainConfig || {})
+        },
+        {
+            id: 'jacg-db',
+            name: 'jacg数据库配置',
+            type: 'db',
+            source: 'jacg',
+            render: () => renderConfigTableWithValues(configDefinitions.jacg.dbConfig, 'jacg.dbConfig', currentJacgConfig.dbConfig || {})
+        },
+        {
+            id: 'jacg-list',
+            name: 'jacg列表配置',
+            type: 'list',
+            source: 'jacg',
+            render: () => renderListConfigTableWithValues(configDefinitions.jacg.listConfig, 'jacg.listConfig', currentJacgConfig.listConfig || {})
+        },
+        {
+            id: 'jacg-set',
+            name: 'jacg Set配置',
+            type: 'set',
+            source: 'jacg',
+            render: () => renderListConfigTableWithValues(configDefinitions.jacg.setConfig, 'jacg.setConfig', currentJacgConfig.setConfig || {})
+        },
+        {
+            id: 'jacg-el',
+            name: 'jacg EL配置',
+            type: 'el',
+            source: 'jacg',
+            render: () => renderListConfigTableWithValues(configDefinitions.jacg.elConfig, 'jacg.elConfig', currentJacgConfig.elConfig || {})
+        },
+        {id: 'lineage-visual', name: '血缘分析配置', render: renderLineageVisualEditor},
+        {id: 'lineage-resource', name: '血缘资源规则', render: renderResourceRulesEditor},
+        {
+            id: 'framework',
+            name: 'LiteFlow 配置',
+            render: () => '<h3>LiteFlow</h3><p>按项目启用流程编排与血缘融合。</p><div id="lfSettingsHost"></div>'
+        }
     ];
 
     // 生成Tab内容，检查是否有配置项
     const tabContents = tabConfigs.map(tab => {
         const content = tab.render();
-        return { ...tab, content: content, hasContent: content && content.trim().length > 0 };
+        return {...tab, content: content, hasContent: content && content.trim().length > 0};
     });
 
     // 过滤出有内容的Tab
     const visibleTabs = tabContents.filter(tab => tab.hasContent);
 
     // 生成HTML
-    let html = '<div class="tabs">';
-    let firstVisible = true;
-    visibleTabs.forEach(tab => {
-        html += `<div class="tab ${firstVisible ? 'active' : ''}" onclick="switchConfigTab(this, '${tab.id}')">${tab.name}</div>`;
-        firstVisible = false;
+    const groups = [['JavaCG2', 'javacg2-'], ['JACG', 'jacg-'], ['血缘分析', 'lineage-'], ['扩展框架', 'framework']];
+    let html = '<div class="project-config-layout"><nav class="project-config-nav" aria-label="配置分类">';
+    groups.forEach(([label, prefix]) => {
+        const tabs = visibleTabs.filter(t => t.id.startsWith(prefix));
+        if (!tabs.length) return;
+        html += `<div class="config-group">${label}</div>`;
+        tabs.forEach(t => {
+            html += `<button type="button" class="tab ${t === visibleTabs[0] ? 'active' : ''}" onclick="switchConfigTab(this,'${t.id}');this.closest('.project-config-layout').querySelector('.project-config-pane').scrollTop=0">${t.name.replace(/^(javacg2|jacg)\s*/, '')}</button>`;
+        });
     });
-    html += '</div>';
-
-    // 生成Tab内容
-    firstVisible = true;
-    tabContents.forEach(tab => {
-        if (tab.hasContent) {
-            html += `<div id="tab-${tab.id}" class="tab-content ${firstVisible ? 'active' : ''}">${tab.content}</div>`;
-            firstVisible = false;
-        }
+    html += '</nav><div class="project-config-pane">';
+    visibleTabs.forEach(t => {
+        html += `<div id="tab-${t.id}" class="tab-content ${t === visibleTabs[0] ? 'active' : ''}">${t.content}</div>`;
     });
+    html += '</div></div>';
 
     document.getElementById('configModalBody').innerHTML = html;
+    lfSettingsEditor = mountLiteFlowSettings(document.getElementById("lfSettingsHost"), currentProject.projectId);
     initLineageVisualEditor();
     document.getElementById('resourceRulesJson').value = currentProject.resourceRulesJson ?? defaultResourceRulesJson();
     document.getElementById('configModalTitle').textContent = '编辑项目配置参数';
     document.getElementById('configModal').classList.remove('hidden');
-    
+
     // 初始化依赖关系
     setTimeout(initDependencyRules, 100);
 }
@@ -242,6 +308,10 @@ function showEditProjectConfigEditor() {
  * 更新项目
  */
 async function updateProject() {
+    if (lfSettingsEditor?.pending()) {
+        showToast("请先保存或放弃 LiteFlow 配置修改", "warning");
+        return;
+    }
     const description = document.getElementById('editProjectDescription').value;
     const projectRootDir = document.getElementById('editProjectRootDir') ? document.getElementById('editProjectRootDir').value : '';
     const jarPathsText = document.getElementById('editJarPaths') ? document.getElementById('editJarPaths').value : '';
@@ -255,13 +325,13 @@ async function updateProject() {
     const finalListConfig = Object.assign(
         {},
         javacg2Config ? javacg2Config.listConfig : (currentProject.javacg2Config ? currentProject.javacg2Config.listConfig : {}),
-        { [Javacg2Enum.OCFULE_JAR_DIR]: jarPaths }
+        {[Javacg2Enum.OCFULE_JAR_DIR]: jarPaths}
     );
 
     try {
         const response = await fetch(`${API_BASE}/projects/${currentProject.projectId}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({
                 description: description,
                 projectRootDir: projectRootDir || null,
@@ -342,13 +412,16 @@ function copyProject() {
 async function doCopyProject() {
     const description = document.getElementById('copyProjectDescription').value;
     const appName = document.getElementById('copyProjectAppName').value;
-    if (!/^[A-Za-z][A-Za-z0-9_]{0,24}$/.test(appName)) { showToast('app.name 须以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符', 'warning'); return; }
+    if (!/^[A-Za-z][A-Za-z0-9_]{0,24}$/.test(appName)) {
+        showToast('app.name 须以英文字母开头，仅允许大小写字母、数字、下划线，最多25字符', 'warning');
+        return;
+    }
 
     try {
         const response = await fetch(`${API_BASE}/projects/${currentProject.projectId}/copy`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ description: description, appName: appName })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({description: description, appName: appName})
         });
         const result = await response.json();
         if (result.code === 200) {
@@ -370,7 +443,7 @@ async function doCopyProject() {
 async function executeAnalysis() {
     // 禁用项目详情页的所有操作按钮
     disableProjectButtons();
-    
+
     // 显示执行中动态效果
     const executeBtn = document.querySelector('#projectDetail .panel-actions .btn-success');
     if (executeBtn) {
@@ -413,7 +486,7 @@ function disableProjectButtons() {
             btn.disabled = true;
         }
     });
-    
+
     // 禁用模板列表中的所有按钮（包括模板的生成调用链等）
     disableAllTemplateButtons();
 }
@@ -427,7 +500,7 @@ function enableProjectButtons() {
     buttons.forEach(btn => {
         btn.disabled = false;
     });
-    
+
     // 启用模板列表中的所有按钮
     enableAllTemplateButtons();
 }
@@ -655,21 +728,21 @@ async function batchDeleteSelectedProjects() {
     try {
         const response = await fetch(`${API_BASE}/projects/batch-delete`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ projectIds: projectIds })
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({projectIds: projectIds})
         });
         const result = await response.json();
         if (result.code === 200) {
             const data = result.data;
             const msg = `批量删除完成：成功 ${data.successCount} 个，失败 ${data.failCount} 个`;
             showToast(msg, data.failCount > 0 ? 'warning' : 'success');
-            
+
             // 如果有失败项，显示详细信息
             if (data.errors && data.errors.length > 0) {
                 const errorDetails = data.errors.map(e => `${e.projectId}: ${e.error}`).join('\n');
                 console.warn('批量删除失败详情:\n' + errorDetails);
             }
-            
+
             // 清除已删除的选中项
             batchSelectedProjectIds.clear();
             // 刷新列表
@@ -763,11 +836,15 @@ function showProjectConfigEditor() {
     document.getElementById('configModalBody').innerHTML = html;
     document.getElementById('configModalTitle').textContent = '项目配置参数';
     document.getElementById('configModal').classList.remove('hidden');
-    
+
     // 初始化依赖关系
     setTimeout(initDependencyRules, 100);
 }
-function defaultResourceRulesJson() { return JSON.stringify({version:'1',rules:[]}, null, 2); }
+
+function defaultResourceRulesJson() {
+    return JSON.stringify({version: '1', rules: []}, null, 2);
+}
+
 function renderResourceRulesEditor() {
     return `<div class="config-file-info">配置文件：lineage-resource-rules.json</div>
         <p>仅对当前项目生效。type 为 TDMQ / CRS；owner 为完整类名，method 为方法名；signature 可选，resourceArg 从 1 开始。示例须按实际 SDK 调整。</p>
@@ -779,41 +856,84 @@ function renderResourceRulesEditor() {
         <textarea id="resourceRulesJson" rows="18" style="width:100%;font-family:monospace" spellcheck="false"></textarea>
         <p>应用或确定时由后端校验完整规则；取消不会保存未应用的修改。</p>`;
 }
+
 function loadResourceRulesExample(type) {
     const help = type === 'HELP';
     const crs = type === 'CRS';
     const rules = crs ? [
-        {id:'redis-value-get',type:'CRS',owner:'org.springframework.data.redis.core.ValueOperations',method:'get',signature:'org.springframework.data.redis.core.ValueOperations:get(java.lang.Object)',operation:'READ',resourceArg:1},
-        {id:'redis-value-set',type:'CRS',owner:'org.springframework.data.redis.core.ValueOperations',method:'set',signature:'org.springframework.data.redis.core.ValueOperations:set(java.lang.Object,java.lang.Object)',operation:'WRITE',resourceArg:1}
+        {
+            id: 'redis-value-get',
+            type: 'CRS',
+            owner: 'org.springframework.data.redis.core.ValueOperations',
+            method: 'get',
+            signature: 'org.springframework.data.redis.core.ValueOperations:get(java.lang.Object)',
+            operation: 'READ',
+            resourceArg: 1
+        },
+        {
+            id: 'redis-value-set',
+            type: 'CRS',
+            owner: 'org.springframework.data.redis.core.ValueOperations',
+            method: 'set',
+            signature: 'org.springframework.data.redis.core.ValueOperations:set(java.lang.Object,java.lang.Object)',
+            operation: 'WRITE',
+            resourceArg: 1
+        }
     ] : [
-        {id:'tdmq-send',type:'TDMQ',owner:'com.company.tdmq.TdmqTransportSender',method:'syncSendMsg',signature:'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String)',operation:'SEND',resourceArg:2},
-        {id:'tdmq-send-trace',type:'TDMQ',owner:'com.company.tdmq.TdmqTransportSender',method:'syncSendMsg',signature:'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String,java.lang.String)',operation:'SEND',resourceArg:3}
+        {
+            id: 'tdmq-send',
+            type: 'TDMQ',
+            owner: 'com.company.tdmq.TdmqTransportSender',
+            method: 'syncSendMsg',
+            signature: 'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String)',
+            operation: 'SEND',
+            resourceArg: 2
+        },
+        {
+            id: 'tdmq-send-trace',
+            type: 'TDMQ',
+            owner: 'com.company.tdmq.TdmqTransportSender',
+            method: 'syncSendMsg',
+            signature: 'com.company.tdmq.TdmqTransportSender:syncSendMsg(java.lang.String,java.lang.String,java.lang.String,java.lang.String)',
+            operation: 'SEND',
+            resourceArg: 3
+        }
     ];
     const modal = document.getElementById('resourceRulesHelpModal');
     document.getElementById('resourceRulesHelpTitle').textContent = help ? '资源规则字段说明' : type + ' 示例';
     document.getElementById('resourceRulesExampleSection').hidden = help;
-    document.getElementById('resourceRulesExampleJson').value = help ? '' : JSON.stringify({version:'1',rules:rules},null,2);
+    document.getElementById('resourceRulesExampleJson').value = help ? '' : JSON.stringify({
+        version: '1',
+        rules: rules
+    }, null, 2);
     document.getElementById('resourceRulesExampleNote').textContent = crs ? 'Spring Data Redis 示例：get(key) 和 set(key, value) 的 Key 均为第 1 个参数。请核对实际依赖签名。' : '示意 SDK：syncSendMsg(payload, topic, tag) 的 Topic 为第 2 个参数；syncSendMsg(payload, traceId, topic, tag) 为第 3 个参数。必须替换为真实 SDK 类名、签名及参数位置。';
     modal.showModal();
 }
+
 async function copyResourceRulesExample() {
     const example = document.getElementById('resourceRulesExampleJson');
     try {
         if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(example.value);
-        showToast('示例已复制，请按需合并到当前 rules 数组','success');
+        showToast('示例已复制，请按需合并到当前 rules 数组', 'success');
     } catch (e) {
-        example.focus(); example.select();
-        showToast('请按 Ctrl+C 手动复制已选中的示例','info');
+        example.focus();
+        example.select();
+        showToast('请按 Ctrl+C 手动复制已选中的示例', 'info');
     }
 }
+
 function resetResourceRules() {
     if (window.confirm('恢复空规则？尚未保存。')) document.getElementById('resourceRulesJson').value = defaultResourceRulesJson();
 }
+
 function formatResourceRules() {
     const editor = document.getElementById('resourceRulesJson');
-    try { editor.value = JSON.stringify(JSON.parse(editor.value),null,2); }
-    catch (e) { showToast('JSON 格式错误: '+e.message,'error'); }
+    try {
+        editor.value = JSON.stringify(JSON.parse(editor.value), null, 2);
+    } catch (e) {
+        showToast('JSON 格式错误: ' + e.message, 'error');
+    }
 }
 
 
@@ -858,6 +978,7 @@ function renderLineageVisualEditor() {
     <div class="config-item-desc"><span class="desc-brief" id="lvNotice">保存后刷新血缘工作台查看实际定位诊断。</span></div>
     </div>`;
 }
+
 function initLineageVisualEditor() {
     const c = currentProject.lineageVisualConfig || {};
     document.getElementById('lvDialect').value = c.dialect || 'MYSQL';
@@ -868,13 +989,19 @@ function initLineageVisualEditor() {
     if (!currentProject.lineageVisualConfig) document.getElementById('lvNotice').textContent = '原配置无法读取；请核对后保存以修复配置。';
     updateLineageVisualFields();
 }
+
 function updateLineageVisualFields() {
     document.getElementById('lvPrefixWrap').style.display = document.getElementById('lvScan').value === 'CUSTOM' ? '' : 'none';
     document.getElementById('lvCustomWrap').style.display = document.getElementById('lvResources').value === 'CUSTOM' ? '' : 'none';
 }
+
 function collectLineageVisualConfig() {
     if (!document.getElementById('lvDialect')) return undefined;
-    return {dialect:document.getElementById('lvDialect').value, scanMode:document.getElementById('lvScan').value,
-        nestedJarPrefix:document.getElementById('lvPrefix').value, resourcesMode:document.getElementById('lvResources').value,
-        resourcesCustom:document.getElementById('lvCustom').value};
+    return {
+        dialect: document.getElementById('lvDialect').value,
+        scanMode: document.getElementById('lvScan').value,
+        nestedJarPrefix: document.getElementById('lvPrefix').value,
+        resourcesMode: document.getElementById('lvResources').value,
+        resourcesCustom: document.getElementById('lvCustom').value
+    };
 }

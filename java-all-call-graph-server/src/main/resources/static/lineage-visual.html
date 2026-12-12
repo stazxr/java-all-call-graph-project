@@ -1751,7 +1751,7 @@ select {
                 row.className = 'lf-reverse-row';
                 el('strong', chain, row);
                 for (const o of items) {
-                    const b = linkButton(row, LiteFlowLink.positionLabel(o.position) + ' →', () => lfLinks.openOccurrence(o));
+                    const b = linkButton(row, LiteFlowLink.positionLabel(o.position), () => lfLinks.openOccurrence(o));
                     b.title = o.position;
                 }
                 const raw = el('details', '', row);
