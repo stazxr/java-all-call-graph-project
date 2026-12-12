@@ -11,10 +11,10 @@ public final class MybatisXmlParserAdapter {
         MyBatisMySqlInfo info = new MyBatisXmlSqlParser().parseMybatisXmlSql(in, path);
         if (info == null) throw new IllegalArgumentException("Cannot parse mapper: " + path);
         Map<String, List<SqlLineageResult>> out = new LinkedHashMap<>();
-        SqlDialectParser parser = new DruidSqlDialectParser();
+        DruidSqlDialectParser parser = new DruidSqlDialectParser();
         for (Map.Entry<String, MyBatisXmlElement4Statement> e : info.getStatementMap().entrySet()) {
             List<SqlLineageResult> results = new ArrayList<>();
-            for (String sql : e.getValue().getFullSqlList()) results.add(parser.parse(sql, dialect));
+            for (String sql : e.getValue().getFullSqlList()) results.add(parser.parseMapper(sql, dialect));
             out.put(info.getMapperInterfaceName() + ":" + e.getKey(), results);
         }
         return out;

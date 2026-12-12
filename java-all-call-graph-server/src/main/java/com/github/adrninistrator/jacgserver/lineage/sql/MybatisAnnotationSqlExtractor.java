@@ -30,6 +30,6 @@ public final class MybatisAnnotationSqlExtractor {
             r.warnings.add(kind.endsWith("Provider") ? "PROVIDER_SQL_UNRESOLVED" : sql == null || sql.trim().isEmpty() ? "ANNOTATION_VALUE_UNRESOLVED" : "ANNOTATION_SCRIPT_UNRESOLVED");
             return Collections.singletonList(r);
         }
-        return Collections.singletonList(new DruidSqlDialectParser().parse(sql, dialect));
+        return Collections.singletonList(new DruidSqlDialectParser().parseMapper(sql, dialect));
     }
 }

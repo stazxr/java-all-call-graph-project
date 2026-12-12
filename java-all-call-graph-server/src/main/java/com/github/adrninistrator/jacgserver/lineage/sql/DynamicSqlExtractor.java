@@ -16,6 +16,7 @@ public final class DynamicSqlExtractor {
     private final Set<String> warnings = new LinkedHashSet<>();
     private final Set<String> active = new HashSet<>();
     private boolean enumerate;
+
     DynamicSqlExtractor(Map<String, Element> fragments) {
         this.fragments = fragments;
     }
@@ -270,7 +271,7 @@ public final class DynamicSqlExtractor {
                 break;
             }
             unique.add(sql);
-            out.add(new DruidSqlDialectParser().parse(sql, d));
+            out.add(new DruidSqlDialectParser().parseMapper(sql, d));
         }
     }
 }

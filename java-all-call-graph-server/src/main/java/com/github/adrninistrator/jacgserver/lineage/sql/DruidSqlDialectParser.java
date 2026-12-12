@@ -10,10 +10,19 @@ import java.util.*;
 
 public final class DruidSqlDialectParser implements SqlDialectParser {
     public SqlLineageResult parse(String sql, SqlDialect dialect) {
+        return parseInternal(sql, dialect, false);
+    }
+
+    public SqlLineageResult parseMapper(String sql, SqlDialect dialect) {
+        return parseInternal(sql, dialect, true);
+    }
+
+    private SqlLineageResult parseInternal(String sql, SqlDialect dialect, boolean mapper) {
         Objects.requireNonNull(sql);
         Objects.requireNonNull(dialect);
         SqlLineageResult r = new SqlLineageResult(sql, dialect);
         if (sql.contains("${")) r.partial("DYNAMIC_SUBSTITUTION: table or SQL fragment may be unresolved");
+        if (mapper) sql = MybatisParameterNormalizer.normalize(sql);
         // Conservative recognition of a single CALL, not a procedure body.
         java.util.regex.Matcher call = java.util.regex.Pattern.compile("(?is)^\\s*(?:\\{\\s*(?:\\?\\s*=\\s*)?)?CALL\\s+([a-z_][a-z0-9_$]*(?:\\.[a-z_][a-z0-9_$]*)*)\\s*\\([^;]*\\)\\s*\\}?\\s*;?\\s*$").matcher(sql);
         if (call.matches() && (sql.trim().startsWith("{") == sql.trim().replaceFirst(";\\s*$", "").trim().endsWith("}"))) {
