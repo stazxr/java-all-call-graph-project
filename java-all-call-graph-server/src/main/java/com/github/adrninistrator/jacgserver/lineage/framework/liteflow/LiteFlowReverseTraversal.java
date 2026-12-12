@@ -71,15 +71,10 @@ public final class LiteFlowReverseTraversal {
                 }
                 r.runnerRuns++;
                 Map<String, ? extends List<? extends MethodCallLineData>> graphs = runner.run(g.getValue(), Math.max(1, g.getKey()));
+                NativeRootIndex roots = new NativeRootIndex(graphs.values());
                 for (String method : g.getValue()) {
-                    List<? extends MethodCallLineData> found = Collections.emptyList();
-                    int count = 0;
-                    for (List<? extends MethodCallLineData> rows : graphs.values())
-                        if (!rows.isEmpty() && method.equals(rows.get(0).getActualFullMethod())) {
-                            found = rows;
-                            count++;
-                        }
-                    if (count != 1) {
+                    List<? extends MethodCallLineData> found = roots.unique(method);
+                    if (found == null) {
                         r.diagnostics.add("NATIVE_ROOT_UNRESOLVED: " + method);
                         found = Collections.emptyList();
                     }
@@ -124,7 +119,8 @@ public final class LiteFlowReverseTraversal {
         if (prefix.size() > depth || r.paths.size() >= 10000) return;
         if (edge.kind == LiteFlowIndex.Kind.ENTRY) {
             String hash = edge.from.substring("methodHash:".length());
-            String method = names.computeIfAbsent(hash, methodByHash);
+            if (!names.containsKey(hash)) names.put(hash, methodByHash.apply(hash));
+            String method = names.get(hash);
             if (method == null) {
                 r.diagnostics.add("ENTRY_METHOD_UNRESOLVED: " + hash);
                 return;

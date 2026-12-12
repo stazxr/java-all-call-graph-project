@@ -16,9 +16,9 @@ final class LiteFlowBuildLifecycle {
             LiteFlowIndex index = Objects.requireNonNull(builder.call());
             verify.call();
             List<String> diagnostics = new ArrayList<>();
-            for (LiteFlowIndex.Row row : index.rows)
-                if (row.kind == LiteFlowIndex.Kind.DIAGNOSTIC) diagnostics.add(row.evidence);
-            if (index.rows.stream().noneMatch(r -> r.kind == LiteFlowIndex.Kind.ENTRY))
+            for (LiteFlowIndex.Row row : index.rowsOfKind(LiteFlowIndex.Kind.DIAGNOSTIC))
+                diagnostics.add(row.evidence);
+            if (index.rowsOfKind(LiteFlowIndex.Kind.ENTRY).isEmpty())
                 diagnostics.add("NO_RESOLVED_ENTRY");
             return new Result(diagnostics.isEmpty() ? Status.SUCCESS : Status.PARTIAL, index, elapsed(start), diagnostics);
         } catch (Exception e) {

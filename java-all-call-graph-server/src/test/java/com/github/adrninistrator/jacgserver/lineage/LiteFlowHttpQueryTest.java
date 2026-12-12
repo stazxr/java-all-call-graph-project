@@ -1,6 +1,8 @@
 package com.github.adrninistrator.jacgserver.lineage;
 
-import com.github.adrninistrator.jacgserver.lineage.framework.liteflow.*;
+import com.github.adrninistrator.jacgserver.lineage.framework.liteflow.LiteFlowConfig;
+import com.github.adrninistrator.jacgserver.lineage.framework.liteflow.LiteFlowConfigLoader;
+import com.github.adrninistrator.jacgserver.lineage.framework.liteflow.LiteFlowIndex;
 import org.junit.jupiter.api.Test;
 
 import java.util.*;
@@ -28,6 +30,24 @@ class LiteFlowHttpQueryTest {
 
     private Object field(Map<String, Object> result, String key) {
         return ((Map<?, ?>) result.get("liteflow")).get(key);
+    }
+
+    @Test
+    void timingDistinguishesFallbackAndDisabled() {
+        Map<String, Object> result = LiteFlowHttpQuery.run(enabled, this::managed,
+                () -> graph(false), i -> graph(true, "PATH_LIMIT"), () -> null, e -> {
+                });
+        Map<?, ?> timing = (Map<?, ?>) field(result, "timing");
+        assertEquals(true, timing.get("fusedAttempted"));
+        assertEquals(true, timing.get("nativeAttempted"));
+        for (String key : Arrays.asList("fusedMs", "nativeMs", "orchestrationMs"))
+            assertTrue(((Number) timing.get(key)).longValue() >= 0);
+        result = LiteFlowHttpQuery.run(loader.parse("{\"version\":1}"), this::managed,
+                () -> graph(false), i -> graph(true), () -> null, e -> {
+                });
+        timing = (Map<?, ?>) field(result, "timing");
+        assertEquals(false, timing.get("fusedAttempted"));
+        assertEquals(true, timing.get("nativeAttempted"));
     }
 
     @Test

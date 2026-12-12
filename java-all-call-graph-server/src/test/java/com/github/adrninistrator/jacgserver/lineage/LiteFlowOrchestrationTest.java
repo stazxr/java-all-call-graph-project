@@ -29,6 +29,9 @@ class LiteFlowOrchestrationTest {
         assertEquals(first.get("target"), repeated.get("target"));
         assertNotEquals(first.get("position"), repeated.get("position"));
         assertEquals("CHAIN_REF", ((Map<?, ?>) children.get(2)).get("referenceKind"));
+        assertEquals(output, LiteFlowOrchestration.forQuery(index, graph));
+        root.clear();
+        assertEquals("THEN", ((Map<?, ?>) LiteFlowOrchestration.forQuery(index, graph).get(0).get("root")).get("value"));
         assertTrue(LiteFlowOrchestration.forQuery(index, Collections.emptyMap()).isEmpty());
     }
 }

@@ -21,11 +21,17 @@ final class LiteFlowHttpQuery {
         List<String> projectDiagnostics = new ArrayList<>(config.diagnostics);
         List<String> queryDiagnostics = new ArrayList<>();
         Map<String, Object> result = null;
-        long start = System.nanoTime(), indexMillis = 0;
+        long indexMillis = 0, fusedMillis = 0, orchestrationMillis = 0, nativeMillis = 0;
+        boolean fusedAttempted = false, nativeAttempted = false;
         if (config.enabled) {
             try {
-                LiteFlowSnapshotManager.Result managed = acquire.call();
-                indexMillis = elapsed(start);
+                LiteFlowSnapshotManager.Result managed;
+                long stage = System.nanoTime();
+                try {
+                    managed = acquire.call();
+                } finally {
+                    indexMillis = elapsed(stage);
+                }
                 status = managed.build.status.name();
                 source = managed.source;
                 projectDiagnostics = new ArrayList<>(managed.build.diagnostics);
@@ -36,7 +42,14 @@ final class LiteFlowHttpQuery {
                 } else {
                     rows = index.rows.size();
                     verify.call();
-                    Map<String, Object> candidate = fusedQuery.apply(index);
+                    Map<String, Object> candidate;
+                    fusedAttempted = true;
+                    stage = System.nanoTime();
+                    try {
+                        candidate = fusedQuery.apply(index);
+                    } finally {
+                        fusedMillis = elapsed(stage);
+                    }
                     verify.call();
                     collect(candidate, "upstream", queryDiagnostics);
                     collect(candidate, "downstream", queryDiagnostics);
@@ -46,7 +59,13 @@ final class LiteFlowHttpQuery {
                         mode = "FALLBACK";
                         queryDiagnostics.add("LITEFLOW_TRAVERSAL_DIAGNOSTICS");
                     } else {
-                        List<Map<String, Object>> candidateOrchestration = LiteFlowOrchestration.forQuery(index, candidate);
+                        List<Map<String, Object>> candidateOrchestration;
+                        stage = System.nanoTime();
+                        try {
+                            candidateOrchestration = LiteFlowOrchestration.forQuery(index, candidate);
+                        } finally {
+                            orchestrationMillis = elapsed(stage);
+                        }
                         verify.call();
                         orchestration = candidateOrchestration;
                         result = candidate;
@@ -54,7 +73,6 @@ final class LiteFlowHttpQuery {
                     }
                 }
             } catch (Exception e) {
-                if (indexMillis == 0) indexMillis = elapsed(start);
                 log.accept(e);
                 mode = "FALLBACK";
                 queryDiagnostics.add("LITEFLOW_QUERY_FAILED: " + e.getClass().getSimpleName());
@@ -62,7 +80,12 @@ final class LiteFlowHttpQuery {
             }
         }
         // Outside the catch: native failures must propagate, not masquerade as success.
-        if (result == null) result = nativeQuery.get();
+        if (result == null) {
+            nativeAttempted = true;
+            long stage = System.nanoTime();
+            result = nativeQuery.get();
+            nativeMillis = elapsed(stage);
+        }
         if (config.enabled || config.status == LiteFlowConfig.Status.INVALID) {
             Object warnings = result.get("warnings");
             List<Object> clean = new ArrayList<>();
@@ -75,7 +98,9 @@ final class LiteFlowHttpQuery {
         result.put("liteflow", LineageService.map("indexVersion", LiteFlowIndexVersion.VALUE, "status", status, "source", source, "rows", rows,
                 "indexMillis", indexMillis, "queryMode", mode, "projectDiagnostics", projectDiagnostics,
                 "queryDiagnostics", queryDiagnostics, "orchestrationVersion", 1,
-                "orchestration", orchestration));
+                "orchestration", orchestration, "timing", LineageService.map(
+                        "fusedAttempted", fusedAttempted, "fusedMs", fusedMillis,
+                        "orchestrationMs", orchestrationMillis, "nativeAttempted", nativeAttempted, "nativeMs", nativeMillis)));
         return result;
     }
 

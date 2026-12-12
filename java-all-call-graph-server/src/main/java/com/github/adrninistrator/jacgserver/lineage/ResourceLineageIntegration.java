@@ -53,7 +53,9 @@ final class ResourceLineageIntegration {
             for (Map<String, Object> e : edges)
                 if (incoming.put(e.get("target"), e) != null)
                     throw new IllegalStateException("Multiple incoming edges");
-            Map<Integer, WriteDbData4MethodCall> cache = new HashMap<>();
+            QueryLookupCache<Integer, WriteDbData4MethodCall> cache = new QueryLookupCache<>();
+            QueryLookupCache<String, List<WriteDbData4MethodCall>> outgoingCache = new QueryLookupCache<>();
+            QueryLookupCache<Integer, List<WriteDbData4MethodCallInfo>> callInfoCache = new QueryLookupCache<>();
             Map<Object, Set<Integer>> seenCalls = new HashMap<>();
             Object depthValue = result.get("maxDepth");
             if (!(depthValue instanceof Integer) || (Integer) depthValue < 1)
@@ -83,7 +85,7 @@ final class ResourceLineageIntegration {
                         continue;
                     }
                     int callId = ((Number) edge.get("callId")).intValue();
-                    WriteDbData4MethodCall nativeCall = cache.computeIfAbsent(callId, c::queryMethodCallByCallId);
+                    WriteDbData4MethodCall nativeCall = cache.get(callId, c::queryMethodCallByCallId);
                     Map<String, Object> caller = byId.get(parent);
                     if (nativeCall == null || nativeCall.getCallId() != callId || nativeCall.getEnabled() != 1 || caller == null || !Objects.equals(caller.get("methodHash"), nativeCall.getCallerMethodHash()) || !Objects.equals(n.get("methodHash"), nativeCall.getCalleeMethodHash()) || !Objects.equals(caller.get("method"), nativeCall.getCallerFullMethod()) || !Objects.equals(n.get("method"), nativeCall.getCalleeFullMethod()))
                         throw new IllegalStateException("Native call mismatch");
@@ -123,7 +125,7 @@ final class ResourceLineageIntegration {
                     continue;
                 }
                 try {
-                    List<WriteDbData4MethodCall> outgoing = c.queryMethodCallByCallerHash((String) hashValue);
+                    List<WriteDbData4MethodCall> outgoing = outgoingCache.get((String) hashValue, c::queryMethodCallByCallerHash);
                     if (outgoing == null) {
                         complete = false;
                         diagnostics.add("DIRECT_CALL_QUERY_NULL:" + n.get("id"));
@@ -155,7 +157,7 @@ final class ResourceLineageIntegration {
             }
             JvmCacheCallInfoProvider cacheInfo = callId -> {
                 List<JvmCacheCallInfoProvider.ObjectInfo> resultInfo = new ArrayList<>();
-                List<WriteDbData4MethodCallInfo> raw = ci.queryMethodCallInfo(callId);
+                List<WriteDbData4MethodCallInfo> raw = callInfoCache.get(callId, ci::queryMethodCallInfo);
                 if (raw == null) return resultInfo;
                 for (WriteDbData4MethodCallInfo info : raw) {
                     if ("nsf".equals(info.getType()) || "sf".equals(info.getType())) {
@@ -163,7 +165,7 @@ final class ResourceLineageIntegration {
                     } else if ("mcrci".equals(info.getType())) {
                         try {
                             int getterCallId = Integer.parseInt(info.getTheValue());
-                            WriteDbData4MethodCall getter = c.queryMethodCallByCallId(getterCallId);
+                            WriteDbData4MethodCall getter = cache.get(getterCallId, c::queryMethodCallByCallId);
                             if (getter != null) {
                                 List<WriteDbData4MethodReturnFieldInfo> fields = ar.queryMethodReturnFieldInfo(getter.getCalleeFullMethod(), getter.getRawReturnType());
                                 if (fields != null) for (WriteDbData4MethodReturnFieldInfo field : fields) {
@@ -211,18 +213,18 @@ final class ResourceLineageIntegration {
             diagnostics.addAll(detected.diagnostics);
             JvmCacheOptions cacheOptions = JvmCacheOptions.defaults();
             if (cacheOptions.enabled && cacheOptions.springCache) {
-                Map<String, Map<String, Map<String, BaseAnnotationAttribute>>> methodAnnotations = new HashMap<>();
-                Map<String, Map<String, BaseAnnotationAttribute>> classDefaults = new HashMap<>();
+                QueryLookupCache<String, Map<String, Map<String, BaseAnnotationAttribute>>> methodAnnotations = new QueryLookupCache<>();
+                QueryLookupCache<String, Map<String, BaseAnnotationAttribute>> classDefaults = new QueryLookupCache<>();
                 for (Map<String, Object> n : nodes) {
                     if (!paths.containsKey(n.get("id")) || paths.get(n.get("id")).rootHash == null) continue;
                     String full = (String) n.get("method"), ret = (String) n.get("returnType");
                     if (full == null || ret == null || full.indexOf(':') <= 0) continue;
                     try {
-                        Map<String, Map<String, BaseAnnotationAttribute>> anns = methodAnnotations.computeIfAbsent(full + "\n" + ret,
+                        Map<String, Map<String, BaseAnnotationAttribute>> anns = methodAnnotations.get(full + "\n" + ret,
                                 k -> a.queryAnnotationMap4MethodWithReturnType(full, ret));
                         if (anns == null || !hasCacheAnnotation(anns)) continue;
                         String owner = full.substring(0, full.indexOf(':'));
-                        Map<String, BaseAnnotationAttribute> defaults = classDefaults.computeIfAbsent(owner,
+                        Map<String, BaseAnnotationAttribute> defaults = classDefaults.get(owner,
                                 k -> a.queryAnnotationAttributes4Class(owner, CACHE_PREFIX + "CacheConfig"));
                         for (Map<String, Object> ev : springCacheEvidence(full, anns, defaults, paths.get(n.get("id")).callPath)) {
                             Object id = n.get("id");

@@ -47,15 +47,10 @@ public final class LiteFlowForwardTraversal {
                 }
                 result.runnerRuns++;
                 Map<String, ? extends List<? extends MethodCallLineData>> graphs = runner.run(g.getValue(), g.getKey());
+                NativeRootIndex roots = new NativeRootIndex(graphs.values());
                 for (String method : g.getValue()) {
-                    List<? extends MethodCallLineData> found = null;
-                    int count = 0;
-                    for (List<? extends MethodCallLineData> rows : graphs.values())
-                        if (!rows.isEmpty() && method.equals(rows.get(0).getActualFullMethod())) {
-                            found = rows;
-                            count++;
-                        }
-                    if (count != 1) {
+                    List<? extends MethodCallLineData> found = roots.unique(method);
+                    if (found == null) {
                         result.diagnostics.add("NATIVE_ROOT_UNRESOLVED: " + method);
                         found = Collections.emptyList();
                     }
@@ -85,9 +80,11 @@ public final class LiteFlowForwardTraversal {
                     // Match exact native suffix within this fragment; never match across a synthetic boundary.
                     for (int start = 0; start < level; start++) {
                         String hash = stack.get(start).nativeRow.getActualMethodHash();
+                        List<LiteFlowIndex.Row> candidates = index.forward("methodHash:" + hash);
+                        if (candidates.stream().noneMatch(e -> e.kind == LiteFlowIndex.Kind.ENTRY)) continue;
                         List<Object> ids = new ArrayList<>();
                         for (int j = start + 1; j <= level; j++) ids.add(stack.get(j).nativeRow.getMethodCallId());
-                        for (LiteFlowIndex.Row e : index.forward("methodHash:" + hash))
+                        for (LiteFlowIndex.Row e : candidates)
                             if (e.kind == LiteFlowIndex.Kind.ENTRY && e.evidence.startsWith(ids.toString() + " | ")) {
                                 List<Step> prefix = new ArrayList<>(path);
                                 expand(e, prefix, depth, pending, result, new HashSet<>());

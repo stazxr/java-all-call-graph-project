@@ -6,13 +6,36 @@ import java.util.*;
  * Immutable snapshot. Entry edges carry the entire native path, not just its final call.
  */
 public final class LiteFlowIndex {
+    // Snapshot-local, bounded LRU. Only immutable parser nodes are shared.
+    private static final int MAX_PARSED = 128, MAX_CHARS = 262144;
     public final List<Row> rows;
     private final Map<String, List<Row>> forward, reverse;
+    private final Map<Kind, List<Row>> byKind;
+    private final Map<String, LiteFlowElParser.Node> parsed = new LinkedHashMap<>(16, .75f, true);
+    private int parsedChars;
 
     public LiteFlowIndex(Collection<Row> rows) {
         this.rows = Collections.unmodifiableList(new ArrayList<>(new LinkedHashSet<>(rows)));
+        Map<Kind, List<Row>> kinds = new EnumMap<>(Kind.class);
+        for (Row row : this.rows) kinds.computeIfAbsent(row.kind, k -> new ArrayList<>()).add(row);
+        kinds.replaceAll((k, v) -> Collections.unmodifiableList(v));
+        byKind = Collections.unmodifiableMap(kinds);
         forward = group(true);
         reverse = group(false);
+    }
+
+    public synchronized LiteFlowElParser.Node parseExpression(String expression) {
+        LiteFlowElParser.Node node = parsed.get(expression);
+        if (node != null) return node;
+        node = new LiteFlowElParser().parse(expression);
+        parsed.put(expression, node);
+        parsedChars += expression.length();
+        while (parsed.size() > MAX_PARSED || parsedChars > MAX_CHARS) {
+            String eldest = parsed.keySet().iterator().next();
+            parsed.remove(eldest);
+            parsedChars -= eldest.length();
+        }
+        return node;
     }
 
     private Map<String, List<Row>> group(boolean f) {
@@ -32,8 +55,12 @@ public final class LiteFlowIndex {
         return reverse.getOrDefault(id, Collections.emptyList());
     }
 
+    public List<Row> rowsOfKind(Kind kind) {
+        return byKind.getOrDefault(kind, Collections.emptyList());
+    }
+
     public boolean complete() {
-        return rows.stream().noneMatch(r -> r.kind == Kind.DIAGNOSTIC);
+        return rowsOfKind(Kind.DIAGNOSTIC).isEmpty();
     }
 
     public enum Kind {CHAIN, CHAIN_REF, COMPONENT_REF, COMPONENT_METHOD, ENTRY, DIAGNOSTIC}

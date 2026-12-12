@@ -1050,6 +1050,7 @@ select {
         <div id="warnings"></div>
     </section>
 </main>
+<script src="js/lineage-graph-index.js?v=0605"></script>
 <script src="js/lineage-density.js?v=0505-compact"></script>
 <script src="js/liteflow-diagram.js?v=0505-link"></script>
 <script src="js/liteflow-link.js?v=0505-link"></script>
@@ -1825,25 +1826,14 @@ select {
 
     function prune(nodes, edges, root) {
         const keep = new Set([root]);
-        const walk = (start, reverse) => {
-            const seen = new Set([start]), queue = [start];
-            for (let i = 0; i < queue.length; i++) {
-                const id = queue[i];
-                keep.add(id);
-                if (id === root) continue;
-                for (const e of edges) {
-                    const next = reverse ? (e.b === id ? e.a : null) : (e.a === id ? e.b : null);
-                    if (next != null && !seen.has(next)) {
-                        seen.add(next);
-                        queue.push(next)
-                    }
-                }
-            }
-        };
+        const index = LineageGraphIndex.build(edges, e => e.a, e => e.b);
+        const apis = [], resources = [];
         for (const n of nodes.values()) {
-            if (n.row < 0 && n.types?.includes('API')) walk(n.id, false);
-            if (n.resource) walk(n.id, true)
+            if (n.row < 0 && n.types?.includes('API')) apis.push(n.id);
+            if (n.resource) resources.push(n.id);
         }
+        LineageGraphIndex.walk(index.forward, apis, id => id === root, id => keep.add(id));
+        LineageGraphIndex.walk(index.reverse, resources, id => id === root, id => keep.add(id));
         for (const id of nodes.keys()) if (!keep.has(id)) nodes.delete(id);
         return edges.filter(e => keep.has(e.a) && keep.has(e.b))
     }
@@ -2214,9 +2204,16 @@ select {
                 }
             }
         }
-        let max = Math.max(0, ...Array.from(nodes.values(), n => n.row));
+        let max = 0;
+        for (const n of nodes.values()) max = Math.max(max, n.row);
+        const downstreamRootIds = new Set(r.downstream.nodes.filter(n => n.level === 0).map(n => n.id));
+        const edgeTargets = new Map();
+        for (const e of edges) {
+            if (!edgeTargets.has(e.a)) edgeTargets.set(e.a, new Set());
+            edgeTargets.get(e.a).add(e.b);
+        }
         for (const ev of s.sqlEvidence || []) {
-            const n = nodes.get('downstream:' + ev.nodeId) || ((r.downstream.nodes.find(x => x.id === ev.nodeId)?.level === 0) ? nodes.get(root) : null);
+            const n = nodes.get('downstream:' + ev.nodeId) || (downstreamRootIds.has(ev.nodeId) ? nodes.get(root) : null);
             if (!n) continue;
             const d = ev.detail;
             if (!n.details.some(x => JSON.stringify(x) === JSON.stringify(d))) n.details.push(d);
@@ -2233,7 +2230,12 @@ select {
                     incoming: []
                 });
                 nodes.get(id).details.push(d);
-                if (!edges.some(e => e.a === n.id && e.b === id)) edges.push({a: n.id, b: id, resource: true})
+                if (!edgeTargets.has(n.id)) edgeTargets.set(n.id, new Set());
+                const targets = edgeTargets.get(n.id);
+                if (!targets.has(id)) {
+                    targets.add(id);
+                    edges.push({a: n.id, b: id, resource: true});
+                }
             }
         }
         // Render middleware evidence (Feign, TDMQ, JVM cache and CRS) as
@@ -2290,10 +2292,11 @@ select {
         if ($('simple').checked) {
             const keep = new Set([...nodes.values()].filter(n => n.id === root || n.resource || n.types?.includes('API')).map(n => n.id));
             const next = [];
+            const index = LineageGraphIndex.build(edges, e => e.a, e => e.b);
             for (const id of keep) {
                 const seen = new Set([id]), q = [id];
-                for (let i = 0; i < q.length; i++) for (const e of edges) {
-                    if (e.a !== q[i] || seen.has(e.b)) continue;
+                for (let i = 0; i < q.length; i++) for (const {edge: e} of index.forward.get(q[i]) || []) {
+                    if (seen.has(e.b)) continue;
                     seen.add(e.b);
                     if (keep.has(e.b)) {
                         next.push({a: id, b: e.b, resource: true});
@@ -2680,19 +2683,9 @@ select {
     function highlight(id) {
         const g = $('graph'), paths = [...g.querySelectorAll('path[data-a]')], keep = new Set([id]), chosen = new Set();
         if (id) {
-            for (const reverse of [true, false]) {
-                const seen = new Set([id]), q = [id];
-                for (let i = 0; i < q.length; i++) for (const p of paths) {
-                    const a = p.getAttribute('data-a'), b = p.getAttribute('data-b');
-                    if ((reverse ? b : a) !== q[i]) continue;
-                    chosen.add(p);
-                    const n = reverse ? a : b;
-                    keep.add(n);
-                    if (!seen.has(n)) {
-                        seen.add(n);
-                        q.push(n)
-                    }
-                }
+            const index = LineageGraphIndex.build(paths, p => p.getAttribute('data-a'), p => p.getAttribute('data-b'));
+            for (const direction of [index.reverse, index.forward]) {
+                LineageGraphIndex.walk(direction, [id], () => false, n => keep.add(n), p => chosen.add(p));
             }
         }
         for (const p of paths) p.setAttribute('opacity', !id || chosen.has(p) ? 1 : .13);

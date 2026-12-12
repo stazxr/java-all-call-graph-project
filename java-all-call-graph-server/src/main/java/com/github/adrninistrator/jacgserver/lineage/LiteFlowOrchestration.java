@@ -24,8 +24,9 @@ final class LiteFlowOrchestration {
             }
         }
         Map<String, List<LiteFlowIndex.Row>> definitions = new LinkedHashMap<>();
-        for (LiteFlowIndex.Row row : index.rows)
-            if (row.kind == LiteFlowIndex.Kind.CHAIN && selected.contains(row.from))
+        if (selected.isEmpty()) return Collections.emptyList();
+        for (LiteFlowIndex.Row row : index.rowsOfKind(LiteFlowIndex.Kind.CHAIN))
+            if (selected.contains(row.from))
                 definitions.computeIfAbsent(row.from, k -> new ArrayList<>()).add(row);
         List<Map<String, Object>> output = new ArrayList<>();
         for (Map.Entry<String, List<LiteFlowIndex.Row>> entry : definitions.entrySet()) {
@@ -41,7 +42,7 @@ final class LiteFlowOrchestration {
                 if (ref.kind == LiteFlowIndex.Kind.CHAIN_REF || ref.kind == LiteFlowIndex.Kind.COMPONENT_REF)
                     refs.put(ref.evidence, ref);
             try {
-                item.put("root", tree(new LiteFlowElParser().parse(row.evidence), "0", row.to, refs));
+                item.put("root", tree(index.parseExpression(row.evidence), "0", row.to, refs));
                 item.put("status", "PARSED");
             } catch (IllegalArgumentException ex) {
                 item.put("status", "UNSUPPORTED");

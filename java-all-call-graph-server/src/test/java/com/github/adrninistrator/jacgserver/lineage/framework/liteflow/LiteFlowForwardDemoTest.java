@@ -27,7 +27,9 @@ class LiteFlowForwardDemoTest {
         String dir = Objects.requireNonNull(System.getProperty("lineage.downDir"), "lineage.downDir");
         String jar = Objects.requireNonNull(System.getProperty("lineage.jar"), "lineage.jar");
         LiteFlowXmlScanner.Result scan = new LiteFlowXmlScanner().scan(Paths.get(jar), n -> false);
-        assertEquals(6, scan.chains.size());
+        assertEquals(15, scan.chains.size());
+        assertEquals(new TreeSet<>(Arrays.asList("lfDirect", "lfNested", "lfParallel", "lfConditional", "lfLifecycle", "lfAllResources", "lfSwitch", "lfFixedLoop", "lfDynamicLoop", "lfWhileLoop", "lfIteratorLoop", "lfMixed", "lfTagged", "lfBreakLoop", "lfExtendedCheck")),
+                scan.chains.stream().map(chain -> chain.id).collect(java.util.stream.Collectors.toCollection(TreeSet::new)));
         String base = "demo.lineage.controller.flow.BaseFlowController", controller = "demo.lineage.controller.flow.FlowScenarioController";
         try (MethodInfoHandler m = new MethodInfoHandler(new LineageEngineAdapter().configuration(dir))) {
             MethodCallHandler c = new MethodCallHandler(m.getDbOperWrapper());
