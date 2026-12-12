@@ -1001,7 +1001,8 @@ select {
         <button type="button" aria-pressed="false">LiteFlow 流程编排</button>
     </nav>
     <section id="liteflowPanel" hidden></section>
-    <p class="help">统计说明：API、数据库表、存储过程及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及 SQL
+    <p class="help">统计说明：API、数据库资源（表及存储过程）及 FEIGN、TDMQ、JVM_CACHE、CRS 为当前查询的资源数量；SQL 证据为调用及
+        SQL
         来源记录数，同一资源可能对应多条证据。</p>
     <div class="workspace" id="lfGraphWorkspace">
         <section id="graphPanel"><h2>有效上下游血缘</h2>
@@ -1382,8 +1383,9 @@ select {
 
     const palette = {
         API: ['API', '#2563eb', '#eff6ff'],
+        DATABASE: ['数据库资源', '#16a34a', '#f0fdf4'],
         TABLE: ['数据库表', '#16a34a', '#f0fdf4'],
-        PROCEDURE: ['存储过程', '#0d9488', '#f0fdfa'],
+        PROCEDURE: ['存储过程', '#16a34a', '#f0fdf4'],
         SQL: ['SQL 证据', '#64748b', '#f1f5f9'],
         FEIGN: ['FEIGN', '#7c3aed', '#f5f3ff'],
         TDMQ: ['TDMQ', '#db2777', '#fdf2f8'],
@@ -1394,10 +1396,10 @@ select {
         PARTIAL: ['部分解析', '#b45309', '#ffedd5'],
         FAILED: ['解析失败', '#b91c1c', '#fee2e2']
     };
-    const legendKeys = ['API', 'ROOT', 'METHOD', 'TABLE', 'PROCEDURE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS', 'PARTIAL', 'FAILED'];
+    const legendKeys = ['API', 'ROOT', 'METHOD', 'DATABASE', 'FEIGN', 'TDMQ', 'JVM_CACHE', 'CRS', 'PARTIAL', 'FAILED'];
 
     function nodeKind(n) {
-        return n.id === 'root' ? 'ROOT' : n.resourceType && palette[n.resourceType] ? n.resourceType : n.types?.includes('API') ? 'API' : 'METHOD';
+        return n.id === 'root' ? 'ROOT' : ['TABLE', 'PROCEDURE'].includes(n.resourceType) ? 'DATABASE' : n.resourceType && palette[n.resourceType] ? n.resourceType : n.types?.includes('API') ? 'API' : 'METHOD';
     }
 
     function evidenceState(d) {
@@ -1446,6 +1448,24 @@ select {
         const item = el('span', '', $('graphLegend'));
         dot(item, key);
         el('span', palette[key][0], item);
+    }
+
+    function databaseResources(s) {
+        if (Array.isArray(s.databaseResources)) return s.databaseResources;
+        return [
+            ...(s.tables || []).map(t => ({
+                resourceType: 'DATABASE',
+                resourceSubtype: 'TABLE',
+                resourceName: t.tableName,
+                operations: t.operations || []
+            })),
+            ...(s.procedures || []).map(p => ({
+                resourceType: 'DATABASE',
+                resourceSubtype: 'PROCEDURE',
+                resourceName: p,
+                operations: ['CALL']
+            }))
+        ];
     }
 
     function apiEndpoints(s) {
@@ -1713,6 +1733,7 @@ select {
             return ['FEIGN', feignEntryLabel(enterprise)].filter(Boolean).join(' · ');
         }
         if (compactTypes.has(n.resourceType)) return [n.resourceType, ...new Set((n.details || []).map(d => d.resourceEvidence?.operation).filter(Boolean))].join(' · ');
+        if (n.resourceType === 'PROCEDURE') return '存储过程 · CALL';
         if (n.resourceType) return palette[n.resourceType]?.[0] || n.resourceType;
         if (n.resource) return '数据库资源';
         if (n.id === 'root') return '目标方法';
@@ -1735,7 +1756,7 @@ select {
         }
         heading.style.color = kind === 'METHOD' ? '#475569' : palette[paintKind(n)][1];
         if (kind !== 'FEIGN') {
-            const category = el('p', palette[kind][0], p);
+            const category = el('p', kind === 'DATABASE' ? '数据库资源 · ' + palette[n.resourceType][0] : palette[kind][0], p);
             dot(category, kind);
         }
         if (matches.length && lfLinks.openOccurrence) {
@@ -2324,8 +2345,7 @@ select {
         }).length;
         for (const [key, v] of [
             ['API', apiEndpoints(s).length],
-            ['TABLE', (s.tables || []).length],
-            ['PROCEDURE', (s.procedures || []).length],
+            ['DATABASE', databaseResources(s).length],
             ['SQL', (s.sqlEvidence || []).length],
             ['FEIGN', countMiddleware('FEIGN')],
             ['TDMQ', countMiddleware('TDMQ')],
@@ -2336,7 +2356,11 @@ select {
             m.className = 'metric';
             el('span', palette[key][0], m);
             dot(m, key);
-            el('strong', v, m)
+            el('strong', v, m);
+            if (key === 'DATABASE') {
+                const db = databaseResources(s);
+                el('div', '表 ' + db.filter(x => x.resourceSubtype === 'TABLE').length + ' · 存储过程 ' + db.filter(x => x.resourceSubtype === 'PROCEDURE').length, m);
+            }
         }
         const groups = new Map();
         for (const n of nodes.values()) {
@@ -2476,12 +2500,17 @@ select {
             const th = el('th', label, head);
             th.style.textAlign = 'left';
         }
-        for (const [type, items] of [['API', apiEndpoints(s)], ['数据库表', s.tables || []], ['存储过程', s.procedures || []]]) for (const item of items) {
+        for (const item of apiEndpoints(s)) {
             const tr = el('tr', '', table);
-            const typeCell = el('td', type, tr);
-            dot(typeCell, type === 'API' ? 'API' : type === '数据库表' ? 'TABLE' : 'PROCEDURE');
-            el('td', typeof item === 'string' ? item : item.uri || item.tableName || JSON.stringify(item), tr);
-            el('td', item.httpMethod || (item.operations || []).join(' / '), tr)
+            dot(el('td', 'API', tr), 'API');
+            el('td', item.uri, tr);
+            el('td', item.httpMethod || '', tr);
+        }
+        for (const item of databaseResources(s)) {
+            const tr = el('tr', '', table);
+            dot(el('td', '数据库资源 · ' + (item.resourceSubtype === 'PROCEDURE' ? '存储过程' : '表'), tr), 'DATABASE');
+            el('td', item.resourceName, tr);
+            el('td', (item.operations || []).join(' / '), tr);
         }
         // Middleware resources are part of the same impact summary as SQL/table resources.
         // Prefer impactSummary.middleware (the canonical summary), with top-level fallback.

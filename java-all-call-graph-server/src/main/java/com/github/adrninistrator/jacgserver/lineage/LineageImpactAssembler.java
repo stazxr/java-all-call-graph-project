@@ -127,6 +127,6 @@ public final class LineageImpactAssembler {
         result.put("serviceName", ctx.serviceName);
         result.put("sqlDialect", ctx.dialect.name());
         result.put("sqlScan", ctx.sqlScanReport());
-        result.put("impactSummary", map("apis", apis, "apiEndpoints", apiEndpoints, "tables", tableList, "procedures", procedures, "unresolvedResources", unresolved, "sqlEvidence", evidence));
+        result.put("impactSummary", map("apis", apis, "apiEndpoints", apiEndpoints, "tables", tableList, "procedures", procedures, "databaseResources", DatabaseResources.from(tableList, procedures), "unresolvedResources", unresolved, "sqlEvidence", evidence));
     }
 }
