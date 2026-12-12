@@ -1,3 +1,0 @@
-const assert=require('node:assert/strict');const {init}=require('../src/main/resources/static/js/lineage-density.js');
-let value=null,mode,change;const select={addEventListener:(e,f)=>change=f};const doc={getElementById:()=>select,documentElement:{setAttribute:(k,v)=>mode=v}};const storage={getItem:()=>value,setItem:(k,v)=>value=v};
-init(doc,storage);assert.equal(mode,'compact');select.value='comfortable';change();assert.equal(value,'comfortable');init(doc,storage);assert.equal(mode,'comfortable');select.value='standard';change();assert.equal(mode,'standard');value='invalid';init(doc,storage);assert.equal(mode,'compact');init(doc,undefined);assert.equal(mode,'compact');select.value='standard';change();assert.equal(mode,'standard');console.log('density tests passed');

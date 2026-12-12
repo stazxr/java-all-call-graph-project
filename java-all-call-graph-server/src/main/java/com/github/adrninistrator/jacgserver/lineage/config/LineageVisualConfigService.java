@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.github.adrninistrator.jacgserver.lineage.sql.SqlDialect;
+import com.github.adrninistrator.jacgserver.lineage.sql.SqlVariantLimit;
 
 import java.io.IOException;
 import java.nio.file.*;
@@ -39,9 +40,16 @@ public final class LineageVisualConfigService {
         return ServiceResourcesLocator.locate(root, "CUSTOM".equals(mode) ? custom : null);
     }
 
+    public static int maxSqlVariants(ObjectNode cfg) {
+        JsonNode n = cfg.get("maxSqlVariants");
+        if (n == null) return SqlVariantLimit.DEFAULT;
+        if (!n.isIntegralNumber() || !n.canConvertToInt()) throw new IllegalArgumentException("maxSqlVariants 必须为整数");
+        return SqlVariantLimit.validate(n.intValue());
+    }
+
     public ObjectNode defaults() {
         return json.createObjectNode().put("dialect", "MYSQL").put("nestedJarPrefix", "")
-                .put("scanMode", "AUTO").put("resourcesMode", "AUTO").put("resourcesCustom", "");
+                .put("scanMode", "AUTO").put("resourcesMode", "AUTO").put("resourcesCustom", "").put("maxSqlVariants", SqlVariantLimit.DEFAULT);
     }
 
     public ObjectNode read(Path directory) throws IOException {
@@ -73,6 +81,7 @@ public final class LineageVisualConfigService {
             if (rc.isEmpty() || rc.startsWith("/") || rc.startsWith("\\") || rc.matches("^[A-Za-z]:.*") || Paths.get(rc).isAbsolute() || Arrays.asList(rc.replace('\\', '/').split("/")).contains(".."))
                 throw new IllegalArgumentException("请填写源码根目录内的相对资源路径");
         }
+        cfg.put("maxSqlVariants", maxSqlVariants(input));
         return cfg;
     }
 

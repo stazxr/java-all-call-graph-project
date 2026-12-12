@@ -4,6 +4,11 @@ import java.util.*;
 
 public final class MybatisAnnotationSqlExtractor {
     public static List<SqlLineageResult> extract(String annotation, Object value, SqlDialect dialect) {
+        return extract(annotation, value, dialect, SqlVariantLimit.DEFAULT);
+    }
+
+    public static List<SqlLineageResult> extract(String annotation, Object value, SqlDialect dialect, int limit) {
+        SqlVariantLimit.validate(limit);
         String prefix = "org.apache.ibatis.annotations.";
         if (!annotation.startsWith(prefix)) return Collections.emptyList();
         String kind = annotation.substring(prefix.length());
@@ -23,7 +28,7 @@ public final class MybatisAnnotationSqlExtractor {
             if (!parts.isEmpty()) sql = String.join(" ", parts);
         }
         if (!kind.endsWith("Provider") && sql != null && sql.trim().startsWith("<script"))
-            return DynamicSqlExtractor.script(sql, dialect);
+            return DynamicSqlExtractor.script(sql, dialect, limit);
         if (kind.endsWith("Provider") || sql == null || sql.trim().isEmpty() || sql.trim().startsWith("<script")) {
             SqlLineageResult r = new SqlLineageResult(sql, dialect);
             r.status = SqlParseStatus.PARTIAL;

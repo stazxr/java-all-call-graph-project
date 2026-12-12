@@ -37,6 +37,17 @@ class LineageVisualConfigServiceTest {
     }
 
     @Test
+    void variantLimitValidation() throws Exception {
+        assertEquals(64, service.read(dir).path("maxSqlVariants").asInt());
+        service.save(dir, service.defaults().put("maxSqlVariants", 128));
+        for (int invalid : new int[]{0, -1, 513})
+            assertThrows(IllegalArgumentException.class, () -> service.save(dir, service.defaults().put("maxSqlVariants", invalid)));
+        assertThrows(IllegalArgumentException.class, () -> service.save(dir, service.defaults().put("maxSqlVariants", "128")));
+        assertThrows(IllegalArgumentException.class, () -> service.save(dir, service.defaults().put("maxSqlVariants", 1.5)));
+        assertEquals(128, service.read(dir).path("maxSqlVariants").asInt());
+    }
+
+    @Test
     void legacyPrefix() throws Exception {
         Files.write(dir.resolve(LineageVisualConfigService.FILE_NAME), "{\"nestedJarPrefix\":\"order-\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertEquals("CUSTOM", service.read(dir).path("scanMode").asText());

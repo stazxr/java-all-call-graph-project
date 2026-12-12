@@ -32,6 +32,10 @@ public final class ServiceLineageContext {
     }
 
     ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan, ServiceResourcesLocator.Result location) {
+        this(name, jar, dialect, up, down, scan, location, SqlVariantLimit.DEFAULT);
+    }
+
+    ServiceLineageContext(String name, Path jar, SqlDialect dialect, String up, String down, MapperScanResult scan, ServiceResourcesLocator.Result location, int limit) {
         this.resourcesLocation = Objects.requireNonNull(location);
         this.properties = new StaticPropertyResolver(location.path());
         this.serviceName = Objects.requireNonNull(name);
@@ -39,7 +43,7 @@ public final class ServiceLineageContext {
         this.dialect = Objects.requireNonNull(dialect);
         this.upDir = Objects.requireNonNull(up);
         this.downDir = Objects.requireNonNull(down);
-        this.sqlService = new SqlLineageService(scan, dialect);
+        this.sqlService = new SqlLineageService(scan, dialect, limit);
     }
 
     private java.util.Map<String, Object> report;
@@ -59,6 +63,10 @@ public final class ServiceLineageContext {
 
     public static ServiceLineageContext scanLocated(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter, ServiceResourcesLocator.Result location) throws java.io.IOException {
         return new ServiceLineageContext(name, jar, dialect, up, down, new MapperXmlScanner(filter).scan(jar, dialect), location);
+    }
+
+    public static ServiceLineageContext scanLocated(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter, ServiceResourcesLocator.Result location, int limit) throws java.io.IOException {
+        return new ServiceLineageContext(name, jar, dialect, up, down, new MapperXmlScanner(filter, limit).scan(jar, dialect), location, limit);
     }
 
     public static ServiceLineageContext scan(String name, Path jar, SqlDialect dialect, String up, String down, Predicate<String> filter, MapperXmlScanner.XmlReader reader) throws java.io.IOException {

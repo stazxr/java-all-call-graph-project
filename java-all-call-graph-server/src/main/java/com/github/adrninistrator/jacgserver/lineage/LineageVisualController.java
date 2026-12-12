@@ -126,6 +126,7 @@ public class LineageVisualController {
         p.size = Files.size(jar);
         p.execId = record.getExecId();
         p.dialect = SqlDialect.valueOf(cfg.path("dialect").asText("MYSQL")).name();
+        p.maxSqlVariants = maxSqlVariants(cfg);
         p.prefix = cfg.path("nestedJarPrefix").asText("");
         p.scanMode = scanMode(cfg);
         p.resourcesMode = resourcesMode(cfg);
@@ -138,7 +139,7 @@ public class LineageVisualController {
 
     private void verify(Snapshot p) throws IOException {
         Snapshot n = snapshot(p.id);
-        if (!Objects.equals(p.execId, n.execId) || !p.jar.equals(n.jar) || p.modified != n.modified || p.size != n.size || !p.up.equals(n.up) || !p.down.equals(n.down) || !Objects.equals(p.source, n.source) || !p.dialect.equals(n.dialect) || !p.prefix.equals(n.prefix) || !p.scanMode.equals(n.scanMode) || !p.resourcesMode.equals(n.resourcesMode) || !p.resourcesCustom.equals(n.resourcesCustom) || p.resourcesLocation.status != n.resourcesLocation.status || !Objects.equals(p.resourcesLocation.resourcesPath, n.resourcesLocation.resourcesPath) || !p.resourcesLocation.candidates.equals(n.resourcesLocation.candidates))
+        if (p.maxSqlVariants != n.maxSqlVariants || !Objects.equals(p.execId, n.execId) || !p.jar.equals(n.jar) || p.modified != n.modified || p.size != n.size || !p.up.equals(n.up) || !p.down.equals(n.down) || !Objects.equals(p.source, n.source) || !p.dialect.equals(n.dialect) || !p.prefix.equals(n.prefix) || !p.scanMode.equals(n.scanMode) || !p.resourcesMode.equals(n.resourcesMode) || !p.resourcesCustom.equals(n.resourcesCustom) || p.resourcesLocation.status != n.resourcesLocation.status || !Objects.equals(p.resourcesLocation.resourcesPath, n.resourcesLocation.resourcesPath) || !p.resourcesLocation.candidates.equals(n.resourcesLocation.candidates))
             throw new IllegalStateException("分析数据或配置已变化，请重新查询");
     }
 
@@ -164,6 +165,7 @@ public class LineageVisualController {
         Map<String, Object> db = v.getJacgConfig() == null ? null : v.getJacgConfig().getDbConfig();
         r.put("analysisDatabase", db != null && "false".equalsIgnoreCase(String.valueOf(db.get("CDKE_DB_USE_H2"))) ? "MYSQL" : "H2");
         r.put("resourcesMode", resourcesMode(cfg));
+        r.put("maxSqlVariants", maxSqlVariants(cfg));
         r.put("resourcesCustom", cfg.path("resourcesCustom").asText(""));
         r.put("resourcesLocation", resources(v.getProjectRootDir(), resourcesMode(cfg), cfg.path("resourcesCustom").asText("")));
         try {
@@ -256,7 +258,7 @@ public class LineageVisualController {
             timing.put("sqlCacheMs", elapsed(stage));
             timing.put("sqlCacheHit", previous == cached);
             stage = System.nanoTime();
-            ServiceLineageContext context = new ServiceLineageContext(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, cached.scan, p.resourcesLocation);
+            ServiceLineageContext context = new ServiceLineageContext(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, cached.scan, p.resourcesLocation, p.maxSqlVariants);
             context.reuseReport(cached.report);
             timing.put("contextMs", elapsed(stage));
             stage = System.nanoTime();
@@ -291,7 +293,7 @@ public class LineageVisualController {
     }
 
     private List<Object> scanKey(Snapshot p) {
-        return Arrays.asList(p.id, p.execId, p.jar, p.modified, p.size, p.dialect, p.scanMode, p.prefix, p.up, p.down);
+        return Arrays.asList(p.id, p.execId, p.jar, p.modified, p.size, p.dialect, p.scanMode, p.prefix, p.up, p.down, p.maxSqlVariants);
     }
 
     private CachedScan scan(Snapshot p, boolean refresh) throws IOException {
@@ -300,7 +302,7 @@ public class LineageVisualController {
         if (!refresh && old != null && old.key.equals(key)) return old;
         long start = System.nanoTime();
         Set<String> paths = nestedPaths(p);
-        ServiceLineageContext context = ServiceLineageContext.scanLocated(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, nestedFilter(p, paths), p.resourcesLocation);
+        ServiceLineageContext context = ServiceLineageContext.scanLocated(p.name == null ? p.id : p.name, p.jar, SqlDialect.valueOf(p.dialect), p.up, p.down, nestedFilter(p, paths), p.resourcesLocation, p.maxSqlVariants);
         CachedScan next = new CachedScan();
         next.key = key;
         next.scan = context.sqlService.scanResult();
@@ -480,6 +482,7 @@ public class LineageVisualController {
         Path jar;
         long size, modified;
         String resourcesMode, resourcesCustom;
+        int maxSqlVariants;
         ServiceResourcesLocator.Result resourcesLocation;
     }
 }

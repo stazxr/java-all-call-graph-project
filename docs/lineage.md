@@ -1,6 +1,8 @@
 # 全链路血缘工具：源码设计与维护手册（lineage.md）
 
-> 基线：本次上传 java-all-call-graph-server.zip。SHA-256：`2736ff53f7cd14203c782e4c7548dc95199d453f2eafdb0e6cc8fb14e77a61d2`。
+> 更新基线：`V0.8.0-release-source.zip`。本次核对 lineage 包内 90 个生产 Java 文件、102 个测试目录 Java 文件。原章节保留为历史参考，新增章节及当前源码清单优先；不代表本地部署版本或测试执行结果。
+
+> 基线：本次上传 java-all-call-graph-server.zip。
 
 本文覆盖 57 个生产 Java 文件、57 个测试 Java 文件及 1 个 HTML。仅静态源码审阅，未编译、未执行测试。没有原作者基线，以下是扩展层相对于原生调用图的功能分工，不是逐行 Git diff。
 
@@ -1432,4 +1434,528 @@ assertFalse(hits.isEmpty(), "Mapper SQL not found; inspect keys/warnings");
 
 ## 7. 后续维护约定
 
-以本 ZIP 为当前 Server 基线。Demo 只要求编译打包和静态扫描；遇到问题先保存完整方法签名、项目 ID、分析批次、深度、规则文件、原始 JSON、页面截图及预期结果。先判断原生调用数据、扩展检测、汇总还是页面问题，再做最小增量修改。新增能力同步补回归测试及本文。本文不证明 Maven 编译、测试通过或全部 Demo 场景准确；未提供原作者基线，不能确定每一行历史改动。
+原上传 ZIP 为历史章节基线。Demo 只要求编译打包和静态扫描；遇到问题先保存完整方法签名、项目 ID、分析批次、深度、规则文件、原始 JSON、页面截图及预期结果。先判断原生调用数据、扩展检测、汇总还是页面问题，再做最小增量修改。新增能力同步补回归测试及本文。本文不证明 Maven 编译、测试通过或全部 Demo 场景准确；未提供原作者基线，不能确定每一行历史改动。
+
+## 8. V0.8.1 当前架构与配置
+
+# V0.8.1 发布说明
+- 01 Feign 资源展示去重，Demo 基线 8→5。
+- 02 TDMQ→MQ、CRS→REDIS、新增 FTP；MQ、REDIS、JVM_CACHE、FTP 仅按 lineage-resource-rules.json 显式匹配。Feign 独立。
+- 03 MyBatis #{name, jdbcType=VARCHAR} 在解析前规范化，保留原始证据。
+- 04 lineage-visual.json 新增 maxSqlVariants，默认64，整数1～512，配置变化后 SQL 缓存失效；覆盖血缘工作台 XML 和动态注解。
+- 05 版本标识与发布整理，无新增功能。
+## 已知限制
+RETURNING id 为原测试容许的 Druid 方言限制；Provider SQL 不还原；动态替换、超限可能部分解析；独立 ChangeLineageService 旧入口默认64；512 未经内网压力测试。旧自动缓存识别不再启用。
+
+# LiteFlow 配置与使用
+
+项目编辑 → 扩展框架 → LiteFlow 配置。依赖检测仅作提示，不自动启用。按项目启用并保存规则。Demo 配置见下方（来自最新 Demo）。
+
+```json
+{
+  "version": 1,
+  "enabled": true,
+  "executionRules": [
+    {
+      "owner": "demo.lineage.controller.flow.BaseFlowController",
+      "method": "execute",
+      "chainIdArg": 1
+    }
+  ],
+  "componentRules": [
+    {
+      "baseClass": "demo.lineage.service.flow.AbstractBusinessAction",
+      "entryMethod": "execute()"
+    }
+  ]
+}
+```
+
+选择已分析项目、执行批次、Java 方法及深度（1–50），查询血缘。编排页可选择 Chain、缩放、全屏、导出；有效上下游图展示依赖及资源关联而非执行时序。
+
+Demo 验证入口：FlowScenarioController.direct、extendedCheck、all；反向 FlowReadNode.process。GET /api/v1/lineage-visual/query 参数 projectId、execId、method、depth。动态 Chain、缺失 Chain 或不支持表达式应查看诊断，不视为完整解析。
+
+# 性能及已知限制
+
+最终用户截图（单次样本，SQL 缓存命中）：
+
+| 指标 | direct | all |
+|---|---:|---:|
+| 整体 ms | 1623 | 8751 |
+| 后端 ms | 1520 | 8547 |
+| JDBC ms | 73 | 5203 |
+| 前端同步渲染 ms | 14 | 105 |
+| 节点/边 | 23/21 | 615/613 |
+| SQL 部分解析/失败 | 1/0 | 3/0 |
+
+前端同步渲染不含最终绘制。缺少优化前同环境完整基线，不宣称整体提升比例。综合 JDBC 仍耗时较高；大规模非 JDBC 未充分验证。MyBatis Provider SQL 无法完整还原；存储过程内部表血缘、按资源名全项目反查、批量影响接口统一未实现。静态分析不等于运行轨迹。LF-05-06 部分原计划测试未单独执行；最终五项回归由用户确认通过。
+
+# 部署与配置迁移
+备份源码、JAR、项目配置及分析数据库。V0.8.0 用户合并累计增量；已合并04用户仅合并05版本文件，保留本地差异。server/ 对应 Server 模块根目录，demo/ 对应 Demo 根目录。
+在原父工程编译打包，部署并重启，Ctrl+F5。无新增数据库迁移要求；未变更的业务 JAR 无需重新分析。若 Demo 尚未应用02，更新 Demo 源码、打包并重新静态分析，配置样例复制至 Demo 实际项目配置目录。
+旧 TDMQ/CRS 类型别名可加载，输出 MQ/REDIS；建议逐步改名。原自动缓存识别须补充显式规则。空规则不识别四类资源；不要用 Demo 配置覆盖内网。按实际字节码 owner/method/signature 和 resourceArg 配置。
+maxSqlVariants 缺省64，按项目调整128/256/512，保存后下次查询生效，不需重启或重分析；越大可能越耗时。
+回滚：恢复原 JAR、源码及配置备份；如变更分析数据，按备份策略恢复。
+
+## 9. 当前源码完整索引
+
+以下为发布候选包实际路径，历史逐类说明不能替代当前实现。新增类给出源码声明与依赖线索，供 IDE 定位。
+
+### `AnalysisCompletedEvent.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `ApiHttpMethods.java`
+
+- 声明方法线索：resolve、read、endpoints。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `DatabaseResources.java`
+
+- 声明方法线索：from、row。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `JdbcLineageIntegration.java`
+
+- 声明方法线索：jdbc。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LineageController.java`
+
+- 声明方法线索：methods、query、error。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LineageEngineAdapter.java`
+
+- 声明方法线索：configuration、run、runBatch。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LineageImpactAssembler.java`
+
+- 声明方法线索：sqlDetails、xmlDetail、assemble。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LineageService.java`
+
+- 声明方法线索：map、directory、search、searchDirectory、query、queryDirectories、queryInternal、indexedDirection、elapsed、direction、classify、attributes。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LineageVisualController.java`
+
+- 声明方法线索：elapsed、project、directory、settings、settingsRead、snapshot、verify、expected、list、configuration、save、liteFlowDependency、readLiteFlowConfig、saveLiteFlowConfig、methods、locate、query、scanKey、scan、nestedPaths、nestedFilter、liteFlowSnapshots、liteFlowFingerprint、ensureLiteFlow、verifyLiteFlowConfig、buildLiteFlowIndex、refreshLiteFlowIndex、collectLiteFlow、warmSqlCache、sqlScan、refreshSqlScan、scanResponse、error。
+- 扩展层显式依赖：ResourceArgumentResolver、SqlDialect、ServiceResourcesLocator、LineageVisualConfigService。
+
+### `LiteFlowBuildLifecycle.java`
+
+- 声明方法线索：elapsed。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LiteFlowHttpQuery.java`
+
+- 声明方法线索：elapsed、collect、boundary。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LiteFlowIndexVersion.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LiteFlowOrchestration.java`
+
+- 声明方法线索：tree。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LiteFlowResourceGraph.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `LiteFlowSnapshotManager.java`
+
+- 声明方法线索：init。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `NativeResourceContext.java`
+
+- 声明方法线索：requireHash。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `QueryLookupCache.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `ResourceLineageIntegration.java`
+
+- 声明方法线索：isSyntheticInterfaceDispatch、hasCacheAnnotation、attr、names。
+- 扩展层显式依赖：StaticPropertyResolver。
+
+### `ServiceLineageContext.java`
+
+- 声明方法线索：scan、scanWithResources、scanLocated。
+- 扩展层显式依赖：StaticPropertyResolver、ServiceResourcesLocator。
+
+### `change/ChangeAnalysisService.java`
+
+- 声明方法线索：validArray、segment、ancestor、contains、hasCode、owner、issue、map、analyze、analyzeChanges、write。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `change/ChangeLineageBatch.java`
+
+- 声明方法线索：execute、strings。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `change/ChangeLineageService.java`
+
+- 声明方法线索：verify、run、runWithResources、runLocated。
+- 扩展层显式依赖：SqlDialect、ServiceResourcesLocator。
+
+### `change/JacgMethodResolver.java`
+
+- 声明方法线索：declaredMember、collectOwner、resolve、write。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `change/MethodMatcher.java`
+
+- 声明方法线索：erase、select。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `config/LineageVisualConfigService.java`
+
+- 声明方法线索：scanMode、resourcesMode、resources、maxSqlVariants、defaults、read、validate、save。
+- 扩展层显式依赖：SqlDialect、SqlVariantLimit。
+
+### `config/ServiceResourcesLocator.java`
+
+- 声明方法线索：result、explicit、locate、path。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `config/StaticPropertyResolver.java`
+
+- 声明方法线索：included、load、getLoadedFileCount、getDiagnostics、property、resolve、expand。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `database/ProjectAppName.java`
+
+- 声明方法线索：conflicts、isValid。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowComponentResolver.java`
+
+- 声明方法线索：resolve。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowConfig.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowConfigLoader.java`
+
+- 声明方法线索：parameters、rows、fields、string、matching、require、invalid、empty、sha256、load、parse、parseBytes。
+- 扩展层显式依赖：ResourceRuleConfigPath。
+
+### `framework/liteflow/LiteFlowDependencyDetector.java`
+
+- 声明方法线索：detect。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowElParser.java`
+
+- 声明方法线索：parse。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowEntryResolver.java`
+
+- 声明方法线索：resolve。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowForwardTraversal.java`
+
+- 声明方法线索：emit、query、expand。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowIndex.java`
+
+- 声明方法线索：parseExpression、group、forward、reverse、rowsOfKind、complete、equals、hashCode。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowIndexBuilder.java`
+
+- 声明方法线索：standard、add、diag、build、walk。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowIndexRepository.java`
+
+- 声明方法线索：digest、write、read、initialize、load、save、deleteProject、retain。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowJacgEntryAdapter.java`
+
+- 声明方法线索：resolve。
+- 扩展层显式依赖：ResourceArgumentResolver。
+
+### `framework/liteflow/LiteFlowJacgIndexCollector.java`
+
+- 声明方法线索：refs、collect、expand。
+- 扩展层显式依赖：ResourceArgumentResolver。
+
+### `framework/liteflow/LiteFlowPathNormalizer.java`
+
+- 声明方法线索：normalize。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowProjectSettings.java`
+
+- 声明方法线索：path、read、save。
+- 扩展层显式依赖：ResourceRuleConfigPath。
+
+### `framework/liteflow/LiteFlowReverseTraversal.java`
+
+- 声明方法线索：callerStep、emit、query、expand。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/LiteFlowXmlScanner.java`
+
+- 声明方法线索：charge、read、xml、scan、complete。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `framework/liteflow/NativeRootIndex.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JacgJdbcReader.java`
+
+- 声明方法线索：source、read。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JdbcBatchResolver.java`
+
+- 声明方法线索：reject、receiver、replay。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JdbcBuilderResolver.java`
+
+- 声明方法线索：builder、pop、fail、resolve。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JdbcBytecodeReader.java`
+
+- 声明方法线索：map、signature、md5、close。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JdbcCallSiteMatcher.java`
+
+- 声明方法线索：match。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JdbcExtractor.java`
+
+- 声明方法线索：statement、springExecution、isJdbcCall、prepare、name、stringArg、prepared、extract、copy、getStatus。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `jdbc/JdbcSqlSourceResolver.java`
+
+- 声明方法线索：frame、call、resolve、limit、add、arg、ret、objectArg、objectReturn、extract。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/EnterpriseFeignMetadata.java`
+
+- 声明方法线索：leadingPlaceholderEnd、joinPath、resolve、valid、component、marker。
+- 扩展层显式依赖：StaticPropertyResolver。
+
+### `resource/FeignAnnotationReader.java`
+
+- 声明方法线索：nativeCall、client、method。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/FeignDetector.java`
+
+- 声明方法线索：dynamic、join、alias、scalar、values、getType、matches、isObjectGetClass、detect。
+- 扩展层显式依赖：StaticPropertyResolver。
+
+### `resource/FeignMetadata.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/JvmCacheCallInfoProvider.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/JvmCacheDetector.java`
+
+- 声明方法线索：add、frameworkOperation、isMapOwner、isContainerOwner、containerOperation、safe、getType、matches、detect、classify。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/JvmCacheOptions.java`
+
+- 声明方法线索：bool、defaults。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceArgumentResolver.java`
+
+- 声明方法线索：resolve、bound、verifiedCall、limit、arg、add、ret。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceCall.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceDetector.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceDetectorRegistry.java`
+
+- 声明方法线索：detect。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceEvidence.java`
+
+- 声明方法线索：getInvolvementStatus。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceRule.java`
+
+- 声明方法线索：matches。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceRuleConfig.java`
+
+- 声明方法线索：rules。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceRuleConfigLoader.java`
+
+- 声明方法线索：text、load、parse。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceRuleConfigPath.java`
+
+- 声明方法线索：resolve。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceRuleConfigService.java`
+
+- 声明方法线索：validate、file、read、save。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/ResourceType.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `resource/RuleResourceDetector.java`
+
+- 声明方法线索：getType、matches、detect。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/DruidSqlDialectParser.java`
+
+- 声明方法线索：parse、parseMapper、parseInternal、visit。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/DynamicSqlExtractor.java`
+
+- 声明方法线索：escape、script、single、add、combine、append、body、expand、original、risky、collect。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/GaussAstEnhancer.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MapperScanResult.java`
+
+- 声明方法线索：isComplete。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MapperSqlIndex.java`
+
+- 声明方法线索：hasNamespace、find、keys。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MapperSqlInfo.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MapperXmlScanner.java`
+
+- 声明方法线索：mapperNamespace、read、warn、scan、wanted、entry、parseAll。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MybatisAnnotationSqlExtractor.java`
+
+- 声明方法线索：extract。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MybatisParameterNormalizer.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MybatisXmlParserAdapter.java`
+
+- 声明方法线索：parse。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/MysqlAstEnhancer.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlDialect.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlDialectParser.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlLineageResult.java`
+
+- 声明方法线索：pairs。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlLineageService.java`
+
+- 声明方法线索：maxSqlVariants、dialect、query、scanResult。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlOperation.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlParseStatus.java`
+
+- 声明方法线索：见源码（类型或包级声明）。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/SqlVariantLimit.java`
+
+- 声明方法线索：validate。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+### `sql/StatementEvidence.java`
+
+- 声明方法线索：map、build。
+- 扩展层显式依赖：无显式跨包导入；同包依赖见源码。
+
+## 10. 维护决策与排障流程
+
+1. 固定项目、execId、JAR、深度和完整方法签名，保存原始 JSON；先确认分析批次有效。
+2. 原生边缺失先核查 JACG；LiteFlow 虚拟边缺失检查配置、Chain 定义、ENTRY 与诊断。THEN 的编排顺序不等于血缘图边的布局顺序。
+3. SQL 先核查原始证据，再核查规范化、候选限制、方言与 CRUD 汇总；不要用运行时 SQL 猜测静态结果。
+4. MQ/REDIS/JVM_CACHE/FTP 先核对显式规则及参数位置；旧自动识别和旧类型名称不得作为当前验收依据。Feign 单独识别。
+5. 性能修改须同时比较结果语义、冷暖缓存、阶段耗时及诊断；不可通过减少合法路径或证据取得虚假提速。
+6. 修改后同步 lineage-test.md 的测试入口和 Demo test-readme.md 的页面案例。

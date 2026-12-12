@@ -1,0 +1,21 @@
+Java All Call Graph Project — Lineage Extension
+
+本项目为独立维护的工程整合及二次开发版本，并非上游项目的官方发行版本。
+
+上游项目及来源：
+java-all-call-graph — Adrninistrator 及相关贡献者
+https://github.com/Adrninistrator/java-all-call-graph
+
+java-all-call-graph-server — Adrninistrator 及相关贡献者
+https://github.com/Adrninistrator/java-all-call-graph-server
+
+java-callgraph2 — Maven 依赖，未整合其源码
+https://github.com/Adrninistrator/java-callgraph2
+
+主要修改与新增内容：统一 Maven 多模块工程、全链路血缘分析、SQL 与数据库资源识别、FEIGN 与中间件资源识别、LiteFlow 静态编排分析、可视化及诊断，以及自主新增的 java-all-call-graph-test 测试模块。
+
+根目录 LICENSE 所载 Apache License 2.0 仅适用于已按该许可证授权的代码，以及本项目权利人有权且明确按该许可证授权的新增或修改内容。它不对其他上游代码授予新的权利。
+java-all-call-graph-server 的上游许可证及修改、再分发授权尚待确认；在取得相应授权前，不公开分发涉及该模块的源码或构建产物。
+
+上游原有版权、许可证及适用的 NOTICE 声明应予保留。本文件不替代原始声明或授权，也不表示上游作者认可本项目。
+具体组件授权范围参见 THIRD-PARTY-NOTICES.md。

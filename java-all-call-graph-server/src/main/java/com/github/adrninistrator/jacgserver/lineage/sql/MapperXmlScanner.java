@@ -11,14 +11,21 @@ public final class MapperXmlScanner {
     private static final int XML_LIMIT = 8 * 1024 * 1024, JAR_LIMIT = 128 * 1024 * 1024, MAX_DEPTH = 3, MAX_ENTRIES = 200000;
     private final XmlReader reader;
     private final boolean dynamic;
+    private final int limit;
     private final Predicate<String> nestedFilter;
     public MapperXmlScanner(XmlReader reader, Predicate<String> nestedFilter) {
         this.dynamic = false;
+        this.limit = SqlVariantLimit.DEFAULT;
         this.reader = Objects.requireNonNull(reader);
         this.nestedFilter = Objects.requireNonNull(nestedFilter);
     }
 
     public MapperXmlScanner(Predicate<String> nestedFilter) {
+        this(nestedFilter, SqlVariantLimit.DEFAULT);
+    }
+
+    public MapperXmlScanner(Predicate<String> nestedFilter, int limit) {
+        this.limit = SqlVariantLimit.validate(limit);
         this.reader = null;
         this.dynamic = true;
         this.nestedFilter = Objects.requireNonNull(nestedFilter);
@@ -184,7 +191,7 @@ public final class MapperXmlScanner {
                 String id = e.getAttribute("id");
                 if (!r.index.find(ns, id).isEmpty()) r.warnings.add("DUPLICATE_MAPPER_ID: " + doc.getKey() + ":" + id);
                 int seq = 0;
-                for (SqlLineageResult sql : new DynamicSqlExtractor(fragments).parse(e, ns, d)) {
+                for (SqlLineageResult sql : new DynamicSqlExtractor(fragments, limit).parse(e, ns, d)) {
                     r.index.add(new MapperSqlInfo(ns, id, doc.getKey(), ++seq, sql));
                     r.sqlCount++;
                 }

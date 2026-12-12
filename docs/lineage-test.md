@@ -1,8 +1,10 @@
 # lineage-test.md — Server 血缘测试与回归维护手册
 
+> 更新基线：`V0.8.0-release-source.zip`。本次核对 lineage 包内 90 个生产 Java 文件、102 个测试目录 Java 文件。原章节保留为历史参考，新增章节及当前源码清单优先；不代表本地部署版本或测试执行结果。
+
 ## 1. 范围与运行说明
 
-源码：`java-all-call-graph-server.zip`；SHA-256：`2736ff53f7cd14203c782e4c7548dc95199d453f2eafdb0e6cc8fb14e77a61d2`。
+源码：`java-all-call-graph-server.zip`。
 
 范围：`src/test/java/com/github/adrninistrator/jacgserver/lineage`，共 57 个 Java 文件。本文描述源码中的测试意图，不是执行报告。未执行 Maven 或真实扫描。旧测试可能绑定旧 Demo、zblog 或专用分析数据，不能直接假定适配 DEMO-MIXED-06。
 
@@ -1422,3 +1424,1531 @@ System.out.println(d + " annotation / CALL / unresolved PASS");
 ## 4. 回归顺序建议
 
 先执行不依赖外部数据的断言测试，再执行配置、规则、SQL 和调用点专项；准备匹配的 JACG 数据后执行集成验收，失败时用对应 Probe 定位。最后使用 Demo 的 test-readme.md 验证实际页面。本文不替代页面测试，也不证明所有测试已通过。
+## 5. 当前版本测试目录完整清单与执行入口
+
+以下依据发布候选包重新提取；旧章节的断言与资源名称可能过期，执行以当前 Java 源码为准。参数仅列本类直接出现的字面量，辅助类可能另有要求。
+
+### `ApiHttpMethodsTest.java`
+
+- 入口：mappings。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ApiHttpMethodsTest`，按方法运行；Maven：`mvn -Dtest=ApiHttpMethodsTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(Collections.singleton(verb.toUpperCase(Locale.ROOT)), ApiHttpMethods.resolve(Collections.singletonMap(ApiHttpMethods.PREFIX + verb + "Mapping", Collections.emptyMap()), Collections.emptyMap()));
+assertEquals(Collections.singleton("ANY"), ApiHttpMethods.resolve(Collections.singletonMap(ApiHttpMethods.PREFIX + "RequestMapping", Collections.emptyMap()), Collections.emptyMap()));
+assertEquals(Collections.singleton("UNKNOWN"), ApiHttpMethods.resolve(Collections.emptyMap(), Collections.emptyMap()));
+assertEquals(new TreeSet<>(Arrays.asList("GET", "POST", "HEAD")), methods);
+assertEquals(3, ApiHttpMethods.endpoints(Arrays.asList("/same", "/same"), methods).size());
+```
+
+### `DatabaseResourcesTest.java`
+
+- 入口：preservesSameNameAndOperations、empty。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `DatabaseResourcesTest`，按方法运行；Maven：`mvn -Dtest=DatabaseResourcesTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(2, rows.size());
+assertEquals("DATABASE", rows.get(0).get("resourceType"));
+assertEquals("TABLE", rows.get(0).get("resourceSubtype"));
+assertEquals("PROCEDURE", rows.get(1).get("resourceSubtype"));
+assertEquals("schema.same", rows.get(1).get("resourceName"));
+assertEquals(Arrays.asList("SELECT", "UPDATE"), rows.get(0).get("operations"));
+assertEquals(Collections.singletonList("CALL"), rows.get(1).get("operations"));
+assertEquals(2, table.size());
+```
+
+### `EnterpriseFeignAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.upDir`、`lineage.downDir`、`lineage.jdbc.demoJar`、`lineage.overload.demoRoot`、`lineage.feign.enterprise.result`。
+- IDEA：打开 `EnterpriseFeignAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=EnterpriseFeignAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(i == 7 ? "NOT_DETECTED" : "INVOLVED", mid.at("/involvement/FEIGN").asText());
+assertEquals(1, mid.path("evidence").size());
+assertTrue(m.path("callerEnterprise").asBoolean());
+assertEquals("SAME_COMPONENT", m.path("componentRelation").asText());
+assertEquals("QUERY_USER", m.path("targetApiCode").asText());
+assertEquals("GWG", m.path("gatewayMarker").asText());
+assertEquals("CROSS_COMPONENT", m.path("componentRelation").asText());
+assertEquals("/gateway/user-ctx/v1/user/query", m.at("/resolvedPaths/0").asText());
+```
+
+### `FeignIntegrationAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.upDir`、`lineage.downDir`、`lineage.jdbc.demoJar`、`lineage.overload.demoRoot`、`lineage.feign.integration.result`。
+- IDEA：打开 `FeignIntegrationAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=FeignIntegrationAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(1, added.size());
+assertEquals("SUCCESS", r.path("status").asText());
+assertEquals(1, r.path("methodResults").size());
+assertEquals(1, r.at("/impactSummary/middlewareResults").size());
+assertEquals(MIX, r.at("/impactSummary/middlewareResults/0/queryTarget").asText());
+assertTrue(failures.isEmpty(), failures.toString());
+assertEquals(hit ? "INVOLVED" : "NOT_DETECTED", m.at("/involvement/FEIGN").asText(), m.toString());
+assertEquals(hit ? 1 : 0, e.size());
+```
+
+### `LineageAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jar`、`lineage.upDir`、`lineage.downDir`、`lineage.case`、`lineage.cases`。
+- IDEA：打开 `LineageAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=LineageAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertFalse(report.isEmpty(), "No matching cases");
+assertEquals(0, failures, "See " + out.resolve("report.json"));
+```
+
+### `LineageEngineTest.java`
+
+- 入口：demo。
+- 参数线索：`lineage.upDir`、`lineage.downDir`、`lineage.method`。
+- IDEA：打开 `LineageEngineTest`，按方法运行；Maven：`mvn -Dtest=LineageEngineTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(Files.isDirectory(Paths.get(up)));
+assertTrue(Files.isDirectory(Paths.get(down)));
+assertEquals(1, candidates.size(), "请选择完整方法签名");
+assertFalse(((List<?>) ((Map<?, ?>) result.get("upstream")).get("nodes")).isEmpty());
+assertFalse(((List<?>) ((Map<?, ?>) result.get("downstream")).get("nodes")).isEmpty());
+```
+
+### `LineageImpactSmoke.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `LineageIntegrationTest.java`
+
+- 入口：integration。
+- 参数线索：`lineage.jar`、`lineage.upDir`、`lineage.downDir`、`lineage.method`、`lineage.nested.prefix`、`lineage.sql.dialect`。
+- IDEA：打开 `LineageIntegrationTest`，按方法运行；Maven：`mvn -Dtest=LineageIntegrationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(((Collection<?>) summary.get("apis")).containsAll(Arrays.asList("/api/users/addUser", "/api/users/editUser", "/api/users/deleteUser")));
+assertTrue(((List<?>) summary.get("tables")).stream().anyMatch(t -> "user_role_relation".equals(((Map<?, ?>) t).get("tableName")) && ((Collection<?>) ((Map<?, ?>) t).get("operations")).containsAll(Arrays.asList("UPDATE", "DELETE"))));
+assertTrue(((List<?>) summary.get("unresolvedResources")).stream().anyMatch(t -> "MYBATIS_PLUS".equals(((Map<?, ?>) t).get("type"))));
+```
+
+### `LiteFlowBuildLifecycleTest.java`
+
+- 入口：disabledAndInvalidNeverBuild、successAndPartial、failureAndStaleBuildNeverReturnIndex。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowBuildLifecycleTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowBuildLifecycleTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNull(r.index);
+assertEquals(json.equals("bad") ? LiteFlowBuildLifecycle.Status.INVALID : LiteFlowBuildLifecycle.Status.DISABLED, r.status);
+assertSame(i, r.index);
+assertEquals(LiteFlowBuildLifecycle.Status.SUCCESS, r.status);
+assertEquals(LiteFlowBuildLifecycle.Status.PARTIAL, r.status);
+assertTrue(r.diagnostics.contains("NO_RESOLVED_ENTRY"));
+assertEquals(LiteFlowBuildLifecycle.Status.FAILED, r.status);
+assertNull(r.index);
+```
+
+### `LiteFlowFrameworkSplicePocTest.java`
+
+- 入口：spliceRealRunnerFragments、nativeResourceAndApiBaseline。
+- 参数线索：`lineage.splicePoc`、`lineage.downDir`、`lineage.upDir`、`lineage.jar`。
+- IDEA：打开 `LiteFlowFrameworkSplicePocTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowFrameworkSplicePocTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertFalse(paths.isEmpty());
+assertTrue(p.size() - 1 <= depth);
+assertEquals(1, p.stream().filter(s -> s.chain != null).count());
+assertNull(s.row);
+assertNotNull(s.row.getActualMethodHash());
+assertNotNull(s.row.getMethodCallId());
+assertEquals(p.get(i - 1).row.getMethodCallLevel() + 1, s.row.getMethodCallLevel());
+assertEquals(1, graphs.size(), root);
+```
+
+### `LiteFlowFullResourceDemoTest.java`
+
+- 入口：fullResources。
+- 参数线索：`lineage.liteflowFullResourceDemo`、`lineage.upDir`、`lineage.downDir`、`lineage.jar`、`lineage.resourcesDir`、`lineage.feignClient.order.name`、`lineage.liteflow.result`。
+- IDEA：打开 `LiteFlowFullResourceDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowFullResourceDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNull(edge.get("callId"));
+assertNotNull(resourcesArg, "Set -Dlineage.resourcesDir to the Demo bootstrap src/main/resources directory");
+assertFalse(resourcesArg.trim().isEmpty(), "lineage.resourcesDir must not be empty");
+assertTrue(Files.isDirectory(resources), "Invalid resources directory: " + resources);
+assertEquals(6, scan.chains.size());
+assertEquals("RESOLVED", context.resourcesLocation.status.name());
+assertTrue(context.properties.getLoadedFileCount() > 0, "No configuration files loaded");
+assertTrue(context.properties.getDiagnostics().isEmpty(), context.properties.getDiagnostics().toString());
+```
+
+### `LiteFlowHttpQueryTest.java`
+
+- 入口：timingDistinguishesFallbackAndDisabled、disabledAndInvalidNeverAcquire、fusedAndNativeWithoutBoundary、failureAndStaleAndTraversalDiagnosticsFallback、nativeFailurePropagates。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowHttpQueryTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowHttpQueryTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(true, timing.get("fusedAttempted"));
+assertEquals(true, timing.get("nativeAttempted"));
+assertTrue(((Number) timing.get(key)).longValue() >= 0);
+assertEquals(false, timing.get("fusedAttempted"));
+assertEquals(true, timing.get("nativeAttempted"));
+assertEquals("LF05-04B-FIX-v4", field(result, "indexVersion"));
+assertEquals("NATIVE", field(result, "queryMode"));
+assertEquals(config.status.name(), field(result, "status"));
+```
+
+### `LiteFlowOrchestrationTest.java`
+
+- 入口：preservesNestedOrderAndRepeatedReferences。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowOrchestrationTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowOrchestrationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(1, output.size());
+assertEquals("THEN", root.get("value"));
+assertEquals("WHEN", parallel.get("value"));
+assertEquals(first.get("target"), repeated.get("target"));
+assertNotEquals(first.get("position"), repeated.get("position"));
+assertEquals("CHAIN_REF", ((Map<?, ?>) children.get(2)).get("referenceKind"));
+assertEquals(output, LiteFlowOrchestration.forQuery(index, graph));
+assertEquals("THEN", ((Map<?, ?>) LiteFlowOrchestration.forQuery(index, graph).get(0).get("root")).get("value"));
+```
+
+### `LiteFlowRegressionDemoTest.java`
+
+- 入口：regression。
+- 参数线索：`lineage.liteflowRegressionDemo`、`lineage.upDir`、`lineage.downDir`、`lineage.jar`、`lineage.resourcesDir`、`lineage.feignClient.order.name`。
+- IDEA：打开 `LiteFlowRegressionDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowRegressionDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNull(edge.get("callId"));
+assertTrue(level >= 0 && level <= depth, direction + " depth " + level);
+assertNull(levels.put(n.path("id").asText(), level));
+assertTrue(levels.containsKey(from) && levels.containsKey(to));
+assertEquals(1, direction.equals("upstream") ? levels.get(from) - levels.get(to) : levels.get(to) - levels.get(from));
+assertTrue(e.path("callId").isMissingNode() || e.path("callId").isNull());
+assertTrue(levels.containsKey(current));
+if (previous != null) assertTrue(links.contains(previous + "|" + current), "broken path");
+```
+
+### `LiteFlowResourceGraphTest.java`
+
+- 入口：sharedActionKeepsDistinctBranches。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowResourceGraphTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowResourceGraphTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(warnings.isEmpty());
+assertEquals(7, LineageImpactAssembler.rows(graph, "nodes").size());
+assertEquals(2, LineageImpactAssembler.rows(graph, "paths").size());
+assertEquals(4, LineageImpactAssembler.rows(graph, "edges").stream().filter(NativeResourceContext::isBoundary).count());
+assertEquals(2, LineageImpactAssembler.rows(graph, "edges").stream().filter(e -> Objects.equals(42, e.get("callId"))).count());
+```
+
+### `LiteFlowResourceParityDemoTest.java`
+
+- 入口：regression。
+- 参数线索：`lineage.liteflowResourceParityDemo`、`lineage.upDir`、`lineage.downDir`、`lineage.jar`、`lineage.resourcesDir`、`lineage.feignClient.order.name`。
+- IDEA：打开 `LiteFlowResourceParityDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowResourceParityDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNull(edge.get("callId"));
+assertTrue(level >= 0 && level <= depth, direction + " depth " + level);
+assertNull(levels.put(n.path("id").asText(), level));
+assertTrue(levels.containsKey(from) && levels.containsKey(to));
+assertEquals(1, direction.equals("upstream") ? levels.get(from) - levels.get(to) : levels.get(to) - levels.get(from));
+assertTrue(e.path("callId").isMissingNode() || e.path("callId").isNull());
+assertTrue(levels.containsKey(current));
+if (previous != null) assertTrue(links.contains(previous + "|" + current), "broken path");
+```
+
+### `LiteFlowRunnerBatchPocTest.java`
+
+- 入口：compareBatchAndSingle。
+- 参数线索：`lineage.batchPoc`、`lineage.upDir`、`lineage.downDir`。
+- IDEA：打开 `LiteFlowRunnerBatchPocTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowRunnerBatchPocTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(1, one.size(), root);
+assertTrue(one.values().iterator().next().size() > 1, "No non-root calls: " + root);
+for (String key : one.keySet()) assertFalse(singles.containsKey(key), key);
+assertEquals(singles, batch, "up=" + up + ", depth=" + depth);
+assertTrue(r.run(), "up Runner failed");
+assertTrue(r.run(), "down Runner failed");
+```
+
+### `LiteFlowServiceDemoTest.java`
+
+- 入口：serviceQuery。
+- 参数线索：`lineage.liteflowServiceDemo`、`lineage.upDir`、`lineage.downDir`、`lineage.jar`。
+- IDEA：打开 `LiteFlowServiceDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowServiceDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNull(edge.get("callId"));
+assertEquals(6, scan.chains.size());
+assertFalse(hasBoundary(plain, "downstream"));
+assertTrue(hasBoundary(forward, "downstream"));
+assertTrue(nodes(forward, "downstream").stream().anyMatch(n -> "chain:lfDirect".equals(n.get("method"))));
+assertTrue(hasBoundary(reverse, "upstream"));
+assertTrue(nodes(reverse, "upstream").stream().anyMatch(n -> direct.equals(n.get("method")) && ((List<?>) n.get("types")).contains("API")));
+assertFalse(hasBoundary(service.query(context, sig, 15, index), "downstream"), name);
+```
+
+### `LiteFlowSnapshotManagerTest.java`
+
+- 入口：versionUpgradeRebuildsInsteadOfRestoringOldDiagnostics、buildRestoreInvalidateAndDelete。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowSnapshotManagerTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowSnapshotManagerTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("BUILD", manager.ensure("p", "b", "LF05-04B-v3", cfg, () -> old, () -> null).source);
+assertEquals("BUILD", result.source);
+assertTrue(result.build.diagnostics.isEmpty());
+assertFalse(repo.load("p", "b", "LF05-04B-v3").isPresent());
+assertEquals("MEMORY", restarted.ensure("p", "b", LiteFlowIndexVersion.VALUE, cfg, () -> {
+assertEquals("DATABASE", new LiteFlowSnapshotManager(new LiteFlowIndexRepository(ds)).ensure("p", "b", LiteFlowIndexVersion.VALUE, cfg, () -> {
+assertTrue(cfg.enabled);
+assertEquals("BUILD", manager.ensure("p", "b", "f", cfg, builder, () -> null).source);
+```
+
+### `MixedLineageAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.upDir`、`lineage.downDir`、`lineage.jdbc.demoJar`、`lineage.mixed.result`。
+- IDEA：打开 `MixedLineageAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=MixedLineageAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(tables.add(name), "duplicate table " + name);
+assertEquals(new TreeSet<>(Arrays.asList(expected)), actual);
+assertFalse(hasJdbcDiagnostic(s), s.toString());
+assertEquals(2, evidence(s, "JDBC").size());
+assertEquals(2, evidence(s, "MYBATIS").size());
+assertTrue(evidence(s, "MYBATIS").stream().anyMatch(e -> e.path("source").asText().equals("MAPPER_XML")));
+assertTrue(evidence(s, "MYBATIS").stream().anyMatch(e -> e.path("source").asText().equals("MAPPER_ANNOTATION")));
+assertEquals(2, e.size());
+```
+
+### `MybatisXmlParserTest.java`
+
+- 入口：testParseXml。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `MybatisXmlParserTest`，按方法运行；Maven：`mvn -Dtest=MybatisXmlParserTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(in, resource);
+assertNotNull(info, resource);
+assertNotNull(info.getStatementMap());
+assertTrue(info.getStatementMap().containsKey(id), "Missing " + id);
+assertFalse(info.getStatementMap().get(id).getFullSqlList().isEmpty(), id);
+```
+
+### `NativeResourceContextTest.java`
+
+- 入口：isolatesBoundaryAndDepth、graphBoundaryContract、ordinaryPath。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `NativeResourceContextTest`，按方法运行；Maven：`mvn -Dtest=NativeResourceContextTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(Arrays.asList(101, 102), before.callPath);
+assertEquals("action", service.rootHash);
+assertEquals(Collections.singletonList(201), service.callPath);
+assertEquals(6, service.level);
+assertFalse(service.canAppend(6));
+assertTrue(service.canAppend(7));
+assertFalse(chain.canAppend(50));
+assertThrows(IllegalArgumentException.class, () -> chain.append(1));
+```
+
+### `QueryLookupCacheTest.java`
+
+- 入口：cachesValuesAndNullButNotExceptions。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `QueryLookupCacheTest`，按方法运行；Maven：`mvn -Dtest=QueryLookupCacheTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("value", cache.get("a", k -> { loads.incrementAndGet(); return "value"; }));
+assertEquals("value", cache.get("a", k -> { fail("duplicate lookup"); return null; }));
+assertNull(cache.get("b", k -> { loads.incrementAndGet(); return null; }));
+assertNull(cache.get("b", k -> { fail("duplicate null lookup"); return null; }));
+assertEquals(2, loads.get());
+assertThrows(IllegalStateException.class, () -> cache.get("c", k -> { throw new IllegalStateException(); }));
+assertEquals("retry", cache.get("c", k -> "retry"));
+assertEquals("new request", new QueryLookupCache<String, String>().get("a", k -> "new request"));
+```
+
+### `ResourceDirectCallIntegrationTest.java`
+
+- 入口：directLibraryCallKeepsBusinessCallerAndExtendsVerifiedPath、nestedDirectLibraryCallPreservesBusinessPathPrefix、directCallRespectsDepthBoundary、sameCallIdOnDifferentPathsIsNotDuplicate。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceDirectCallIntegrationTest`，按方法运行；Maven：`mvn -Dtest=ResourceDirectCallIntegrationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(ResourceCall.Direction.DOWNSTREAM, call.direction);
+assertEquals(row.getCallerFullMethod(), call.callerMethod);
+assertEquals(row.getCalleeFullMethod(), call.calleeMethod);
+assertEquals(510, call.callId);
+assertEquals(25, call.lineNumber);
+assertEquals(Collections.singletonList(510), call.callPath);
+assertEquals(Arrays.asList(101, 205, 900), call.callPath);
+assertTrue(ResourceLineageIntegration.canAppendDirectCall(Collections.emptyList(), 1));
+```
+
+### `ResourceProjectConfigIsolationTest.java`
+
+- 入口：bothTemplatesUseOnlyTheirOwnProject、tenProjectsConcurrentAndReload、malformedRulesAreContainedAtIntegrationBoundary。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceProjectConfigIsolationTest`，按方法运行；Maven：`mvn -Dtest=ResourceProjectConfigIsolationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(expected, rule(p));
+assertEquals(expected, rule(dir));
+assertTrue(new ResourceRuleConfigLoader().load(a.resolve("templates/default_template_4ee").toString()).rules.isEmpty());
+assertEquals("b", rule(b));
+for (int i = 0; i < 10; i++) assertEquals("r" + i, results.get(i).get(10, TimeUnit.SECONDS));
+assertEquals("updated", rule(projects.get(0)));
+assertEquals("r1", rule(projects.get(1)));
+assertTrue(ResourceLineageIntegration.loadProjectRules(a.resolve("templates/default_template_4er").toString(), diagnostics).rules.isEmpty());
+```
+
+### `ResourceRuleConfigFailureIsolationTest.java`
+
+- 入口：malformedCustomRulesDoNotDisableBuiltinDetectors。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceRuleConfigFailureIsolationTest`，按方法运行；Maven：`mvn -Dtest=ResourceRuleConfigFailureIsolationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(config.rules.isEmpty());
+assertTrue(diagnostics.stream().anyMatch(x -> x.startsWith("RESOURCE_RULE_CONFIG_ERROR:")));
+assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED, result.involvement.get(ResourceType.FEIGN));
+assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED, result.involvement.get(ResourceType.JVM_CACHE));
+assertEquals(2, result.evidence.size());
+assertEquals("UNKNOWN", result.involvement.get(ResourceType.MQ).name());
+assertEquals("UNKNOWN", result.involvement.get(ResourceType.REDIS).name());
+```
+
+### `ResourceRuleIntegrationAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.rules.projectA`、`lineage.rules.projectB`、`lineage.jdbc.demoJar`、`lineage.rules.result`。
+- IDEA：打开 `ResourceRuleIntegrationAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=ResourceRuleIntegrationAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(hit ? "INVOLVED" : "NOT_DETECTED",m.path("involvement").path(type).asText(),m.toString());
+assertEquals(root.resolve("lineage-resource-rules.json").toRealPath(),Paths.get(d.asText().substring("RESOURCE_RULE_CONFIG_PATH:".length())).toRealPath()); loaded = true;
+assertTrue(loaded,"Missing config path diagnostic");
+assertTrue(hit,"Unexpected resource evidence");
+assertTrue(e.at("/evidence/calleeMethod").asText().startsWith("demo.lineage.tdmq."+side+"."));
+assertEquals(n==4 ? "UNRESOLVED" : "RESOLVED",e.path("resourceResolveStatus").asText(),e.toString());
+assertFalse(warning.asText().startsWith("INVALID_SOURCE_CALL:"), e.toString());
+assertFalse(warning.asText().startsWith("INVALID_RETURN_CALL:"), e.toString());
+```
+
+### `ServiceResourcesIntegrationAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.upDir`、`lineage.downDir`、`lineage.jdbc.demoJar`、`lineage.overload.demoRoot`、`lineage.resources.result`。
+- IDEA：打开 `ServiceResourcesIntegrationAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=ServiceResourcesIntegrationAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("INVALID", degraded.at("/resourcesLocation/status").asText()); // R14
+assertEquals(1, added.size());
+assertEquals(1, ea.size());
+assertEquals("SUCCESS", r.path("status").asText());
+assertEquals(2, r.path("methodResults").size());
+assertEquals(1, r.path("propertyResolverInitializations").asInt());
+assertEquals("BOOTSTRAP", r.at("/resourcesLocation/locationMode").asText());
+assertEquals("RESOLVED", lineage.at("/resourcesLocation/status").asText());
+```
+
+### `SpringCacheAnnotationEvidenceTest.java`
+
+- 入口：rootClearAndInheritedName、cacheableNames。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `SpringCacheAnnotationEvidenceTest`，按方法运行；Maven：`mvn -Dtest=SpringCacheAnnotationEvidenceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("CLEAR", ev.get("operation"));
+assertEquals("lineage-users", ev.get("resourceName"));
+assertEquals("RESOLVED", ev.get("resourceResolveStatus"));
+assertFalse(((Map<?, ?>) ev.get("evidence")).containsKey("callId"));
+assertEquals(2, ev.size());
+assertEquals("READ_OR_LOAD", ev.get(0).get("operation"));
+```
+
+### `SqlDialectParseTest.java`
+
+- 入口：testDialect。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `SqlDialectParseTest`，按方法运行；Maven：`mvn -Dtest=SqlDialectParseTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(in, name);
+assertNotNull(info, name);
+```
+
+### `SqlV04Smoke.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `change/BatchImpactAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.overload.demoRoot`、`lineage.batch.result`、`lineage.jar`、`lineage.upDir`、`lineage.downDir`。
+- IDEA：打开 `BatchImpactAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=BatchImpactAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(n.isArray(), n.toString());
+assertEquals(1, found, marker);
+assertEquals(partial ? "PARTIAL" : "SUCCESS", r.path("status").asText());
+assertEquals("SUCCESS", r.path("queryStatus").asText());
+assertEquals(1, r.path("contextInitializations").asInt());
+assertEquals(changed, resolved.path("changedMethods").size());
+assertEquals(partial ? 1 : 0, resolved.at("/resolutionStatistics/unresolvedMethods").asInt());
+assertEquals(expected.size(), stats.path("uniqueQueryTargets").asInt());
+```
+
+### `change/ChangeAnalysisTest.java`
+
+- 入口：locate、integration。
+- 参数线索：`lineage.change.type`、`lineage.change.date`、`lineage.change.sourceRoot`、`lineage.change.outputRoot`、`lineage.change.branch`、`lineage.change.version`、`lineage.change.result`。
+- IDEA：打开 `ChangeAnalysisTest`，按方法运行；Maven：`mvn -Dtest=ChangeAnalysisTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(4, j.path("changedMethods").size());
+assertEquals(3, j.path("unresolvedChanges").size());
+assertEquals(3, j.path("skippedChanges").size());
+assertEquals("<init>", j.at("/changedMethods/0/methodName").asText());
+assertEquals(2, j.at("/changedMethods/1/changedLines").size());
+assertEquals("demo.A$B", j.at("/changedMethods/3/className").asText());
+```
+
+### `change/ChangeLineageBatchSmoke.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `change/ChangeLineageTest.java`
+
+- 入口：smoke、integration。
+- 参数线索：`lineage.change.date`、`lineage.nested.prefix`、`lineage.change.sourceRoot`、`lineage.change.outputRoot`、`lineage.change.type`、`lineage.change.branch`、`lineage.change.version`、`lineage.serviceName`、`lineage.jar`、`lineage.sql.dialect`、`lineage.upDir`、`lineage.downDir`、`lineage.change.matchMode`、`lineage.depth`、`lineage.batch.result`、`lineage.batch.expectZblog`。
+- IDEA：打开 `ChangeLineageTest`，按方法运行；Maven：`mvn -Dtest=ChangeLineageTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("SUCCESS", r.get("queryStatus"));
+assertEquals("SUCCESS", r.get("status"));
+assertEquals(1, r.get("contextInitializations"));
+assertTrue(ChangeLineageBatch.array(s.get("apis")).containsAll(Arrays.asList("/api/users/addUser", "/api/users/editUser", "/api/users/deleteUser")));
+assertTrue(ChangeLineageBatch.array(s.get("tables")).stream().map(ChangeLineageBatch::object).anyMatch(t -> "user_role_relation".equals(t.get("tableName")) && ChangeLineageBatch.array(t.get("operations")).containsAll(Arrays.asList("DELETE", "UPDATE"))));
+```
+
+### `change/DeclaredMemberTypeResolverTest.java`
+
+- 入口：n01Interface、n02Class、n03Array、n04Varargs、n05Scope、n06Overload、n07MissingIndex、n08ExplicitImport。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `DeclaredMemberTypeResolverTest`，按方法运行；Maven：`mvn -Dtest=DeclaredMemberTypeResolverTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("demo.Service$Client", q("Client"));
+assertEquals("demo.Service$Data", q("Data"));
+assertEquals("demo.Service$Data[][]", q("Data[][]"));
+assertEquals("demo.Service$Client[]", q("Client..."));
+assertEquals("demo.Service$Client", q("Client"));
+assertEquals("demo.Service$Nested$Client", JacgMethodResolver.qualify("Client", cu, "demo.Service$Nested", index::contains));
+assertThrows(IllegalArgumentException.class, () -> q("Alien"));
+assertEquals(Collections.singletonList(a), MethodMatcher.select(MethodMatcher.Mode.FULL_SIGNATURE, "demo.Service", "run", Collections.singletonList(q("Client")), Arrays.asList(a, b)));
+```
+
+### `change/JacgMethodResolverTest.java`
+
+- 入口：smoke、integration。
+- 参数线索：`lineage.change.jacgDir`、`lineage.change.matchMode`、`lineage.change.input`、`lineage.change.resolved`。
+- IDEA：打开 `JacgMethodResolverTest`，按方法运行；Maven：`mvn -Dtest=JacgMethodResolverTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir, "Specify lineage.change.jacgDir");
+assertEquals("SUCCESS", result.path("resolutionStatus").asText(), result.toPrettyString());
+assertTrue(result.path("queryTargets").size() > 0);
+```
+
+### `change/MethodMatcherSmoke.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `change/MixedChangeAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.overload.demoRoot`、`lineage.mixed.change.result`、`lineage.jdbc.demoJar`、`lineage.upDir`、`lineage.downDir`。
+- IDEA：打开 `MixedChangeAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=MixedChangeAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(n.isArray(), n.toString());
+assertTrue(failures.isEmpty(), failures.toString());
+assertEquals(1, found, marker);
+assertEquals("SUCCESS", r.path("status").asText());
+assertEquals("SUCCESS", r.path("queryStatus").asText());
+assertEquals(1, r.path("contextInitializations").asInt());
+assertEquals(expected.size(), r.at("/resolvedChanges/changedMethods").size());
+assertEquals(expected.size(), r.at("/statistics/uniqueQueryTargets").asInt());
+```
+
+### `change/OverloadAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.overload.demoRoot`、`lineage.change.jacgDir`、`lineage.overload.result`。
+- IDEA：打开 `OverloadAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=OverloadAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(1, found, marker);
+assertEquals("SUCCESS", located.path("status").asText());
+assertEquals(count, located.path("changedMethods").size());
+if (id.equals("multiLine")) assertEquals(2, located.at("/changedMethods/0/changedLines").size());
+assertFalse(target.path("methodHash").asText().isEmpty());
+assertEquals(expected, actual, id + " " + mode);
+assertEquals(expected.size(), result.path("queryTargets").size());
+assertEquals(expected.isEmpty() ? "PARTIAL" : "SUCCESS", result.path("resolutionStatus").asText());
+```
+
+### `change/WildcardMethodResolverTest.java`
+
+- 入口：importsAndModes、nestedExplicitImport。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `WildcardMethodResolverTest`，按方法运行；Maven：`mvn -Dtest=WildcardMethodResolverTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("demo.entity.Config", JacgMethodResolver.qualify("Config", cu, index::contains));
+assertEquals("java.lang.Long", JacgMethodResolver.qualify("Long", cu, index::contains));
+assertEquals("demo.entity.Config[]", JacgMethodResolver.qualify("Config...", cu, index::contains));
+assertEquals("demo.Local", JacgMethodResolver.qualify("Local", cu, index::contains));
+assertEquals(Collections.singletonList(a), MethodMatcher.select(MethodMatcher.Mode.FULL_SIGNATURE, "demo.Service", "run", Arrays.asList("demo.entity.Config", "java.lang.Long"), Arrays.asList(a, b)));
+assertEquals(Arrays.asList(a, b), MethodMatcher.select(MethodMatcher.Mode.CLASS_METHOD, "demo.Service", "run", null, Arrays.asList(a, b)));
+assertTrue(MethodMatcher.select(MethodMatcher.Mode.FULL_SIGNATURE, "demo.Service", "run", null, Arrays.asList(a, b)).isEmpty());
+assertThrows(IllegalArgumentException.class, () -> JacgMethodResolver.qualify("Config", cu, index::contains));
+```
+
+### `config/LineageVisualConfigServiceTest.java`
+
+- 入口：defaultsAndIsolation、invalidSavePreservesFile、variantLimitValidation、legacyPrefix。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LineageVisualConfigServiceTest`，按方法运行；Maven：`mvn -Dtest=LineageVisualConfigServiceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(service.defaults(), service.read(a));
+assertTrue(Files.exists(a.resolve(LineageVisualConfigService.FILE_NAME)));
+assertEquals(custom, service.read(a));
+assertEquals(service.defaults(), service.read(b));
+assertThrows(IllegalArgumentException.class, () -> service.save(dir, service.defaults().put("dialect", "INVALID")));
+assertThrows(IllegalArgumentException.class, () -> service.save(dir, service.defaults().put("scanMode", "CUSTOM")));
+assertThrows(IllegalArgumentException.class, () -> service.save(dir, service.defaults().put("resourcesMode", "CUSTOM").put("resourcesCustom", "../outside")));
+assertEquals(service.defaults(), service.read(dir));
+```
+
+### `config/ServiceResourcesLocatorAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ServiceResourcesLocatorAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=ServiceResourcesLocatorAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(status, r.status);
+assertEquals(path, r.path());
+assertEquals("one", one.property("key").value); // R10
+assertEquals("one", new StaticPropertyResolver(ServiceResourcesLocator.locate(root, null).path()).property("key").value); // R11
+assertEquals("two", two.property("key").value);
+assertEquals("one", one.property("key").value); // R12
+```
+
+### `config/StaticPropertyResolverAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `StaticPropertyResolverAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=StaticPropertyResolverAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(r.getDiagnostics().isEmpty());
+assertEquals(3, r.getLoadedFileCount());
+assertEquals("hello", r.property("plain").value); // P01/P03
+assertEquals("EXX902GWG001", r.property("remote.name").value); // P02/P04
+assertEquals("fallback", r.resolve("${absent:fallback}").value);
+assertEquals(DEFAULT_USED, r.resolve("${absent:fallback}").status); // P05
+assertEquals("hello", r.resolve("${plain:fallback}").value); // P06
+assertEquals("/ctx/hello", r.resolve("${remote.prefix}/${plain}").value); // P07
+```
+
+### `database/ProjectAppNameTest.java`
+
+- 入口：detectsCaseInsensitiveConflicts、validatesNames。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ProjectAppNameTest`，按方法运行；Maven：`mvn -Dtest=ProjectAppNameTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(ProjectAppName.conflicts("E00301ORDER0", "e00301order0"));
+assertTrue(ProjectAppName.conflicts("Order_Service", "ORDER_SERVICE"));
+assertFalse(ProjectAppName.conflicts("Order_Service", "Order_Service2"));
+assertFalse(ProjectAppName.conflicts("Order_Service", null));
+assertTrue(ProjectAppName.isValid("e00301order0"));
+assertTrue(ProjectAppName.isValid("E00301ORDER0"));
+assertTrue(ProjectAppName.isValid("Order_Service"));
+assertTrue(ProjectAppName.isValid("A"));
+```
+
+### `framework/liteflow/LiteFlowConfigLoaderTest.java`
+
+- 入口：projectIsolationAndFingerprint、defaultAndInvalid、conflicts、badFile。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowConfigLoaderTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowConfigLoaderTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(LiteFlowConfig.Status.MISSING, loader.load(a.toString()).status);
+assertTrue(c.enabled);
+assertEquals(1, c.executionRules.get(0).chainIdArg);
+assertEquals("execute()", c.componentRules.get(0).signature);
+assertEquals(64, c.fingerprint.length());
+assertEquals(c.fingerprint, loader.load(a.toString()).fingerprint);
+assertNotEquals(c.fingerprint, loader.parse(VALID + " ").fingerprint);
+assertFalse(loader.load(b.toString()).enabled);
+```
+
+### `framework/liteflow/LiteFlowDependencyDetectorTest.java`
+
+- 入口：dependencyStates。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowDependencyDetectorTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowDependencyDetectorTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(name.startsWith("demo/") ? "NOT_DETECTED" : "DETECTED", LiteFlowDependencyDetector.detect(Collections.singletonList(p.toString())).get("status"));
+assertEquals("UNKNOWN", LiteFlowDependencyDetector.detect(Collections.emptyList()).get("status"));
+```
+
+### `framework/liteflow/LiteFlowExtendedElTest.java`
+
+- 入口：literalsNeverBecomeReferences、specializedEntries。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowExtendedElTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowExtendedElTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(3, index.forward("chain:x").stream().filter(r -> r.kind == LiteFlowIndex.Kind.COMPONENT_REF).count());
+assertFalse(index.rows.stream().anyMatch(r -> r.to.equals("component:3") || r.to.equals("component:group")));
+assertTrue(r.resolve("x").methods.contains("demo.X:" + pair[1]));
+```
+
+### `framework/liteflow/LiteFlowForwardDemoTest.java`
+
+- 入口：realDemo。
+- 参数线索：`lineage.liteflowForwardDemo`、`lineage.downDir`、`lineage.jar`。
+- IDEA：打开 `LiteFlowForwardDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowForwardDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(15, scan.chains.size());
+assertEquals(new TreeSet<>(Arrays.asList("lfDirect", "lfNested", "lfParallel", "lfConditional", "lfLifecycle", "lfAllResources", "lfSwitch", "lfFixedLoop", "lfDynamicLoop", "lfWhileLoop", "lfIteratorLoop", "lfMixed", "lfTagged", "lfBreakLoop", "lfExtendedCheck")),
+assertTrue(result.paths.stream().anyMatch(path -> path.stream().anyMatch(step -> step.id.equals("chain:" + e[1])) && path.get(path.size() - 1).id.endsWith(e[2])), e[0] + " " + result.diagnostics);
+assertTrue(result.paths.stream().allMatch(path -> path.size() <= 16));
+assertTrue(j >= evidence.size() + 1);
+assertNotNull(nativeStep.nativeRow);
+assertEquals(evidence.get(k).getCallId(), nativeStep.nativeRow.getMethodCallId());
+assertTrue(result.paths.stream().anyMatch(path -> path.stream().anyMatch(step -> step.frameworkEdge != null) && path.get(path.size() - 1).id.contains("ScenarioService:")), e[0]);
+```
+
+### `framework/liteflow/LiteFlowIndexDemoTest.java`
+
+- 入口：realDemo。
+- 参数线索：`lineage.liteflowIndexDemo`、`lineage.downDir`、`lineage.jar`。
+- IDEA：打开 `LiteFlowIndexDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowIndexDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(6, scan.chains.size());
+assertEquals(1, i.forward("component:lfRead").size());
+assertEquals(1, i.forward("component:lfWrite").size());
+assertEquals(1, i.forward("component:lfChoice").size());
+assertEquals(1, i.forward("component:lfAll").size());
+assertEquals(1, i.forward("component:lfCache").size());
+assertEquals(1, i.forward("component:lfProcedure").size());
+assertEquals(1, found.size(), e[0]);
+```
+
+### `framework/liteflow/LiteFlowIndexTest.java`
+
+- 入口：delegatedEntryKeepsIndependentCalls、graphAndCodec、persistence、cycleAndMissing。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowIndexTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowIndexTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(3, index.reverse("chain:a").stream().filter(r -> r.kind == LiteFlowIndex.Kind.ENTRY && r.from.equals("methodHash:root")).count());
+assertEquals(1, index.forward("methodHash:other").size());
+assertEquals(1, index.reverse("chain:b").stream().filter(r -> r.kind == LiteFlowIndex.Kind.ENTRY).count());
+assertFalse(index.forward("methodHash:root").stream().anyMatch(r -> r.to.equals("chain:a") && r.evidence.startsWith("[11] |")));
+assertTrue(i.complete());
+assertEquals(2, i.forward("chain:a").size());
+assertEquals(2, i.reverse("component:n").size());
+assertEquals(1, i.reverse("method:demo.Node:process()").size());
+```
+
+### `framework/liteflow/LiteFlowJacgEntryAdapterTest.java`
+
+- 入口：actualSuperCallAndForwarding、rejectSyntheticAndWrongContext。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowJacgEntryAdapterTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowJacgEntryAdapterTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(Collections.singleton("lfNested"), adapter.resolve("nested", Collections.singletonList(501)).chains);
+assertEquals(Collections.singleton("lfDirect"), adapter.resolve("forwarded", Arrays.asList(508, 509)).chains);
+assertTrue(adapter.resolve("relay", Collections.singletonList(509)).chains.isEmpty());
+assertNull(adapter.resolve("other", Arrays.asList(600, 501), warnings));
+assertTrue(warnings.get(0).startsWith("ENTRY_CALL_TYPE_UNSUPPORTED"));
+assertNull(adapter.resolve("wrong", Collections.singletonList(501)));
+```
+
+### `framework/liteflow/LiteFlowKindIndexTest.java`
+
+- 入口：preservesOrderAndDeduplication。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowKindIndexTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowKindIndexTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(Arrays.asList(b,a),index.rowsOfKind(LiteFlowIndex.Kind.CHAIN));
+assertEquals(Collections.singletonList(d),index.rowsOfKind(LiteFlowIndex.Kind.DIAGNOSTIC));
+assertTrue(index.rowsOfKind(LiteFlowIndex.Kind.ENTRY).isEmpty());
+assertFalse(index.complete());
+assertThrows(UnsupportedOperationException.class, () -> index.rowsOfKind(LiteFlowIndex.Kind.CHAIN).clear());
+```
+
+### `framework/liteflow/LiteFlowParsedCacheTest.java`
+
+- 入口：reuseAndIsolation、evictsLeastRecentlyUsed、characterBudget。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowParsedCacheTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowParsedCacheTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertSame(a.parseExpression(el), a.parseExpression(el));
+assertNotSame(a.parseExpression(el), b.parseExpression(el));
+assertThrows(UnsupportedOperationException.class, () -> a.parseExpression(el).children.clear());
+assertThrows(IllegalArgumentException.class, () -> a.parseExpression("UNKNOWN(x)"));
+assertSame(hot, a.parseExpression("hot"));
+assertNotSame(old, a.parseExpression("old"));
+assertNotSame(old, a.parseExpression(first));
+```
+
+### `framework/liteflow/LiteFlowPathNormalizerTest.java`
+
+- 入口：boundary、entryEvidence。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowPathNormalizerTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowPathNormalizerTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(4, n.get(4).level);
+assertEquals(Collections.singletonList(34), n.get(4).nativeContext);
+assertEquals("n", n.get(4).contextRootHash);
+assertNull(n.get(3).callId);
+assertEquals(Collections.singletonList(12), n.get(1).nativeContext);
+assertTrue(LiteFlowPathNormalizer.normalize(p, true, id -> null).get(4).nativeContext.isEmpty());
+assertEquals(Arrays.asList(a, b), LiteFlowPathNormalizer.verifyEntry(edge, id -> id == 12 ? a : b));
+assertThrows(IllegalArgumentException.class, () -> LiteFlowPathNormalizer.verifyEntry(edge, id -> a));
+```
+
+### `framework/liteflow/LiteFlowProjectSettingsTest.java`
+
+- 入口：saveAndRejectInvalid、isolatedProjects。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowProjectSettingsTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowProjectSettingsTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("MISSING", old.get("status"));
+assertEquals("ENABLED", saved.get("status"));
+assertThrows(IllegalArgumentException.class, () -> settings.save(dir, input(saved, "{\"version\":2}")));
+assertThrows(IllegalStateException.class, () -> settings.save(dir, input(old, enabled)));
+assertEquals(enabled, settings.read(dir).get("content"));
+assertEquals("DISABLED", settings.save(dir, input(saved, "{\"version\":1,\"enabled\":false}")).get("status"));
+assertEquals("MISSING", settings.read(other).get("status"));
+```
+
+### `framework/liteflow/LiteFlowResolverTest.java`
+
+- 入口：entries、components。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowResolverTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowResolverTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(Collections.singleton("lfDirect"), r.resolve(1, "a", nativeCall, p -> new LiteFlowEntryResolver.Values(Collections.singleton("lfDirect"), Collections.emptyList())).chains);
+assertEquals(Collections.singleton("lfNested"), r.resolve(2, "b", nativeCall, p -> new LiteFlowEntryResolver.Values(Collections.singleton("lfNested"), Collections.emptyList())).chains);
+assertTrue(r.resolve(3, "c", nativeCall, p -> new LiteFlowEntryResolver.Values(Collections.emptyList(), Collections.emptyList())).diagnostics.contains("CHAIN_ID_UNRESOLVED"));
+assertTrue(r.resolve(4, "d", nativeCall, p -> new LiteFlowEntryResolver.Values(Collections.singleton("missing"), Collections.emptyList())).chains.isEmpty());
+assertNull(r.resolve(5, "e", "other.FlowExecutor:execute2Resp(java.lang.String)", p -> {
+assertEquals(Collections.singleton("lfNested"), r.resolve(6, "f", "demo.lineage.controller.flow.BaseFlowController:execute(java.lang.String,java.lang.Object,javax.servlet.http.HttpServletRequest)", p -> new LiteFlowEntryResolver.Values(Collections.singleton("lfNested"), Collections.emptyList())).chains);
+assertEquals(Collections.singleton("demo.FlowWriteAction:execute()"), r.resolve("lfWrite").methods);
+assertEquals(Collections.singleton("demo.FlowReadNode:process()"), r.resolve("lfRead").methods);
+```
+
+### `framework/liteflow/LiteFlowReverseDemoTest.java`
+
+- 入口：realDemo。
+- 参数线索：`lineage.liteflowReverseDemo`、`lineage.upDir`、`lineage.jar`。
+- IDEA：打开 `LiteFlowReverseDemoTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowReverseDemoTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+LiteFlowXmlScanner.Result scan=new LiteFlowXmlScanner().scan(Paths.get(jar),n->false);assertEquals(15, scan.chains.size());
+assertEquals(new TreeSet<>(Arrays.asList("lfDirect", "lfNested", "lfParallel", "lfConditional", "lfLifecycle", "lfAllResources", "lfSwitch", "lfFixedLoop", "lfDynamicLoop", "lfWhileLoop", "lfIteratorLoop", "lfMixed", "lfTagged", "lfBreakLoop", "lfExtendedCheck")),
+assertTrue(path.size()<=16);
+assertEquals(ev.get(ev.size()-1).getCalleeFullMethod(),step.nativeRow.getActualFullMethod());
+assertEquals(call.getCallId(),path.get(j+1+k).nativeRow.getMethodCallId());
+assertEquals(call.getCallerMethodHash(),path.get(j+1+k).nativeRow.getActualMethodHash());
+assertFalse(apiHashes.contains(step.nativeRow.getActualMethodHash()),"relay must not be an API");
+assertTrue(multi,"multi-hop ENTRY evidence missing");
+```
+
+### `framework/liteflow/LiteFlowSpecialComponentTest.java`
+
+- 入口：boundariesAndEntries、collectorMissingClassDiagnostics、missingBusinessMethodIsNotHidden。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowSpecialComponentTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowSpecialComponentTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(LiteFlowComponentResolver.isFrameworkBoundary(bases[i]));
+assertEquals(Collections.singleton("demo.Base:" + methods[i]), r.resolve("x").methods);
+assertTrue(r.resolve("x").diagnostics.isEmpty());
+assertTrue(missing.resolve("x").methods.isEmpty());
+assertTrue(missing.resolve("x").diagnostics.contains("COMPONENT_TYPE_UNRESOLVED"));
+assertFalse(LiteFlowComponentResolver.isFrameworkBoundary("demo.Base"));
+assertFalse(LiteFlowComponentResolver.isFrameworkBoundary("com.yomahub.liteflow.core.Unknown"));
+assertTrue(warnings.isEmpty());
+```
+
+### `framework/liteflow/LiteFlowTraversalSafetyTest.java`
+
+- 入口：cycleAndIndependentEntries、malformedAndStaleEntryRejected。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowTraversalSafetyTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowTraversalSafetyTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(result.diagnostics.contains("FRAMEWORK_CYCLE: chain:a"));
+assertEquals(1, result.runnerRuns);
+assertTrue(path.size() <= 11);
+assertEquals(new TreeSet<>(Arrays.asList(11, 21)), entries);
+assertEquals(2, result.paths.stream().filter(p -> p.get(p.size() - 1).id.equals("chain:a")).count());
+assertThrows(IllegalArgumentException.class, () -> LiteFlowPathNormalizer.verifyEntry(e, id -> null), evidence);
+```
+
+### `framework/liteflow/LiteFlowXmlScannerTest.java`
+
+- 入口：parser、xml。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `LiteFlowXmlScannerTest`，按方法运行；Maven：`mvn -Dtest=LiteFlowXmlScannerTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("PRE", n.children.get(0).value);
+assertEquals("a", n.children.get(0).children.get(0).value);
+assertEquals("TO", p.parse("SWITCH(a).to(b,c)").children.get(1).value);
+assertTrue(p.parse("FOR(3).DO(a)").children.get(0).literal);
+assertThrows(IllegalArgumentException.class, () -> p.parse("THEN(3)"));
+assertThrows(IllegalArgumentException.class, () -> p.parse("THEN(a).unknown(b)"));
+assertThrows(IllegalArgumentException.class, () -> p.parse("THEN(a,"));
+assertEquals(3, r.chains.size());
+```
+
+### `framework/liteflow/NativeRootIndexTest.java`
+
+- 入口：uniqueAndAmbiguousRoots。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `NativeRootIndexTest`，按方法运行；Maven：`mvn -Dtest=NativeRootIndexTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertSame(one, index.unique("a"));
+assertNull(index.unique("b"));
+assertNull(index.unique("missing"));
+for (int i = 0; i < 100; i++) assertSame(one, index.unique("a"));
+```
+
+### `jdbc/JdbcAcceptanceSupport.java`
+
+- 入口：辅助类或其他声明，见源码。
+- 参数线索：`lineage.jdbc.demoJar`。
+
+### `jdbc/JdbcAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.result`、`lineage.jdbc.jacgDir`。
+- IDEA：打开 `JdbcAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir);
+assertTrue(Files.isDirectory(Paths.get(dir)));
+assertEquals(1, rows.size(), actual);
+assertEquals(1, matches.size());
+assertEquals(pairs, r.pairs, name);
+assertEquals(i == 12 ? Collections.singleton("probe_schema.proc_update") : Collections.emptySet(), r.procedures, name);
+assertEquals(i == 5 || i == 6 ? "UNRESOLVED" : i == 11 ? "PARTIAL" : "SUCCESS", r.getStatus(), name);
+assertEquals(new int[]{1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 2, 1, 2, 2, 0}[i - 1], r.evidence.size(), name);
+```
+
+### `jdbc/JdbcBatchAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.batch.acceptance.result`、`lineage.jdbc.jacgDir`、`lineage.jdbc.demoJar`。
+- IDEA：打开 `JdbcBatchAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcBatchAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir);
+assertEquals(1, ms.size());
+assertEquals(expected, r.pairs, a[0]);
+assertEquals(a[1], r.getStatus(), a[0]);
+assertEquals(Integer.parseInt(a[3]), r.evidence.size(), a[0]);
+assertTrue(r.procedures.isEmpty());
+for (JdbcExtractor.Evidence e : r.evidence) assertEquals("SUCCESS", e.parsed.status.name());
+assertNotEquals(r.evidence.get(0).executionCallId, r.evidence.get(1).executionCallId);
+```
+
+### `jdbc/JdbcBatchProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.jdbc.jacgDir`、`lineage.jdbc.demoJar`、`lineage.jdbc.batch.probe.result`。
+- IDEA：打开 `JdbcBatchProbeTest`，按方法运行；Maven：`mvn -Dtest=JdbcBatchProbeTest test`（补齐实际参数）。
+
+### `jdbc/JdbcBoundaryAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.boundary.result`、`lineage.jdbc.jacgDir`。
+- IDEA：打开 `JdbcBoundaryAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcBoundaryAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir);
+assertTrue(Files.isDirectory(Paths.get(dir)));
+assertEquals(pairs, r.pairs, name);
+assertEquals(statuses[k], r.getStatus(), name);
+assertEquals(counts[k], r.evidence.size(), name);
+assertTrue(r.procedures.isEmpty(), name);
+assertNotEquals(r.evidence.get(0).executionCallId, r.evidence.get(1).executionCallId);
+assertTrue(r.unresolved.containsKey(r.evidence.get(0).executionCallId));
+```
+
+### `jdbc/JdbcBuilderAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.builder.acceptance.result`、`lineage.jdbc.jacgDir`。
+- IDEA：打开 `JdbcBuilderAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcBuilderAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir);
+assertEquals(1, ms.size());
+assertEquals(1, matches.size(), name);
+assertEquals(expected, r.pairs, a[0]);
+assertEquals(a[2], r.getStatus(), a[0]);
+assertTrue(r.procedures.isEmpty());
+assertEquals(a[2].equals("UNRESOLVED") || a[0].equals("b18") ? 0 : a[0].equals("b05") || a[0].equals("b15") || a[0].equals("b08") ? 2 : 1, r.evidence.size());
+assertEquals(new TreeSet<>(Arrays.asList("SELECT * FROM builder_branch_a", "SELECT * FROM builder_branch_b")), sql);
+```
+
+### `jdbc/JdbcBuilderProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.jdbc.jacgDir`、`lineage.jdbc.builder.result`。
+- IDEA：打开 `JdbcBuilderProbeTest`，按方法运行；Maven：`mvn -Dtest=JdbcBuilderProbeTest test`（补齐实际参数）。
+
+### `jdbc/JdbcBytecodeProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.jdbc.jacgDir`、`lineage.jdbc.demoJar`、`lineage.jdbc.bytecode.result`。
+- IDEA：打开 `JdbcBytecodeProbeTest`，按方法运行；Maven：`mvn -Dtest=JdbcBytecodeProbeTest test`（补齐实际参数）。
+
+### `jdbc/JdbcBytecodeReaderArchiveTest.java`
+
+- 入口：plain、bootClasses、warClasses、bootNested、warNested、missing、duplicateNested、duplicateAcrossLocations。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `JdbcBytecodeReaderArchiveTest`，按方法运行；Maven：`mvn -Dtest=JdbcBytecodeReaderArchiveTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(in);
+assertEquals(CLS, JdbcBytecodeReader.load(jar, CLS).getClassName());
+assertTrue(assertThrows(IllegalStateException.class, () -> verify(null)).getMessage().contains("found 0"));
+assertTrue(assertThrows(IllegalStateException.class, () -> verify(null, "BOOT-INF/lib/a.jar", "BOOT-INF/lib/b.jar")).getMessage().contains("found 2"));
+assertTrue(assertThrows(IllegalStateException.class, () -> verify("BOOT-INF/classes/", "BOOT-INF/lib/a.jar")).getMessage().contains("found 2"));
+```
+
+### `jdbc/JdbcCallSiteAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.jacgDir`、`lineage.jdbc.demoJar`、`lineage.jdbc.callsite.result`。
+- IDEA：打开 `JdbcCallSiteAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcCallSiteAcceptanceTest test`（补齐实际参数）。
+
+### `jdbc/JdbcCrossMethodAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.cross.result`、`lineage.jdbc.jacgDir`。
+- IDEA：打开 `JdbcCrossMethodAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcCrossMethodAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir);
+assertEquals(1, ms.size());
+assertEquals(1, matches.size(), name);
+assertEquals(expected, r.pairs, a[0]);
+assertEquals(a[2], r.getStatus(), a[0]);
+assertTrue(r.procedures.isEmpty());
+assertTrue(failures.isEmpty(), failures.toString());
+```
+
+### `jdbc/JdbcFullAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.full.result`。
+- IDEA：打开 `JdbcFullAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcFullAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(failures.isEmpty() && passed == 86, failures.toString());
+```
+
+### `jdbc/JdbcPreparedCrossAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.jdbc.prepared.result`、`lineage.jdbc.jacgDir`。
+- IDEA：打开 `JdbcPreparedCrossAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JdbcPreparedCrossAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertNotNull(dir);
+assertEquals(1, ms.size());
+assertEquals(1, matches.size(), name);
+assertEquals(expected, r.pairs, a[0]);
+assertEquals(a[2], r.getStatus(), a[0]);
+assertEquals(a[0].equals("s07") ? Collections.singleton("probe_schema.prepared_proc") : Collections.emptySet(), r.procedures);
+assertEquals(a[0].equals("s06") || a[0].equals("s08") ? 0 : 1, r.evidence.size());
+assertNotEquals(r.evidence.get(0).executionCallId, r.evidence.get(0).sqlCallId);
+```
+
+### `jdbc/JdbcProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.jdbc.jacgDir`、`lineage.jdbc.result`。
+- IDEA：打开 `JdbcProbeTest`，按方法运行；Maven：`mvn -Dtest=JdbcProbeTest test`（补齐实际参数）。
+
+### `jdbc/JdbcReturnProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.jdbc.jacgDir`、`lineage.jdbc.return.result`。
+- IDEA：打开 `JdbcReturnProbeTest`，按方法运行；Maven：`mvn -Dtest=JdbcReturnProbeTest test`（补齐实际参数）。
+
+### `jdbc/SpringJdbcExtractorTest.java`
+
+- 入口：join、ownersAndOperations、unsupportedAndNegative、existingResolverReused。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `SpringJdbcExtractorTest`，按方法运行；Maven：`mvn -Dtest=SpringJdbcExtractorTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(JdbcExtractor.isJdbcCall(method));
+assertEquals(new TreeSet<>(Arrays.asList("SELECT:demo_user", "SELECT:demo_order")), r.pairs);
+assertEquals(1, r.evidence.size());
+assertEquals("SUCCESS", r.getStatus());
+assertTrue(JdbcExtractor.isJdbcCall(method));
+assertEquals(Collections.singleton("DELETE:demo_user"), extract(owner+":update(java.lang.String,java.util.Map)", "DELETE FROM demo_user WHERE id=:id").pairs);
+assertTrue(r.evidence.isEmpty());
+assertTrue(r.unresolved.get(1).contains("SPRING_JDBC_OVERLOAD_UNSUPPORTED"));
+```
+
+### `resource/FeignAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：`lineage.feign.jacgDir`。
+- IDEA：打开 `FeignAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=FeignAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(i == 5 ? ResourceDetectorRegistry.Involvement.NOT_DETECTED : ResourceDetectorRegistry.Involvement.INVOLVED, r.involvement.get(ResourceType.FEIGN), name);
+assertEquals(i == 5 ? 0 : 1, r.evidence.size(), name);
+assertEquals(i == 4 ? null : "user-service", e.resourceName, name);
+assertEquals(i == 4 ? ResourceEvidence.ResolveStatus.UNRESOLVED : ResourceEvidence.ResolveStatus.RESOLVED, e.resourceResolveStatus, name);
+assertEquals(i == 2 ? Arrays.asList("POST") : i == 3 ? Arrays.asList("GET", "POST") : Arrays.asList("GET"), f.httpMethods, name);
+assertEquals(new HashSet<>(i == 2 ? Arrays.asList("/user/create", "/user/new") : i == 3 ? Arrays.asList("/user/search") : i == 4 ? Arrays.asList("") : Arrays.asList("/user/{id}")), new HashSet<>(f.paths), name);
+assertEquals(i == 6 ? 2 : 1, e.evidence.callPath.size(), name);
+assertEquals("${probe.service.name}", f.rawServiceName);
+```
+
+### `resource/FeignEnterpriseNativeProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.feign.jacgDir`、`lineage.feign.enterprise.probe.result`。
+- IDEA：打开 `FeignEnterpriseNativeProbeTest`，按方法运行；Maven：`mvn -Dtest=FeignEnterpriseNativeProbeTest test`（补齐实际参数）。
+
+### `resource/FeignMethodReferenceTest.java`
+
+- 入口：helperDoesNotProduceFeignEvidence、actualInterfaceMethodStillMatches。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `FeignMethodReferenceTest`，按方法运行；Maven：`mvn -Dtest=FeignMethodReferenceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertFalse(detector.matches(helper));
+assertTrue(detector.detect(helper).isEmpty());
+assertTrue(detector.matches(real));
+```
+
+### `resource/FeignNativeProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.feign.jacgDir`、`lineage.feign.probe.result`。
+- IDEA：打开 `FeignNativeProbeTest`，按方法运行；Maven：`mvn -Dtest=FeignNativeProbeTest test`（补齐实际参数）。
+
+### `resource/FeignRequestPathTest.java`
+
+- 入口：direct、explicitUrl、unresolvedExplicitUrl、unresolved。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `FeignRequestPathTest`，按方法运行；Maven：`mvn -Dtest=FeignRequestPathTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("AAAAAAORDER1", m.resolvedServiceName);
+assertEquals("AAAAAAORDER0", m.targetServiceCode);
+assertEquals("getOrder", m.targetApiCode);
+assertEquals("/EOO301CTX", m.requestPaths.get(0).requestContext);
+assertEquals("/v1/getOrders", m.requestPaths.get(0).apiPath);
+assertEquals("http://AAAAAAORDER1/v1/getOrders", m.requestPaths.get(0).fullRequestPath);
+assertEquals("inventory-service", m.resolvedServiceName);
+assertEquals("http://127.0.0.1:19093/inventory/health", m.requestPaths.get(0).fullRequestPath);
+```
+
+### `resource/JvmCacheDetectorAcceptanceTest.java`
+
+- 入口：frameworkApisAreRecognizedByExactOwnerAndMethod、memberMapRequiresOptInAndMemberFieldEvidence、getterReturnFieldCanBeUsedAsMemberEvidence、collectionIsSeparatelyConfigured、hutoolKeyAndMaintenance、dynamicAndUnknownRemainDistinct。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `JvmCacheDetectorAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=JvmCacheDetectorAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(d.matches(call("com.github.benmanes.caffeine.cache.Cache:getIfPresent(java.lang.Object)", 1)));
+assertTrue(d.matches(call("com.google.common.cache.Cache:put(java.lang.Object,java.lang.Object)", 2)));
+assertTrue(d.matches(call("cn.hutool.cache.Cache:remove(java.lang.Object)", 3)));
+assertFalse(d.matches(call("demo.Cache:getIfPresent(java.lang.Object)", 4)));
+assertFalse(new JvmCacheDetector(off, provider("nsf", "this:memberMap")).matches(c));
+assertTrue(new JvmCacheDetector(on, provider("nsf", "this:memberMap")).matches(c));
+assertFalse(new JvmCacheDetector(on, provider("nov", "temp")).matches(c));
+assertFalse(new JvmCacheDetector(on, provider("mas", "1")).matches(c));
+```
+
+### `resource/JvmCacheNativeProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.cache.jacgDir`、`lineage.cache.probe.result`。
+- IDEA：打开 `JvmCacheNativeProbeTest`，按方法运行；Maven：`mvn -Dtest=JvmCacheNativeProbeTest test`（补齐实际参数）。
+
+### `resource/ResourceArgumentMetadataTest.java`
+
+- 入口：actualRedisRows、reversedRows、typeOnly、unknownCandidate、unsupportedSource、multipleValues、argumentForwarding、constantReturn、boundReceiver、dynamicGetter、batchKeyNotExpanded、builderKeyNotExpanded、longPathConstant、pathTooLong、longPathForwardingAndDepthLimit、invalidLongPathStillRejected、rootArgumentPartial、tdmqPartialOnlyForKnownSources。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceArgumentMetadataTest`，按方法运行；Maven：`mvn -Dtest=ResourceArgumentMetadataTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(Collections.singleton("redis:string"),r.values);
+assertTrue(r.warnings.isEmpty());
+assertEquals(ResourceEvidence.ResolveStatus.RESOLVED,evidence(r).resourceResolveStatus);
+assertEquals("redis:string",evidence(r).resourceName);
+@Test void reversedRows() { assertTrue(resolve(value(0,"redis:string"),type(0)).warnings.isEmpty()); }
+@Test void typeOnly() { assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED,evidence(resolve(type(0))).resourceResolveStatus); }
+assertFalse(r.warnings.isEmpty());
+assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED,evidence(r).resourceResolveStatus);
+```
+
+### `resource/ResourceDetectorIsolationTest.java`
+
+- 入口：sameCallCanProduceFeignAndTdmqEvidenceIndependently、oneDetectorFailureDoesNotSuppressOtherDetectorEvidence、duplicateDetectorTypeCannotSilentlyOverrideExistingDetector。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceDetectorIsolationTest`，按方法运行；Maven：`mvn -Dtest=ResourceDetectorIsolationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
+assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
+assertEquals(2, result.evidence.size());
+assertTrue(result.evidence.stream().anyMatch(e -> e.resourceType == ResourceType.FEIGN));
+assertTrue(result.evidence.stream().anyMatch(e -> e.resourceType == ResourceType.MQ));
+assertEquals(ResourceDetectorRegistry.Involvement.UNKNOWN,
+assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED,
+assertEquals(1, result.evidence.size());
+```
+
+### `resource/ResourceEvidenceOutputContractTest.java`
+
+- 入口：resolvedEvidenceKeepsResourceAndOperationFields、unresolvedEvidenceKeepsL1AndDiagnosticWarnings、multipleCandidatesDoNotProduceFalseResolvedName、crsReadAndWriteOperationsArePreserved。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceEvidenceOutputContractTest`，按方法运行；Maven：`mvn -Dtest=ResourceEvidenceOutputContractTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(1, evidence.size());
+assertEquals(ResourceType.MQ, row.resourceType);
+assertEquals("orders-topic", row.resourceName);
+assertEquals(ResourceEvidence.ResolveStatus.RESOLVED, row.resourceResolveStatus);
+assertEquals("SEND", row.operation);
+assertEquals("send", row.originalOperation);
+assertEquals("rule-1", row.ruleId);
+assertNotNull(row.matchedRule);
+```
+
+### `resource/ResourceFoundationAcceptanceTest.java`
+
+- 入口：acceptance。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceFoundationAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=ResourceFoundationAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(2, r.evidence.size());
+assertEquals(ResourceDetectorRegistry.Involvement.INVOLVED, r.involvement.get(ResourceType.MQ));
+assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED, r.evidence.get(0).resourceResolveStatus);
+assertNotEquals(r.evidence.get(0).evidence.callPath, r.evidence.get(1).evidence.callPath);
+assertEquals(ResourceDetectorRegistry.Involvement.UNKNOWN, r.involvement.get(ResourceType.REDIS));
+assertEquals(ResourceDetectorRegistry.Involvement.NOT_DETECTED, registry.detect(Collections.singletonList(other), true).involvement.get(ResourceType.MQ));
+assertEquals(ResourceDetectorRegistry.Involvement.UNKNOWN, registry.detect(Collections.singletonList(other), false).involvement.get(ResourceType.MQ));
+assertThrows(IllegalArgumentException.class, () -> new ResourceRule("bad", ResourceType.MQ, "demo.Client", "send", null, "SEND", 0));
+```
+
+### `resource/ResourceRuleConfigAcceptanceTest.java`
+
+- 入口：loadsProjectScopedRulesAndMatchesExactSignature、missingFileIsEmptyConfig、rejectsUnsupportedType、ruleDetectorUsesResolverAndKeepsAmbiguousValuesUnresolved、fourTypesAndLegacyAliasesAreExplicitOnly。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceRuleConfigAcceptanceTest`，按方法运行；Maven：`mvn -Dtest=ResourceRuleConfigAcceptanceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(rule.matches(hit)); assertFalse(rule.matches(miss));
+@Test void missingFileIsEmptyConfig() throws Exception { Path dir=Files.createTempDirectory("lineage-rules-empty-"); try { assertTrue(new ResourceRuleConfigLoader().load(dir.toString()).rules.isEmpty()); } finally { Files.deleteIfExists(dir); } }
+try { Files.write(dir.resolve(ResourceRuleConfigLoader.FILE_NAME),"{\"rules\":[{\"id\":\"bad\",\"type\":\"FEIGN\",\"owner\":\"demo.Client\",\"method\":\"send\",\"operation\":\"SEND\"}]}".getBytes("UTF-8")); assertThrows(IllegalArgumentException.class,()->new ResourceRuleConfigLoader().load(dir.toString())); }
+assertEquals(ResourceEvidence.ResolveStatus.RESOLVED,evidence.resourceResolveStatus);
+assertEquals("orders",evidence.resourceName);
+assertEquals(ResourceEvidence.ResolveStatus.UNRESOLVED,ambiguous.detect(call).get(0).resourceResolveStatus);
+assertEquals(type, rule.type);
+assertFalse(new RuleResourceDetector(type, Collections.emptyList()).matches(call));
+```
+
+### `resource/ResourceRuleConfigServiceTest.java`
+
+- 入口：defaultAndInvalidSavePreservesFile、copiesAreIndependent。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceRuleConfigServiceTest`，按方法运行；Maven：`mvn -Dtest=ResourceRuleConfigServiceTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(ResourceRuleConfigService.DEFAULT_JSON, service.read(path));
+assertTrue(Files.exists(dir.resolve(ResourceRuleConfigLoader.FILE_NAME)));
+assertThrows(IllegalArgumentException.class, () -> service.save(path, "{\"rules\":false}"));
+assertEquals(ResourceRuleConfigService.DEFAULT_JSON, service.read(path));
+assertTrue(new ResourceRuleConfigLoader().load(path).rules.isEmpty());
+assertEquals(json, service.read(a.toString()));
+assertThrows(IllegalArgumentException.class, () -> service.save(a.toString(), json.replace(":1", ":1.5")));
+```
+
+### `resource/ResourceRuleOverloadMatchingTest.java`
+
+- 入口：fullSignatureMatchesOnlyTheConfiguredOverload、classMethodMatchesEveryOverloadOnTheConfiguredClass、fullSignatureDoesNotMatchWhenParameterTypesDiffer、classMethodMatchingCanBeUsedByDetectorForBothOverloads。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `ResourceRuleOverloadMatchingTest`，按方法运行；Maven：`mvn -Dtest=ResourceRuleOverloadMatchingTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertTrue(rule.matches(call(SEND_ONE_ARG, 1)));
+assertFalse(rule.matches(call(SEND_TWO_ARGS, 2)),
+assertFalse(rule.matches(call("demo.other.TdmqClient:send(java.lang.String)", 3)),
+assertTrue(rule.matches(call(SEND_ONE_ARG, 1)));
+assertTrue(rule.matches(call(SEND_TWO_ARGS, 2)),
+assertFalse(rule.matches(call("demo.other.TdmqClient:send(java.lang.String)", 3)),
+assertFalse(rule.matches(call(OWNER + ":sendAsync(java.lang.String)", 4)),
+assertFalse(rule.matches(call(OWNER + ":send(java.lang.Object)", 1)));
+```
+
+### `resource/TdmqNativeProbeTest.java`
+
+- 入口：probe。
+- 参数线索：`lineage.tdmq.probe.dirA`、`lineage.tdmq.probe.dirB`、`lineage.tdmq.probe.result`。
+- IDEA：打开 `TdmqNativeProbeTest`，按方法运行；Maven：`mvn -Dtest=TdmqNativeProbeTest test`（补齐实际参数）。
+
+### `sql/DynamicV042Smoke.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `sql/MapperNamespaceIndexTest.java`
+
+- 入口：exactNamespaceAndIncrementalAdd。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `MapperNamespaceIndexTest`，按方法运行；Maven：`mvn -Dtest=MapperNamespaceIndexTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertFalse(index.hasNamespace("demo.Mapper"));
+assertTrue(index.hasNamespace("demo.Mapper"));
+assertFalse(index.hasNamespace("demo"));
+assertFalse(index.hasNamespace("demo.Mapper2"));
+assertEquals(2, index.find("demo.Mapper", "read").size());
+assertTrue(index.find("demo.Mapper", "missing").isEmpty());
+```
+
+### `sql/MapperScannerSmoke.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `sql/MapperSqlIndexTest.java`
+
+- 入口：scanJar。
+- 参数线索：`lineage.jar`、`lineage.mapper`、`lineage.mapper.method`、`lineage.nested.prefix`、`lineage.sql.dialect`。
+- IDEA：打开 `MapperSqlIndexTest`，按方法运行；Maven：`mvn -Dtest=MapperSqlIndexTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertFalse(hits.isEmpty(), "Mapper SQL not found; inspect keys/warnings");
+```
+
+### `sql/MybatisParameterNormalizationTest.java`
+
+- 入口：boundParameters、substitutionAndIncompleteTokensRemain、mapperXmlAndAnnotations。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `MybatisParameterNormalizationTest`，按方法运行；Maven：`mvn -Dtest=MybatisParameterNormalizationTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals("a=? AND b=?", MybatisParameterNormalizer.normalize("a="+p+" AND b="+p));
+assertEquals(SqlParseStatus.SUCCESS,r.status,r.warnings.toString());
+assertTrue(r.pairs().contains("SELECT:demo_user"));
+assertEquals(sql,r.sql);
+assertEquals(sql,r.originalSql);
+assertEquals("SELECT * FROM ${table} WHERE a=? AND b=#{unfinished",MybatisParameterNormalizer.normalize(sql));
+assertEquals("\\#{escaped}",MybatisParameterNormalizer.normalize("\\#{escaped}"));
+assertFalse(results.isEmpty());
+```
+
+### `sql/SpecialDmlTest.java`
+
+- 入口：mysqlUpsert、mysqlPlainAndIgnore、mysqlReplace、gaussMerge、gaussConflict。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `SpecialDmlTest`，按方法运行；Maven：`mvn -Dtest=SpecialDmlTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(SqlParseStatus.SUCCESS, r.status, r.warnings.toString());
+assertEquals(new TreeSet<>(Arrays.asList(expected)), r.pairs());
+```
+
+### `sql/SqlDialectRegression.java`
+
+- 入口：main（独立运行）。
+- 参数线索：无直接 lineage.* 字面量。
+
+### `sql/SqlDialectRegressionTest.java`
+
+- 入口：regression。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `SqlDialectRegressionTest`，按方法运行；Maven：`mvn -Dtest=SqlDialectRegressionTest test`（补齐实际参数）。
+
+### `sql/SqlVariantLimitTest.java`
+
+- 入口：annotationLimits、mapperLimits。
+- 参数线索：无直接 lineage.* 字面量。
+- IDEA：打开 `SqlVariantLimitTest`，按方法运行；Maven：`mvn -Dtest=SqlVariantLimitTest test`（补齐实际参数）。
+- 关键断言摘录（仅定位线索，不是完整用例）：
+
+```java
+assertEquals(limit, rows.size());
+assertTrue(r.pairs().contains("SELECT:demo_user"));
+assertEquals(limit < 128, r.warnings.contains("DYNAMIC_VARIANT_LIMIT: " + limit));
+assertEquals(limit == 128, r.coverageComplete);
+```
+
+## 6. 当前版本回归执行策略
+
+| 改动 | 优先回归 | 必要人工验证 |
+|---|---|---|
+| LiteFlow 解析、索引、缓存 | LiteFlowExtendedElTest、LiteFlowIndexTest、LiteFlowParsedCacheTest、LiteFlowTraversalSafetyTest | direct、extendedCheck、反向 process |
+| Feign 去重 | FeignMethodReferenceTest、FeignRequestPathTest、FeignIntegrationAcceptanceTest | 同一资源不同调用路径证据保留 |
+| 资源规则 | ResourceRuleConfigServiceTest、ResourceRuleOverloadMatchingTest、ResourceProjectConfigIsolationTest | MQ、REDIS、JVM_CACHE、FTP 正负例 |
+| SQL 规范化与限制 | MybatisParameterNormalizationTest、SqlVariantLimitTest、SpecialDmlTest、SqlDialectRegressionTest | XML、注解、超限诊断 |
+| JDBC | JdbcFullAcceptanceTest、SpringJdbcExtractorTest | 混合 SQL、批处理、过程 |
+
+以上为推荐回归组合，不是已经执行的结果；历史集成测试须先核对 fixture 与当前断言。IDEA Run Configuration 的 VM options 填 `-D` 参数，不需要 Python。
+
+## 7. 验收记录与失败分类
+
+| 测试类/案例 | JAR/批次 | 预期 | 实际 | 状态 | 证据路径 |
+|---|---|---|---|---|---|
+| 待填写 | | | | NOT_RUN | |
+
+PASS：实际断言通过；FAIL：实际断言失败；SKIPPED：条件未满足；BLOCKED：缺依赖或数据；NOT_RUN：未执行。Probe 输出成功不能代替业务断言。
+
+失败时先核对版本与 fixture（例如旧 LiteFlow 六条 Chain 与当前十五条 Chain），再比较原始证据、调用路径及汇总。不得为通过测试直接放宽断言。性能回归使用同一批次、深度、配置，分别记录冷暖缓存及多次耗时，保留 JSON；无可比基线不报告提升比例。
+
+## 8. 发布验收参考
+
+# 最终验收
+01～04 阶段验收由用户确认通过；本地六个 Node 测试脚本通过。未在此环境运行 Maven 全量编译、JUnit 或真实浏览器/数据库。
+1. 原工程构建 Server，重启并刷新，确认 Server V0.8.1 / JACG V4.1.2。
+2. Demo all 深度30：API1、数据库资源4（表3/过程1）、SQL证据28、FEIGN5、MQ9、JVM_CACHE24、REDIS22、FTP1；LiteFlow 编排正常。Provider 3条部分解析允许存在。
+3. 内网代表性业务方法确认 Feign 去重、实际规则命中、jdbcType SQL、复杂 Mapper 上限配置。若内网不可立即验证，明确记录待验证，不宣称已通过。
+无需重做01～04全部验收。发布后保留已知限制。

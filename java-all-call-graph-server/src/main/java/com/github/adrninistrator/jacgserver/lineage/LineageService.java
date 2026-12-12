@@ -19,7 +19,6 @@ import com.github.adrninistrator.jacgserver.constant.Constants;
 
 import java.util.*;
 import java.util.function.Function;
-
 import com.adrninistrator.jacg.dto.writedb.WriteDbData4MethodCall;
 import com.github.adrninistrator.jacgserver.lineage.framework.liteflow.*;
 import com.adrninistrator.jacg.handler.methodcall.MethodCallHandler;
@@ -44,10 +43,6 @@ public class LineageService {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i < values.length; i += 2) m.put((String) values[i], values[i + 1]);
         return m;
-    }
-
-    private static long elapsed(long start) {
-        return (System.nanoTime() - start) / 1000000L;
     }
 
     private String directory(String project, boolean up) {
@@ -102,9 +97,7 @@ public class LineageService {
         return query(context, signature, depth, null);
     }
 
-    /**
-     * Explicit opt-in with a prebuilt index belonging to this analysis batch.
-     */
+    /** Explicit opt-in with a prebuilt index belonging to this analysis batch. */
     public synchronized Map<String, Object> query(ServiceLineageContext context, String signature, int depth, LiteFlowIndex index) {
         Map<String, Object> timing = new LinkedHashMap<>();
         long stage = System.nanoTime();
@@ -155,7 +148,7 @@ public class LineageService {
     }
 
     private Map<String, Object> indexedDirection(String dir, String signature, boolean up, int depth,
-                                                 List<String> warnings, SqlLineageService independent, LiteFlowIndex index) {
+            List<String> warnings, SqlLineageService independent, LiteFlowIndex index) {
         if (index == null || index.rowsOfKind(LiteFlowIndex.Kind.ENTRY).isEmpty())
             return direction(dir, signature, up, depth, warnings, independent);
         try (MethodInfoHandler methods = new MethodInfoHandler(engine.configuration(dir))) {
@@ -168,9 +161,9 @@ public class LineageService {
             LiteFlowForwardTraversal.Runner runner = (roots, remaining) -> engine.runBatch(dir, roots, up, remaining);
             LiteFlowForwardTraversal.Result traversal = up
                     ? new LiteFlowReverseTraversal(index, runner, hash -> {
-                WriteDbData4MethodInfo method = methods.queryMethodInfoByMethodHash(hash);
-                return method == null ? null : method.getFullMethod();
-            }, lookup).query(signature, depth)
+                        WriteDbData4MethodInfo method = methods.queryMethodInfoByMethodHash(hash);
+                        return method == null ? null : method.getFullMethod();
+                    }, lookup).query(signature, depth)
                     : new LiteFlowForwardTraversal(index, runner).query(signature, depth);
             boolean fused = traversal.paths.stream().anyMatch(path -> path.stream().anyMatch(step -> step.frameworkEdge != null));
             if (!fused) {
@@ -188,14 +181,16 @@ public class LineageService {
         }
     }
 
+    private static long elapsed(long start) { return (System.nanoTime() - start) / 1000000L; }
+
     private Map<String, Object> direction(String dir, String signature, boolean up, int depth, List<String> warnings, SqlLineageService independent) {
         return direction(dir, signature, up, depth, warnings, independent, null, null);
     }
 
     // B-04 adapter; traversal selection and lifecycle wiring belong to B-05.
     Map<String, Object> direction(String dir, String signature, boolean up, int depth, List<String> warnings,
-                                  SqlLineageService independent, LiteFlowForwardTraversal.Result traversal,
-                                  Function<Integer, WriteDbData4MethodCall> lookup) {
+            SqlLineageService independent, LiteFlowForwardTraversal.Result traversal,
+            Function<Integer, WriteDbData4MethodCall> lookup) {
         Map<String, ? extends List<? extends MethodCallLineData>> graphs = traversal == null
                 ? engine.run(dir, signature, up, depth) : Collections.emptyMap();
         List<Map<String, Object>> nodes = new ArrayList<>(), edges = new ArrayList<>(), paths = new ArrayList<>();
@@ -212,26 +207,24 @@ public class LineageService {
             Set<String> feign = Collections.emptySet(); // Feign is classified by call-site integration.
             Map<String, WriteDbData4MethodInfo> rawMethods = new HashMap<>();
             Function<MethodCallLineData, Map<String, Object>> classifier = line -> {
-                String full = line.getActualFullMethod(), ret = line.getMethodReturnType();
-                String key = full + ":" + ret + ":" + line.getRawMethodHash();
-                Map<String, Object> info = metadata.get(key);
-                if (info == null) {
-                    info = map("method", full, "returnType", ret, "types", new ArrayList<String>(), "details", new ArrayList<Object>());
-                    classify(info, full, ret, up, apis, feign, annotations, sql, tables, independent);
-                    if (!up && line.getRawMethodHash() != null && !Objects.equals(line.getRawMethodHash(), line.getActualMethodHash())) {
-                        String hash = line.getRawMethodHash();
-                        if (!rawMethods.containsKey(hash))
-                            rawMethods.put(hash, methods.queryMethodInfoByMethodHash(hash));
-                        WriteDbData4MethodInfo raw = rawMethods.get(hash);
-                        if (raw != null)
-                            classify(info, raw.getFullMethod(), raw.getReturnType(), false, apis, feign, annotations, sql, tables, independent);
+                    String full = line.getActualFullMethod(), ret = line.getMethodReturnType();
+                    String key = full + ":" + ret + ":" + line.getRawMethodHash();
+                    Map<String, Object> info = metadata.get(key);
+                    if (info == null) {
+                        info = map("method", full, "returnType", ret, "types", new ArrayList<String>(), "details", new ArrayList<Object>());
+                        classify(info, full, ret, up, apis, feign, annotations, sql, tables, independent);
+                        if (!up && line.getRawMethodHash() != null && !Objects.equals(line.getRawMethodHash(), line.getActualMethodHash())) {
+                            String hash = line.getRawMethodHash();
+                            if (!rawMethods.containsKey(hash)) rawMethods.put(hash, methods.queryMethodInfoByMethodHash(hash));
+                            WriteDbData4MethodInfo raw = rawMethods.get(hash);
+                            if (raw != null)
+                                classify(info, raw.getFullMethod(), raw.getReturnType(), false, apis, feign, annotations, sql, tables, independent);
+                        }
+                        metadata.put(key, info);
                     }
-                    metadata.put(key, info);
-                }
                 return info;
             };
-            if (traversal != null)
-                return LiteFlowResourceGraph.assemble(traversal, up, depth, lookup, classifier, warnings);
+            if (traversal != null) return LiteFlowResourceGraph.assemble(traversal, up, depth, lookup, classifier, warnings);
             for (List<? extends MethodCallLineData> lines : graphs.values()) {
                 List<Map<String, Object>> stack = new ArrayList<>();
                 for (MethodCallLineData line : lines) {
@@ -297,7 +290,7 @@ public class LineageService {
             Map<String, Map<String, BaseAnnotationAttribute>> all = ann.queryAnnotationMap4MethodWithReturnType(full, ret);
             if (all != null) {
                 all.forEach((annotation, attrs) -> {
-                    List<SqlLineageResult> variants = MybatisAnnotationSqlExtractor.extract(annotation, attributes(attrs).get("value"), independent.dialect());
+                    List<SqlLineageResult> variants = MybatisAnnotationSqlExtractor.extract(annotation, attributes(attrs).get("value"), independent.dialect(), independent.maxSqlVariants());
 
                     if (!variants.isEmpty()) {
                         Map<String, Object> detail = StatementEvidence.build(cls, method, variants);

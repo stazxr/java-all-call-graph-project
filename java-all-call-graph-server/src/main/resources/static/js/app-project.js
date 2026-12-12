@@ -977,12 +977,17 @@ function renderLineageVisualEditor() {
             </div>
             <div class="config-item-value"><input class="config-input" id="lvCustom" maxlength="2048" placeholder="xxx-bootstrap/src/main/resources"></div>
         </div>
+    <div class="config-item">
+        <div class="config-item-header"><div class="config-item-name"><label for="lvMaxSqlVariants">最大 SQL 变体数量</label></div><div class="config-item-desc">每条动态 SQL，默认64，范围1–512；增大可能增加耗时及内存。</div></div>
+        <div class="config-item-value"><input class="config-input" id="lvMaxSqlVariants" type="number" min="1" max="512" step="1" required></div>
+    </div>
     <div class="config-item-desc"><span class="desc-brief" id="lvNotice">保存后刷新血缘工作台查看实际定位诊断。</span></div>
     </div>`;
 }
 
 function initLineageVisualEditor() {
     const c = currentProject.lineageVisualConfig || {};
+    document.getElementById('lvMaxSqlVariants').value = c.maxSqlVariants ?? 64;
     document.getElementById('lvDialect').value = c.dialect || 'MYSQL';
     document.getElementById('lvScan').value = c.scanMode || 'AUTO';
     document.getElementById('lvPrefix').value = c.nestedJarPrefix || '';
@@ -1004,6 +1009,7 @@ function collectLineageVisualConfig() {
         scanMode: document.getElementById('lvScan').value,
         nestedJarPrefix: document.getElementById('lvPrefix').value,
         resourcesMode: document.getElementById('lvResources').value,
+        maxSqlVariants: Number(document.getElementById('lvMaxSqlVariants').value),
         resourcesCustom: document.getElementById('lvCustom').value
     };
 }

@@ -11,14 +11,19 @@ import org.xml.sax.InputSource;
  * Bounded static alternatives, not an OGNL evaluator.
  */
 public final class DynamicSqlExtractor {
-    private static final int LIMIT = 64, MAX_TEXT = 1024 * 1024;
+    private static final int MAX_TEXT = 1024 * 1024;
     private final Map<String, Element> fragments;
+    private final int limit;
     private final Set<String> warnings = new LinkedHashSet<>();
     private final Set<String> active = new HashSet<>();
     private boolean enumerate;
-
     DynamicSqlExtractor(Map<String, Element> fragments) {
+        this(fragments, SqlVariantLimit.DEFAULT);
+    }
+
+    DynamicSqlExtractor(Map<String, Element> fragments, int limit) {
         this.fragments = fragments;
+        this.limit = SqlVariantLimit.validate(limit);
     }
 
     static Element root(byte[] bytes) throws Exception {
@@ -50,8 +55,13 @@ public final class DynamicSqlExtractor {
     }
 
     public static List<SqlLineageResult> script(String sql, SqlDialect d) {
+        return script(sql, d, SqlVariantLimit.DEFAULT);
+    }
+
+    public static List<SqlLineageResult> script(String sql, SqlDialect d, int limit) {
+        SqlVariantLimit.validate(limit);
         try {
-            return new DynamicSqlExtractor(Collections.emptyMap()).parse(root(sql.getBytes(java.nio.charset.StandardCharsets.UTF_8)), "", d);
+            return new DynamicSqlExtractor(Collections.emptyMap(), limit).parse(root(sql.getBytes(java.nio.charset.StandardCharsets.UTF_8)), "", d);
         } catch (Exception e) {
             SqlLineageResult r = new SqlLineageResult(sql, d);
             r.partial("SCRIPT_XML_ERROR: " + e.getMessage());
@@ -64,8 +74,12 @@ public final class DynamicSqlExtractor {
     }
 
     private void add(Set<String> a, String s) {
-        if (s.length() > MAX_TEXT || a.size() >= LIMIT && !a.contains(s)) {
-            warnings.add("DYNAMIC_VARIANT_LIMIT");
+        if (s.length() > MAX_TEXT) {
+            warnings.add("DYNAMIC_SQL_SIZE_LIMIT");
+            return;
+        }
+        if (a.size() >= limit && !a.contains(s)) {
+            warnings.add("DYNAMIC_VARIANT_LIMIT: " + limit);
             return;
         }
         a.add(s);
@@ -73,7 +87,14 @@ public final class DynamicSqlExtractor {
 
     private List<String> combine(List<String> a, List<String> b) {
         Set<String> out = new LinkedHashSet<>();
-        for (String x : a) for (String y : b) add(out, x + " " + y);
+        outer: for (String x : a) for (String y : b) {
+            String value = x + " " + y;
+            if (out.size() >= limit && !out.contains(value)) {
+                warnings.add("DYNAMIC_VARIANT_LIMIT: " + limit);
+                break outer;
+            }
+            add(out, value);
+        }
         return new ArrayList<>(out);
     }
 
@@ -254,7 +275,7 @@ public final class DynamicSqlExtractor {
         }
         for (Element c : children(e))
             if ("selectKey".equals(c.getTagName())) {
-                for (SqlLineageResult r : new DynamicSqlExtractor(fragments).parse(c, ns, d)) {
+                for (SqlLineageResult r : new DynamicSqlExtractor(fragments, limit).parse(c, ns, d)) {
                     r.originalSql = original;
                     out.add(r);
                 }
@@ -266,8 +287,8 @@ public final class DynamicSqlExtractor {
         for (String v : variants) {
             String sql = v.trim();
             if (sql.isEmpty() || unique.contains(sql)) continue;
-            if (unique.size() >= LIMIT) {
-                warnings.add("DYNAMIC_VARIANT_LIMIT");
+            if (unique.size() >= limit) {
+                warnings.add("DYNAMIC_VARIANT_LIMIT: " + limit);
                 break;
             }
             unique.add(sql);
